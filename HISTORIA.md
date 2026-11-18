@@ -4077,7 +4077,7 @@ oraz „V LA D” (imię).
 
 ### „GA5NNBK" brany za znak wywoławczy — kara dla samego wzoru znaku (zgłoszenie SQ2MMX, 18.11)
 
-**Wersja:** 0.9.8 (jeszcze nie w exe)
+**Wersja:** 0.9.8
 
 **Objaw.** Zgłoszenie SQ2MMX z 18.11 (0.9.6, FTDX10): pile-up UE36DX — wołający
 czytani dobrze, ale wymiana DX-a za każdym razem sklejona: „DJ3GKC GA5NNBK”,
