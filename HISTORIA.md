@@ -4098,3 +4098,63 @@ a podział kosztowałby więcej niż zysk.
 
 **Gdzie mieszka.** `dsp/slownik.py`: `KARA_WZORU`, w `podziel()` przy zysku
 znanego słowa.
+
+### Walidator „prążkowy” kropki — energia w przewidywanych prążkach (pomysł operatora, 19.11) — NIE DAJE ZYSKU
+
+**Wersja:** —
+
+**Pomysł** (po zgłoszeniach SQ2MMX z pile-upu VK9XY, 36 WPM: w przerwach DX-a
+„E E T I”). Pudełko podejrzane o kropkę: przy danym tempie kropka w pudełku
+2u ma w widmie prążki w przewidywalnych miejscach (k=0 i nieparzyste co
+1/(2u), amplitudy |sinc(k/2)|) i zera w parzystych — jak przy emisjach
+koherentnych; mierzyć energię w przewidywanych pasemkach i zerach.
+
+**Pomiar** (syntetyk, scratchpad, 3000 prób na punkt; kropka ±10% u, ton
+±5 Hz, faza losowa, zbocza 5 ms; SNR w 500 Hz; trafienia przy 1% fałszywych
+alarmów na samym szumie):
+
+| 36 WPM, SNR | A: blokada (Hann 128 ms, ±8 Hz) | B: prążek k=0 | C: prążki − zera | D: filtr dopasowany |
+|---|---|---|---|---|
+| −6 dB | 34,6% | 19,0% | 23,6% | 37,5% |
+| −3 dB | 71,3% | 45,8% | 58,4% | 74,3% |
+| 0 dB | 97,6% | 83,9% | 93,1% | 98,0% |
+
+Przy 15 i 25 WPM ten sam porządek. Nośna przyjmowana za kropkę przez
+wszystkie cztery (98–100%), obca kropka 40–120 Hz obok przez żaden (0–6%).
+
+**Wniosek.** Przeciw szumowi prążki nic nie dodają: to ten sam sygnał
+w innej bazie, a najlepszy możliwy detektor (filtr dopasowany, D) jest
+o 1–3 punkty od dzisiejszej blokady. Odejmowanie energii zer dokłada
+wariancję szumu — C jest o ~1–2 dB gorszy od A. Hipoteza, że blokada
+„nie widzi” szybkich kropek (±8 Hz przy listku ±30 Hz), NIE potwierdzona
+dla wykrywalności.
+Kształt (stosunek prążków ±1 do k=0: kropka ~0,8, nośna ~0) odróżnia
+kropkę od nośnej przy 36 WPM w 88% (0 dB) – 99,7% (+10 dB), przy 25 WPM
+81–92%, ale przy 15 WPM tylko 72–76%: niepewność tonu ±5 Hz jest porównywalna
+z rozstawem prążków 6 Hz. Nośną i tak zatrzymuje bramka taktu, a kropkę
+od kreski sieć rozróżnia z tej samej obwiedni.
+**Koherencja FAZY między elementami — zmierzona na nagraniach VK9XY**
+(20.11, oba zgłoszenia, 35–36 WPM; czasy elementów z sieci, faza z surowego
+audio zmieszanego z tonem, filtr 60 Hz; grupa = elementy z przerwą < 5u;
+poprawka częstotliwości dopasowana w ±3 Hz; odniesienie: te same grupy
+z losowymi fazami):
+
+| SNR elementów | grup | koherencja (med.) | szum (med.) | ponad 95% szumu |
+|---|---|---|---|---|
+| ≥ 12 dB | 3 + 17 | 1,00 / 0,99 | 0,78 / 0,55 | 100% / 100% |
+| 6–12 dB | 53 + 85 | 0,97 / 0,98 | 0,58 / 0,58 | 91% / 96% |
+| < 6 dB | 108 + 144 | 0,83 / 0,84 | 0,76 / 0,80 | 27% / 28% |
+
+W słowie faza DX-a trzyma się w całości (jeden oscylator, kanał spokojny
+przez ~1 s). Przez przerwę między słowami (0,3–0,6 s) już tylko częściowo:
+R 0,53–0,55 przy szumie 0,18–0,24 (18 + 32 pary). Przez sekundy, między
+nadawaniami DX-a, R 0,22–0,37 przy szumie 0,19–0,30 — praktycznie brak.
+Słabe grupy 1–2 elementów (śmieci E/T) względem toru fazy DX-a: na
+poziomie szumu (R 0,17–0,24 przy 0,12–0,32).
+**Wniosek:** koherencja odróżnia słowa ≥ 6 dB od losowych faz, ale
+pojedynczych E/T nie zweryfikuje: w grupie 1–2 elementów dopasowanie
+częstotliwości zawsze daje ~1, a tor fazy DX-a nie przeżywa jego przerw.
+Otwarte: czy słabe grupy ≥ 3 elementów, niekoherentne w 72%, to śmieci,
+czy słabe prawdziwe stacje — bez znanej treści nie do rozstrzygnięcia.
+
+**Gdzie mieszka.** Nigdzie — skrypt został w scratchpadzie, w kodzie nic.
