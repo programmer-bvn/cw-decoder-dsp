@@ -4158,3 +4158,32 @@ Otwarte: czy słabe grupy ≥ 3 elementów, niekoherentne w 72%, to śmieci,
 czy słabe prawdziwe stacje — bez znanej treści nie do rozstrzygnięcia.
 
 **Gdzie mieszka.** Nigdzie — skrypt został w scratchpadzie, w kodzie nic.
+
+### „RW9FMGM” — znak sklejony z następnym słowem, kara dla sufiksu 4 liter (zgłoszenie SQ2MMX, 20.11)
+
+**Wersja:** 0.9.8 (jeszcze nie w exe)
+
+**Objaw.** Zgłoszenie SQ2MMX z 20.11 (0.9.7, FTDX10, 15 min): QSO RW9FM z HA3HS,
+potem pile-up 3X4U. Odczyt bez słownika: „DERW9FMGMRSTIS599BK”, „73GLESNICE”.
+
+**Przyczyna — zmierzona.** Fragment 60–235 s, Viterbi (24 WPM, u 50 ms):
+RW9FM daje między słowami 2,7–4,0 u, jak między literami (mediana przerw
+liter 3,0 u, P90 4,0). Słownik (rozdziela od 2,2 u) dzieli to dobrze:
+„RST IS 599 BK”, „73 GL ES NICE”, „VY STRONG” — poza „RW9FMGM”. Ten ciąg
+pasuje do wzoru znaku (sufiks FMGM), a znak + słowo ma zawsze tyle samo liter
+co cały wzór: podział przegrywa o KARA_ZMIANY (0,3) bez względu na KARA_WZORU.
+
+**Co pomogło.** Wzór znaku z sufiksem 4 liter dostaje dodatkowo
+`KARA_SUFIKSU4 = 0,5`: „RW9FM GM RST IS 599 BK”, „RW9FM ES”; „DE SP2ABCD”
+zostaje całe. Całe słowa (106 nagrań, bramka + Viterbi + słownik): 1384
+z 1675 przy 0 / 0,5 / 1,0, w każdej grupie bez zmian.
+**Nie ruszone, świadomie:** sufiks 3 liter („3X4UUP”, „3X4UEUP”) — kara dla
+„znaku kończącego się słowem” rozbiłaby prawdziwe znaki (RA6FYL -> „RA6F YL”)
+przy przerwach liter ~3 u; z samych liter nie do rozstrzygnięcia. Na całym
+nagraniu (jedno u na 15 min, dwa tempa 24 i 30 WPM) Viterbi skleja też
+„RSTI S599BKE” — tam poprawka nie sięga; aplikacja liczy u w oknach.
+Pile-up 3X4U czytany dobrze (F5BOY, LB6KC, SP5APW, HA7KBR, LY2PX, G3WZT,
+IZ7NLV, RK3KM); w przerwach DX-a znów E/T, blokada szumów 0 dB.
+
+**Gdzie mieszka.** `dsp/slownik.py`: `KARA_SUFIKSU4`, `SUFIKS4`, w `podziel()`
+przy karze wzoru.

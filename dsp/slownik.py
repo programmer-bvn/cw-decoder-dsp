@@ -38,6 +38,17 @@ KARA_ZMIANY = 0.3
 # sklejone. Kara 1,0: 7/7 rozdzielone („GD 5NN TU 73” też); całe słowa na 106
 # nagraniach bez zmian przy 1,0 / 1,5 / 2,0 w każdej grupie.
 KARA_WZORU = 1.0
+# Wzór znaku z sufiksem 4 liter — dodatkowa kara (20.11, zgłoszenie SQ2MMX):
+# RW9FM nadawał „DE RW9FM GM RST IS 599 BK” z przerwami słów 3–4 u jak liter,
+# słownik rozdzielał wszystko poza „RW9FMGM” — znak + słowo to zawsze tyle
+# samo liter co cały wzór, więc podział przegrywa o KARA_ZMIANY niezależnie od
+# KARA_WZORU. Znaki z 4-literowym sufiksem bywają (okolicznościowe), ale rzadziej
+# niż znak sklejony z GM/ES/DE. Kara 0,5: „RW9FM GM RST IS 599 BK”, „RW9FM ES”,
+# „DE SP2ABCD” zostaje; całe słowa (106 nagrań) 1384 przy 0 / 0,5 / 1,0.
+# Sufiksu 3 liter („3X4UUP”) tak nie ruszać: RA6FYL -> „RA6F YL” przy przerwach
+# liter ~3 u — znak kończący się słowem jest nie do rozstrzygnięcia z liter.
+KARA_SUFIKSU4 = 0.5
+SUFIKS4 = re.compile(r"[0-9][A-Z]{4}(?:/|$)")
 NAJDLUZSZE = 14
 DLUGIE = 4                  # znane słowo „długie”: może samo uzasadnić rozdzielenie
 # K, R — same w sobie słowem (koniec nadania, potwierdzenie): „PSEK” -> „PSE K”
@@ -216,6 +227,8 @@ def podziel(litery: list[str], spacja: list[bool], przerwa_u: list[float],
                 zysk = len(w) if len(w) >= 2 else ZYSK_POJEDYNCZEJ
                 if w not in SLOWA and ZNAK.match(w) and not RST.match(w):
                     zysk -= KARA_WZORU
+                    if SUFIKS4.search(w):
+                        zysk -= KARA_SUFIKSU4
                 wyn = f[i][zp] + zysk - wew - k
                 if wyn > f[j][zc]:
                     f[j][zc] = wyn
