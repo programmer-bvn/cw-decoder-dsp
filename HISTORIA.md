@@ -4161,7 +4161,7 @@ czy słabe prawdziwe stacje — bez znanej treści nie do rozstrzygnięcia.
 
 ### „RW9FMGM” — znak sklejony z następnym słowem, kara dla sufiksu 4 liter (zgłoszenie SQ2MMX, 20.11)
 
-**Wersja:** 0.9.8 (jeszcze nie w exe)
+**Wersja:** 0.9.8
 
 **Objaw.** Zgłoszenie SQ2MMX z 20.11 (0.9.7, FTDX10, 15 min): QSO RW9FM z HA3HS,
 potem pile-up 3X4U. Odczyt bez słownika: „DERW9FMGMRSTIS599BK”, „73GLESNICE”.
