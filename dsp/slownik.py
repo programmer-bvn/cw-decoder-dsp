@@ -28,7 +28,12 @@ from pathlib import Path
 # taktu (106 nagrań, zbocza_5 numpy): 1375 -> 1384 z 1675 (kluczownik 327 -> 330,
 # zaszumione_real 396 -> 402), nigdzie strat; 2,5: 1383, 2,0: 1384 — ale przy
 # 2,0 czas przestaje cokolwiek wnosić (przerwa liter w Viterbim ma min. 2,0 u).
-ROZDZIEL_U = 2.2
+# 25.11 (zgłoszenie SQ2MMX, OY1CT — kluczownik bez odstępów słów, przerwy
+# 2,0–4,5 u jednym rozkładem): w „CQCQCQDE” Q|D = 2,1 u, poniżej progu — zostawało
+# sklejone. 2,2 -> 2,0: „CQ CQ CQ DE OY1CT”; całe słowa 1384 przy obu progach,
+# w każdej grupie bez zmian. Spacje między znanymi słowami rozstrzyga odtąd
+# sam słownik, czas tylko przy ich sklejaniu.
+ROZDZIEL_U = 2.0
 SKLEJ_U = 6.0
 KARA_ZMIANY = 0.3
 # Ciąg pasujący TYLKO do wzoru znaku wywoławczego (nie ze słownika) zyskuje

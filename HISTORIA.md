@@ -4187,3 +4187,28 @@ IZ7NLV, RK3KM); w przerwach DX-a znów E/T, blokada szumów 0 dB.
 
 **Gdzie mieszka.** `dsp/slownik.py`: `KARA_SUFIKSU4`, `SUFIKS4`, w `podziel()`
 przy karze wzoru.
+
+### „CQCQCQDE” — kluczownik bez odstępów słów, rozdzielanie od 2,0 u (zgłoszenie SQ2MMX, 25.11)
+
+**Wersja:** 0.9.8 (jeszcze nie w exe)
+
+**Objaw.** Zgłoszenie SQ2MMX z 25.11 (0.9.7, FTDX10, ostatnie 15 min z 19-minutowej
+sesji): OY1CT prowadzi łączności (m.in. z SQ2MMX i OH3YR). W oknie „CQCQCQDE OY1CT”,
+choć CQ i DE są w słowniku.
+
+**Przyczyna — zmierzona.** OY1CT nadaje z kluczownika bez odstępów słów:
+przerwy (u 56 ms, 21 WPM) od 2,0 do ~4,5 u jednym rozkładem (2,0–2,5 u: 65,
+2,5–3,0: 126, 3,0–3,5: 96, 3,5–4,0: 103), między „DE” a znakiem 3,9 u.
+W „CQCQCQDE” przerwy 2,9 / 2,9 / 2,9 / 3,9 / 2,9 / **2,1** / 2,9 — Q|D poniżej
+progu rozdzielania 2,2 u. „CQDE” nie jest słowem, a rozdzielać wolno tylko
+między znanymi, więc cały ciąg zostawał.
+
+**Co pomogło.** `ROZDZIEL_U` 2,2 -> 2,0 (najkrótsza przerwa liter w Viterbim):
+„CQ CQ CQ DE OY1CT” (2 razy), „CQ DE”, „= OH3YR”. Całe słowa (106 nagrań): 1384
+z 1675 przy 2,2 i 2,0, w każdej grupie bez zmian — jak 17.11, kiedy 2,2 zostało
+tylko dlatego, że 2,0 niczego nie dawało. Spacje między znanymi słowami
+rozstrzyga odtąd sam słownik; czas liczy się przy sklejaniu (`SKLEJ_U`).
+**Zostaje:** „73GBTU”, „FB5NNPL UU PLUS”, „OH3YRHE ITANE”, „SKIPTANETNX RPRT” —
+przekłamane litery albo słowa spoza słownika (imiona, fińskie).
+
+**Gdzie mieszka.** `dsp/slownik.py`: `ROZDZIEL_U = 2.0`.
