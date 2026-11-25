@@ -4190,7 +4190,7 @@ przy karze wzoru.
 
 ### „CQCQCQDE” — kluczownik bez odstępów słów, rozdzielanie od 2,0 u (zgłoszenie SQ2MMX, 25.11)
 
-**Wersja:** 0.9.8 (jeszcze nie w exe)
+**Wersja:** 0.9.8
 
 **Objaw.** Zgłoszenie SQ2MMX z 25.11 (0.9.7, FTDX10, ostatnie 15 min z 19-minutowej
 sesji): OY1CT prowadzi łączności (m.in. z SQ2MMX i OH3YR). W oknie „CQCQCQDE OY1CT”,
