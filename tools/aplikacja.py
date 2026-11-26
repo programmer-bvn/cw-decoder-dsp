@@ -579,7 +579,7 @@ def main() -> None:
             sprawdz_wersje=sprawdz_wersje if u.get("aktualizacje") else None, ikona=_ikona(),
             # bramka taktu (0.9.6): fałszywe znaki w szumie, nośnej, mowie 17-36 -> 0,4-4,7
             # zn./min, ręka czytana (zgłoszenie SQ2MMX 09.11; HISTORIA)
-            takt=True)
+            takt=True, znak=ust.get("znak"))
 
 
 if __name__ == "__main__":

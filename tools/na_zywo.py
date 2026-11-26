@@ -945,7 +945,8 @@ def okno(device: int | str, z_civ: bool, zapis: bool = True, model_npz: str | No
          civ_port: str | None = None, civ_baud: int | None = None, ton_reczny: float | None = None,
          tytul: str = "Dekoder CW — na żywo", wav: str | None = None, dziennik: str | None = None,
          geometria: str | None = None, prog_start: float | None = None, na_zamkniecie=None,
-         raport_fn=None, sprawdz_wersje=None, ikona: str | None = None, takt: bool = False) -> None:
+         raport_fn=None, sprawdz_wersje=None, ikona: str | None = None, takt: bool = False,
+         znak: str | None = None) -> None:
     """Na żywo w okienku (23.10, prośba operatora): tekst zatwierdzony (jasny)
     i wstępny (szary), słowa ze słownika zielone, dwa wodospady, wskaźnik tonu
     nad szumem z kreską progu, suwak blokady szumów. Dekoder w osobnym procesie
@@ -955,7 +956,9 @@ def okno(device: int | str, z_civ: bool, zapis: bool = True, model_npz: str | No
     Aplikacja (tools/aplikacja.py): geometria/prog_start/na_zamkniecie(geometria,
     prog) — zapamiętanie w rejestrze; raport_fn(sesja, root, stan_okna) — przycisk „Zgłoś
     problem”; sprawdz_wersje() -> (wersja, adres) | None — w tle przy starcie.
-    takt — bramka taktu (dsp/takt) przed Viterbim; aplikacja włącza od 0.9.6."""
+    takt — bramka taktu (dsp/takt) przed Viterbim; aplikacja włącza od 0.9.6.
+    znak — znak operatora (ustawienia): słownik skleja go także z rozciągniętych
+    przerw (echo, dsp/slownik.py)."""
     from tools.teksty import T
     import multiprocessing as mp
     import queue
@@ -1180,14 +1183,16 @@ def okno(device: int | str, z_civ: bool, zapis: bool = True, model_npz: str | No
     # jeszcze przestawić, więc końcówkę (od `od`) rysujemy co krok od nowa;
     # starsze niż OTWARTE znaków zamrażamy na spacji.
     OTWARTE = 120
-    zat = {"znaki": [], "od": 0, "u": float("nan")}
+    zat = {"znaki": [], "od": 0, "u": float("nan"), "echo": {}}
+    from dsp import slownik as SL
+    wlasny = frozenset([znak.strip().upper()]) if znak and SL.jest_znakiem(znak.strip().upper()) else frozenset()
     tekst.mark_set("otwarte", "1.0")
     tekst.mark_gravity("otwarte", "left")
 
     def rysuj(znaki: list, u: float) -> None:
         from dsp import slownik as SL
         if np.isfinite(u) and u > 0:
-            slowa = SL.koloruj(znaki, u)
+            slowa = SL.koloruj(znaki, u, zat["echo"], wlasny)
         else:
             slowa = [(w, False) for w in "".join(z[0] for z in znaki).split()]
         for w, zn in slowa:
@@ -1330,6 +1335,7 @@ def okno(device: int | str, z_civ: bool, zapis: bool = True, model_npz: str | No
         smetr_stop()
         zatrzymaj()
         wyczysc()
+        zat["echo"].clear()                      # inne nagranie — inne stacje
         for k in kolejka_wod:
             k.clear()
         anim.update(ulamek=0.0, start=False)

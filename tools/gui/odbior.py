@@ -90,6 +90,7 @@ class Odbior(QObject):
         self.od = 0                           # od tego znaku końcówka rysowana od nowa
         self.poz_otwarte = 0                  # pozycja w tekście, od której końcówka
         self.u = float("nan")
+        self.echo: dict = {}                  # echo znaków dla słownika (dsp/slownik.py)
         self.sesja = None
         self.blad = False
         self.timer = QTimer()
@@ -210,11 +211,12 @@ class Odbior(QObject):
         """Tylko ekran: zapis sesji zostaje pełny."""
         self.dek.tekst.clear()
         self.zn, self.od, self.poz_otwarte = [], 0, 0
+        self.echo.clear()
 
     def _wstaw(self, c: QTextCursor, znaki: list) -> None:
         from dsp import slownik as SL
         if np.isfinite(self.u) and self.u > 0:
-            slowa = SL.koloruj(znaki, self.u)
+            slowa = SL.koloruj(znaki, self.u, self.echo)
         else:
             slowa = [(w, False) for w in "".join(z[0] for z in znaki).split()]
         zwykly, zielony = QTextCharFormat(), QTextCharFormat()

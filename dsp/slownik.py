@@ -54,6 +54,21 @@ KARA_WZORU = 1.0
 # liter ~3 u — znak kończący się słowem jest nie do rozstrzygnięcia z liter.
 KARA_SUFIKSU4 = 0.5
 SUFIKS4 = re.compile(r"[0-9][A-Z]{4}(?:/|$)")
+# Echo znaku (26.11, sześć zgłoszeń SQ2MMX): ten sam znak raz równo, raz
+# z przerwami liter jak słów. HB9TWU w każdym CQ: „HB9TWU” w całości, potem
+# „H B 9 T WU” (przerwy 6,0–7,0 u, litery w słowie 3–5 u); SM5OMP literował
+# „S Q2 M MX DE S M 5 O MP” (S|Q 7,1 u, S|M 8,0 u). Z samego czasu tego się nie
+# rozstrzygnie, ale znak, który słownik niedawno ułożył w całe słowo (albo znak
+# operatora z ustawień), wolno skleić przy przerwie do SKLEJ_ECHO_U. Kara wzoru
+# ZOSTAJE: echo bez niej (pierwsza próba) robiło z „EW2AR” „EW2A R”, bo fragment
+# „EW2A” też trafiał do echa. Echo z surowych spacji (druga próba) było puste —
+# pierwsze „HB9TWU” przyszło sklejone z DE. Całe słowa (106 nagrań): 1384 przy
+# 6,0 / 7,5 / 9,0 u i min. 4 / 5 liter, w każdej grupie bez zmian; zmienia się
+# 9 nagrań, wszystkie na lepsze (SQ2BVN, SP2KKB x9). Na zgłoszeniach 19–26.11:
+# „HB9TWU HB9TWU HB9TWU” (3 CQ), „RY3C RY3C”, nic gorzej.
+SKLEJ_ECHO_U = 9.0
+ECHO_MIN = 4                # krótsze ciągi pasujące do wzoru to częściej śmieci
+ECHO_PAMIEC = 30            # ostatnich znaków pamiętanych w oknie
 NAJDLUZSZE = 14
 DLUGIE = 4                  # znane słowo „długie”: może samo uzasadnić rozdzielenie
 # K, R — same w sobie słowem (koniec nadania, potwierdzenie): „PSEK” -> „PSE K”
@@ -148,11 +163,13 @@ def znane(w: str) -> bool:
 
 def podziel(litery: list[str], spacja: list[bool], przerwa_u: list[float],
             rozdziel_u: float = ROZDZIEL_U, sklej_u: float = SKLEJ_U,
-            sklej_q_u: float | None = None) -> list[tuple[str, bool]]:
+            sklej_q_u: float | None = None, echo: frozenset = frozenset(),
+            sklej_echo_u: float = SKLEJ_ECHO_U) -> list[tuple[str, bool]]:
     """litery[i]; spacja[k], przerwa_u[k] — granica PRZED literą k (k >= 1;
     [0] nieużywane), przerwa w jednostkach (nan = nieznana: nie ruszamy).
     -> [(słowo, czy znane)] po kolei; słowa nieznane to ciągi liter między
-    spacjami tak jak w odczycie (poza granicami wymuszonymi przez znane)."""
+    spacjami tak jak w odczycie (poza granicami wymuszonymi przez znane).
+    echo — znaki wywoławcze, które wolno skleić przy przerwie do sklej_echo_u."""
     n = len(litery)
     if not n:
         return []
@@ -210,7 +227,8 @@ def podziel(litery: list[str], spacja: list[bool], przerwa_u: list[float],
             if not LITERA.match(litery[i]):
                 continue
             wew = 0.0
-            tylko_q = False                   # w środku przerwa w (sklej_u, sklej_q_u]
+            gmax = 0.0                        # najdłuższa przerwa sklejona ponad sklej_u
+            dalej = max(sklej_q_u if litery[i] == "Q" else 0.0, sklej_echo_u if echo else 0.0)
             for j in range(i + 1, min(n, i + NAJDLUZSZE) + 1):
                 if not LITERA.match(litery[j - 1]):
                     break
@@ -218,12 +236,16 @@ def podziel(litery: list[str], spacja: list[bool], przerwa_u: list[float],
                     k = granica(j - 1, False)
                     if k is None:
                         g = przerwa_u[j - 1]
-                        if not (spacja[j - 1] and g == g and g <= sklej_q_u and litery[i] == "Q"):
+                        if not (spacja[j - 1] and g == g and g <= dalej):
                             break
-                        k, tylko_q = KARA_ZMIANY, True
+                        k, gmax = KARA_ZMIANY, max(gmax, g)
                     wew += k
                 w = "".join(litery[i:j])
-                if not znane(w) or (tylko_q and w not in QSET):
+                je = w in echo
+                if not (znane(w) or je):
+                    continue
+                if gmax > 0 and not ((je and gmax <= sklej_echo_u)
+                                     or (w in QSET and litery[i] == "Q" and gmax <= sklej_q_u)):
                     continue
                 zc = 2 if len(w) >= DLUGIE else 1
                 k = przed(i, zp, zc)
@@ -274,7 +296,25 @@ def z_znakow(znaki: list[tuple[str, float, float]], u: float) -> tuple[list[str]
     return litery, spacja, przerwa
 
 
-def koloruj(znaki: list[tuple[str, float, float]], u: float) -> list[tuple[str, bool]]:
-    """Odczyt [(znak, od, do)] -> [(słowo, czy znane)] ze spacjami ze słownika."""
+def jest_znakiem(w: str) -> bool:
+    return len(w) >= ECHO_MIN and w not in SLOWA and bool(ZNAK.match(w)) and not RST.match(w)
+
+
+def koloruj(znaki: list[tuple[str, float, float]], u: float,
+            echo: dict | None = None, stale: frozenset = frozenset()) -> list[tuple[str, bool]]:
+    """Odczyt [(znak, od, do)] -> [(słowo, czy znane)] ze spacjami ze słownika.
+    echo — pamięć okna {znak: None} (kolejność = świeżość); znaki ułożone tu
+    w całe słowo są dopisywane, potem drugi przebieg z echem; stale — znaki
+    zawsze w echu (znak operatora z ustawień: jest w każdym jego QSO)."""
     lit, spa, prz = z_znakow(znaki, u)
-    return podziel(lit, spa, prz)
+    wyn = podziel(lit, spa, prz)
+    if echo is None:
+        return wyn
+    for w, zn in wyn:
+        if zn and jest_znakiem(w):
+            echo.pop(w, None)
+            echo[w] = None
+    while len(echo) > ECHO_PAMIEC:
+        echo.pop(next(iter(echo)))
+    e = frozenset(echo) | stale
+    return podziel(lit, spa, prz, echo=e) if e else wyn

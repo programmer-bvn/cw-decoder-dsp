@@ -4212,3 +4212,40 @@ rozstrzyga odtąd sam słownik; czas liczy się przy sklejaniu (`SKLEJ_U`).
 przekłamane litery albo słowa spoza słownika (imiona, fińskie).
 
 **Gdzie mieszka.** `dsp/slownik.py`: `ROZDZIEL_U = 2.0`.
+
+### Echo znaku — rozciągnięte powtórzenia sklejane do 9 u (zgłoszenia SQ2MMX, 26.11)
+
+**Wersja:** — (po 0.9.8)
+
+**Objaw.** Sześć zgłoszeń SQ2MMX z 26.11 (0.9.8, FTDX10). Ten sam znak raz
+w całości, raz rozsypany: HB9TWU w każdym CQ „HB9TWU H B 9 T WU H B 9 TWU PSE K”,
+SM5OMP „S Q2 M MX DE S M 5 O MP”, w surowym odczycie także „EW2A R”.
+
+**Przyczyna — zmierzona.** Nadający rozciągają przerwy liter w powtórzeniach
+albo literują wolno. HB9TWU (u 52 ms): litery w pierwszym „HB9TWU” 3,9–4,9 u,
+w powtórzeniach 6,0–7,0 u — tyle co jego przerwa słów (PSE|K 7,0 u). SM5OMP:
+S|Q 7,1 u, S|M 8,0 u. Ponad `SKLEJ_U` 6,0 słownik nie skleja. „EW2A R” (5,5 u)
+okno już skleja („EW2AR EW2AR EW2AR”) — to było tylko w surowym logu.
+DM2BRF „DRES D E N” (6,1–6,2 u) — słowa spoza słownika, echo nie pomoże.
+
+**Co pomogło.** Echo: znak wywoławczy (wzór `ZNAK`, min. 4 znaki, nie ze
+słownika), który słownik ułożył w całe słowo, trafia do pamięci okna
+(30 ostatnich); takie ciągi wolno skleić przy przerwie do `SKLEJ_ECHO_U` 9,0 u.
+Znak operatora z ustawień jest w echu zawsze. Kara wzoru zostaje.
+Próby po drodze: (1) echo z wyłączoną karą wzoru — na zgłoszeniu EW2AR robiło
+„EW2A R” z dobrego „EW2AR”, bo fragment „EW2A” też trafiał do echa, a „EW2ARBK”
+wygrywało z „EW2AR BK”; (2) echo z surowych spacji zamiast ze słownika — puste
+dla HB9TWU (pierwsze przyszło sklejone z DE). Wynik ostateczny:
+całe słowa (106 nagrań) 1384 z 1675 przy 6,0 / 7,5 / 9,0 u i min. 4 / 5 liter,
+w każdej grupie bez zmian — także w kawałkach po ~120 znaków jak w oknie.
+Zmienia się 9 nagrań, wszystkie na lepsze („SQ2BVN”, „SP2KKB” x9 — licznik
+tego nie widzi, te znaki zaliczał już z innego miejsca). Zgłoszenia 19–26.11
+(11 nagrań, okna 40 s): „HB9TWU HB9TWU HB9TWU” w 3 CQ, „RY3C RY3C”, nic gorzej;
+SM5OMP ze znakiem operatora: „SQ2MMX DE” (bez niego „S Q2M MXDE”). 9,0 a nie 7,5:
+S|M 8,0 u u SM5OMP; na pomiarach bez różnicy. `koloruj` z echem: 1,0 ms śr.,
+3,1 ms maks. na kawałek. Okna z GUI nie uruchamiałem — sprawdzone samo `koloruj`.
+
+**Gdzie mieszka.** `dsp/slownik.py`: `SKLEJ_ECHO_U`, `ECHO_MIN`, `ECHO_PAMIEC`,
+`podziel(echo=)`, `koloruj(echo, stale)`; pamięć echa w `tools/na_zywo.py`
+(`zat["echo"]`, czyszczona przy zmianie nagrania) i `tools/gui/odbior.py`;
+znak operatora: `tools/aplikacja.py` -> `okno(znak=)`.
