@@ -103,16 +103,18 @@ def _przygotuj(x: np.ndarray, n0: int, f_n: float, obce: list[float],
 
 def _analiza(x: np.ndarray, n0: int, ton_cw: float | None, hist: np.ndarray,
              sr: int, szukaj: bool = True) -> tuple[float, list[float], float, list[float], bool]:
-    """-> (ton naszej, obce [Hz], wzmocnienie dB, kandydatki jednostki, stacja w FMIN..FMAX).
+    """-> (ton naszej, obce [Hz], wzmocnienie dB, kandydatki jednostki [(u, ciężkie)], stacja w FMIN..FMAX).
+    ciężkie: kandydatka z jednostka_okresu, czytana z V.ODCINKI_CIEZKIE (27.11).
     Jednostka przy każdej analizie: grzebień od 28.10 liczy 0,04 s zamiast
     1,5 s (wcześniej co 37,5 s dźwięku, a między liczeniami trzymała się
     zła jednostka — F5LOL u SQ2MMX, wolny krok)."""
     from dsp import przeciwsygnal as PS, tune
     from tools import wav2net
-    from tools.odczyt import jednostka_grzebienia
+    from tools.odczyt import jednostka_grzebienia, jednostka_okresu
     kand = []
     if hist.size:
-        kand = [V.jednostka_cepstrum(hist)[0], jednostka_grzebienia(hist)]
+        kand = [(V.jednostka_cepstrum(hist)[0], False), (jednostka_grzebienia(hist), False),
+                (jednostka_okresu(hist), True)]
     t, f = tune.track_tone(x, ton_cw=ton_cw, szukaj=szukaj)
     ok = np.isfinite(f)
     ost = ok & (t >= (x.size / sr - TON_S))
@@ -179,7 +181,8 @@ class OdczytNaZywo:
         self.nad_szumem_db = 0.0               # ton naszej nad podłogą w ostatnim kroku (wskaźnik)
         self.ost = -np.inf                 # początek ostatniego zatwierdzonego znaku
         self.u = float("nan")
-        self.kand: list[float] = []        # jednostki z wątku analizy, do sprawdzenia Viterbim
+        self.ciezkie = False               # self.u z kandydatki okresu (ciężkie kluczowanie)
+        self.kand: list[tuple[float, bool]] = []   # (jednostka, ciężkie) z wątku analizy, do sprawdzenia Viterbim
         self.czasy: list[float] = []       # czas liczenia kroków [s]
         self.zatwierdzone: list[tuple[str, float, float, float]] = []   # znak, od, do, chwila pokazania
         # tekst wstępny: jeszcze niezatwierdzone znaki z ostatniego kroku; może się zmienić
@@ -364,7 +367,7 @@ class OdczytNaZywo:
 
     # ------------------------------------------------------------------ krok
     def _krok(self, koniec: bool) -> str:
-        from tools.odczyt import jednostka_grzebienia
+        from tools.odczyt import jednostka_grzebienia, jednostka_okresu
         t_start = time.perf_counter()
         hop = Z.HOP_ZBOCZA
         koniec_buf = self.n / self.sr
@@ -395,9 +398,10 @@ class OdczytNaZywo:
                 self._do_historii(p, s0 // hop + n_ramek - p.size, B.poziom_tonu(y)[-p.size:] - wzm)
             self.ost_y, self.ost_y0 = y, s0           # do wodospadu „do sieci” (okno)
             self._bramka()
-            kand, self.kand = self.kand + [self.u], []
-            if not any(np.isfinite(k) and k > 0 for k in kand):     # początek: jeszcze nic
-                kand = [V.jednostka_cepstrum(self.hist)[0], jednostka_grzebienia(self.hist)]
+            kand, self.kand = self.kand + [(self.u, self.ciezkie)], []
+            if not any(np.isfinite(k) and k > 0 for k, _ in kand):     # początek: jeszcze nic
+                kand = [(V.jednostka_cepstrum(self.hist)[0], False), (jednostka_grzebienia(self.hist), False),
+                        (jednostka_okresu(self.hist), True)]
             n_v = int(VITERBI_S / V.DT)
             pv = self.hist_k[-n_v:]
             v0 = self.h0 + self.hist.size - pv.size
@@ -405,16 +409,16 @@ class OdczytNaZywo:
             self.nad_szumem_db = float(np.max(self.hist_poz[-int(self.krok / V.DT):] - pod[-int(self.krok / V.DT):]))
             if self.prog_db > 0:
                 pv = B.zastosuj(pv, B.otwarta(self.hist_poz[-n_v:], self.prog_db, pod[-n_v:]))
-            kand = sorted({round(float(k), 4) for k in kand if np.isfinite(k) and k > 0})
+            kand = sorted({(round(float(k), 4), c) for k, c in kand if np.isfinite(k) and k > 0})
             # jak V.dekoduj_najlepiej (wygrywa najlepszy wynik na ramkę), ale
             # odcinki zwycięzcy od razu — bez drugiego przebiegu Viterbiego
             naj = None
-            for k in kand:
-                _, odc_k, wynik = V.dekoduj(pv, k, z_wynikiem=True)
+            for k, c in kand:
+                _, odc_k, wynik = V.dekoduj(pv, k, z_wynikiem=True, odcinki=V.ODCINKI_CIEZKIE if c else None)
                 if naj is None or wynik > naj[2]:
-                    naj = (k, odc_k, wynik)
+                    naj = (k, odc_k, wynik, c)
             if naj is not None:
-                u, odc, _ = naj
+                u, odc, _, self.ciezkie = naj
                 self.u = u
                 # R: pewność sieci wzdłuż ścieżki (ton: p, przerwa: 1 − p) — bez
                 # blokady szumów, która zeruje p w przerwach i zawyżałaby pewność

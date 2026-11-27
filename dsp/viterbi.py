@@ -49,6 +49,14 @@ ODCINKI = [
     ("CI", False, 15.0, 0.80, 10.0, 40.0),
 ]
 NAZWY = [o[0] for o in ODCINKI]
+# Ciężkie kluczowanie (F4GOU u SQ2MMX, 27.11): kropki 75 ms, przerwy w literze
+# 40 ms, kreski w literze 150-205 ms, kreski na końcu litery 290-405 ms. Przy
+# jednostce ~58 ms (pół okresu kropka+przerwa) kreska na końcu ma do 7 u, a K3
+# kończy się na 5 — Viterbi tnie ją na dwie (U -> ..--, D -> Z, K -> Q).
+# Tylko z kandydatką z tools.odczyt.jednostka_okresu: sama zmiana K3 dla
+# wszystkich — 1384 słów jak bez niej, ale raporty MMX po 1-2 słowa w dół (27.11).
+ODCINKI_CIEZKIE = [(n, z, w, (0.30 if n == "K3" else s), a, (7.0 if n == "K3" else b))
+                   for n, z, w, s, a, b in ODCINKI]
 # kto może być przed kim (gramatyka)
 POPRZEDNICY = {
     "K1": ["PZ", "PL", "PS", "CI"], "K3": ["PZ", "PL", "PS", "CI"],
@@ -146,16 +154,16 @@ def _naprzod(cm, cg, znak, d, kara, granice, poprz, start):
     return delta, skad_d, skad_s
 
 
-def dekoduj(p: np.ndarray, u: float, z_wynikiem: bool = False):
+def dekoduj(p: np.ndarray, u: float, z_wynikiem: bool = False, odcinki: list | None = None):
     """P co 5 ms + jednostka -> (tekst ze spacjami, odcinki [(nazwa, od, do)])
-    [, wynik na ramkę]."""
+    [, wynik na ramkę]. odcinki: tabela zamiast ODCINKI (te same nazwy i kolejność)."""
     p = np.clip(np.asarray(p, np.float64), EPS, 1 - EPS)
     T = p.size
     cm = np.r_[0.0, np.cumsum(np.log(p))] * WAGA_EMISJI
     cg = np.r_[0.0, np.cumsum(np.log(1 - p))] * WAGA_EMISJI
     uf = u / DT                                   # ramek na jednostkę
     par = []
-    for nazwa, znak, wz, sig, mn, mx in ODCINKI:
+    for nazwa, znak, wz, sig, mn, mx in (odcinki or ODCINKI):
         d = np.arange(max(1, int(round(mn * uf))), max(2, int(round(mx * uf))) + 1)
         kara = -KARA_DLUGOSCI * (np.log(d / (wz * uf))) ** 2 / (2 * sig ** 2)
         par.append((znak, d, kara))

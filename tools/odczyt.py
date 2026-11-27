@@ -59,6 +59,33 @@ def jednostka_grzebienia(pz: np.ndarray) -> float:
     return float(np.median(us)) if us else float("nan")
 
 
+# F4GOU u SQ2MMX (27.11): kropka 75 ms, przerwa w literze 40 ms. Cepstrum dało
+# 76 ms (grzebień nic), przy 76 ms przerwa między literami (145 ms) ma < 2 u
+# i litery się zlewały. Pół okresu kropka+przerwa = 57 ms. Bez progu kandydatka
+# podwajała halucynacje (nośna IC-7300 0,71 -> 1,51 zn/min, pokój 0,94 -> 1,47):
+# w oknach z szumem kropka/przerwa wychodzi 0,2-1,4, u F4GOU 1,6-1,9.
+OKRES_CIEZAR = 1.5          # kropka/przerwa (dolne kwartyle) od tylu — ciężkie kluczowanie
+OKRES_TONOW = 18            # tonów na 8 s co najmniej (mediana okien)
+
+
+def jednostka_okresu(pz: np.ndarray) -> float:
+    """Pół okresu kropka+przerwa (dolne kwartyle tonów i przerw z okien 8 s),
+    tylko przy ciężkim kluczowaniu; inaczej NaN. Do Viterbiego z ODCINKI_CIEZKIE."""
+    n8, k4 = int(8 / V.DT), int(4 / V.DT)
+    us, ile, ciezar = [], [], []
+    for s in range(0, max(1, pz.size - n8 + 1), k4):
+        oo = Z.odcinki_z_przebiegu(pz[s:s + n8], histereza=(Z.PROG_WL, Z.PROG_WYL))[1:-1]
+        t = [d for z, d in oo if z]
+        g = [d for z, d in oo if not z]
+        if len(t) < 8 or len(g) < 8:
+            continue
+        kt, kg = np.percentile(t, 25), np.percentile(g, 25)
+        us.append(0.5 * (kt + kg)); ile.append(len(t)); ciezar.append(kt / kg)
+    if not us or np.median(ciezar) < OKRES_CIEZAR or np.median(ile) < OKRES_TONOW:
+        return float("nan")
+    return float(np.median(us))
+
+
 def przebieg_elementow(a: np.ndarray, model, iteracji: int = 3) -> np.ndarray:
     """P(klucz) co 5 ms z ETAPU A (dsp/elementy, sieć przegródek) zamiast sieci
     zboczy — próba 07.11: ta sama gramatyka (Viterbi), inne oczy.

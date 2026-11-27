@@ -4249,3 +4249,52 @@ S|M 8,0 u u SM5OMP; na pomiarach bez różnicy. `koloruj` z echem: 1,0 ms śr.,
 `podziel(echo=)`, `koloruj(echo, stale)`; pamięć echa w `tools/na_zywo.py`
 (`zat["echo"]`, czyszczona przy zmianie nagrania) i `tools/gui/odbior.py`;
 znak operatora: `tools/aplikacja.py` -> `okno(znak=)`.
+
+### Ciężkie kluczowanie — trzecia kandydatka jednostki i dłuższa kreska (zgłoszenie SQ2MMX, 27.11)
+
+**Wersja:** — (po 0.9.8)
+
+**Objaw.** Zgłoszenie SQ2MMX 27.11 (0.9.8, FTDX10), QSO z F4GOU. Na żywo
+„ZEF4GO* F4GO* PSEQ” zamiast „DE F4GOU F4GOU PSE K”; „SQ2MMX DE F4GOU” i
+„RUFFEC” tylko czasem. Kolejne zgłoszenia tej sesji (204943, 205436) to samo.
+
+**Przyczyna — zmierzona na przebiegu sieci.** F4GOU kluczuje ciężko: kropki
+~75 ms, przerwy w literze ~40 ms, między literami ~145 ms, kreski w środku
+litery 150–205 ms, na końcu litery 290–405 ms. Dwa skutki:
+(1) jednostka — w oknie 20 s cepstrum dawało 75 ms (w części okien 148–170,
+czyli kreska), grzebień nic; przy 75 ms przerwa liter ma < 2 u i litery się
+zlewały (`..-.....---.` = F4G); (2) przy jednostce ~58 ms kreska na końcu
+litery ma do 7 u, a K3 w Viterbim kończy się na 5 u — dzielona na dwie
+(U -> `..--`, D -> Z, K -> Q).
+
+**Co pomogło.** Trzecia kandydatka jednostki: pół okresu kropka+przerwa
+(dolne kwartyle tonów i przerw z okien 8 s), czytana tabelą `ODCINKI_CIEZKIE`
+(K3 do 7 u, sigma 0,30). Tylko przy ciężkim kluczowaniu: kropka/przerwa >= 1,5
+i >= 18 tonów na 8 s — inaczej NaN.
+Próby po drodze (okna 20 s jak na żywo, 34 zgłoszenia MMX bez wzorca —
+licznik znanych słów, bank negatywów — znaki/min):
+(1) sama K3 7 u / 0,30 dla wszystkich: całe słowa 1384 i 1289 (okna) bez zmian,
+na zgłoszeniach po 1–2 słowa w dół w kilku, F4GOU tylko 22 -> 24 — odrzucone;
+(2) kandydatka okresu bez progu: F4GOU 22 -> 50, ale na innych zgłoszeniach
++3..15% znaków śmieci („NIE E3T IGN…” w przerwach), halucynacje nośna IC-7300
+0,71 -> 1,51, pokój 0,94 -> 1,47, AM 4,70 -> 5,23 zn/min — odrzucone.
+Próg z cech okien, w których okres wygrywał: u F4GOU kropka/przerwa 1,6–1,9,
+w oknach ze śmieciami (zgłoszenia, negatywy) 0,2–1,4 (dwa okna AM 1,5–1,7,
+po kilka znaków).
+Wynik ostateczny (próg + K3 tylko przy tej kandydatce): całe słowa 1384
+(całe pliki) i 1289 (okna 20 s), w każdej grupie bez zmian; halucynacje
+nośna 0,71, pokój 0,94, SSB 1,90 bez zmian, AM 4,70 -> 4,75; zgłoszenia:
+F4GOU 22 -> 52, 56 -> 67, 85 -> 94 znanych słów, A61Q (16 WPM, 27.11) 56 -> 58,
+pozostałe 29 bez zmian w słowach (dwa +7 i +14 znaków).
+Symulacja okna (takt, blokada 4 dB, bez procesu analizy) na zgłoszeniu F4GOU:
+„F4GOU” 5 -> 12 razy, „RUFFEC” 0 -> 2, „RST 55N 55N”. `jednostka_okresu`
+3,5 ms na okno 20 s (grzebień 77 ms). Ścieżka z procesem analizy (symuluj)
+działa; na Nagrywanie (6) wynik jak przed zmianą (rozrzut kolejności analiz:
+2 z 3 przebiegów identyczne ze starym kodem).
+Zostaje: słownik dzieli „F4GOUF4GOU” (bez przerwy słów) na „F4GO UF4GOU”.
+Odczyt całości („Otwórz nagranie”) bez zmian — tam kandydatka niczego nie
+zmieniała, a F4GOU dostaje 55 ms z grzebienia.
+
+**Gdzie mieszka.** `dsp/viterbi.py`: `ODCINKI_CIEZKIE`, `dekoduj(odcinki=)`;
+`tools/odczyt.py`: `jednostka_okresu`, `OKRES_CIEZAR`, `OKRES_TONOW`;
+`tools/na_zywo.py`: kandydatki jako (u, ciężkie), `self.ciezkie`.
