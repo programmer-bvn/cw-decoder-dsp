@@ -4215,7 +4215,7 @@ przekłamane litery albo słowa spoza słownika (imiona, fińskie).
 
 ### Echo znaku — rozciągnięte powtórzenia sklejane do 9 u (zgłoszenia SQ2MMX, 26.11)
 
-**Wersja:** 0.9.9 (jeszcze nie w instalatorze)
+**Wersja:** 0.9.9
 
 **Objaw.** Sześć zgłoszeń SQ2MMX z 26.11 (0.9.8, FTDX10). Ten sam znak raz
 w całości, raz rozsypany: HB9TWU w każdym CQ „HB9TWU H B 9 T WU H B 9 TWU PSE K”,
@@ -4252,7 +4252,7 @@ znak operatora: `tools/aplikacja.py` -> `okno(znak=)`.
 
 ### Ciężkie kluczowanie — trzecia kandydatka jednostki i dłuższa kreska (zgłoszenie SQ2MMX, 27.11)
 
-**Wersja:** 0.9.9 (jeszcze nie w instalatorze)
+**Wersja:** 0.9.9
 
 **Objaw.** Zgłoszenie SQ2MMX 27.11 (0.9.8, FTDX10), QSO z F4GOU. Na żywo
 „ZEF4GO* F4GO* PSEQ” zamiast „DE F4GOU F4GOU PSE K”; „SQ2MMX DE F4GOU” i
