@@ -464,6 +464,12 @@ def gdzie_zmiana(tytul: str, tresc: str, jez: str) -> str:
             gdzie = (f"Zmiana wejdzie do wersji {w} (wydanie wkrótce; program sam powiadomi o aktualizacji)."
                      if pl else f"The change goes into version {w} (release soon; the program will notify you).")
             hist = f"{REPO_GH}/blob/{_galaz()}/HISTORIA.md"
+    elif re.search(r"^Wersja:\s*—\s*\(po ", tresc, re.M):
+        # „— (po 0.9.8)”: zmiana w programie, numer wersji jeszcze nieustalony. Do 27.11
+        # szła jako „narzędzia autora — w programie bez zmian” (echo znaku do SQ2MMX 26.11)
+        gdzie = ("Zmiana jest w programie, wejdzie do następnej wersji (program sam powiadomi o aktualizacji)."
+                 if pl else "The change is in the program and goes into the next version (the program will notify you).")
+        hist = f"{REPO_GH}/blob/{_galaz()}/HISTORIA.md"
     else:
         gdzie = ("Zmiana dotyczy narzędzi po stronie autora — w programie bez zmian." if pl else
                  "This change is in the author's tools — the program itself is unchanged.")
