@@ -4393,8 +4393,63 @@ stacji (8–13 dB słabsze); konstelacja daje to razem z fazą. Pierwsza wersja
 pomiaru: jedno nagranie (kluczownik qso6_nowy) z prawdą pociętą źle
 (u 13 ms zamiast ~100) — wyłączone.
 
-**Dalej.** Krok 3 (gałąź `konstelacja`): generator — nadajniki bez
-ciągłej fazy, rozmycie Dopplera, zmiana stacji; front-end I/Q do sieci.
+**Krok 3a — generator z kanałem fazy** (02.12, commit 871aa81,
+`radio.kanal_fazy`, zakresy w `dsp/konstelacja.py`). Bez kanału fazy zbiór
+był ZA MAŁO spójny, nie za bardzo: dryf tonu ±8 Hz na nadanie (w klipie 4 s
+do 2 Hz/s) sam zbijał spójność do 59,7% (bez dryfu i przydźwięku 100%), cały
+generator 52,9% — antena 68%. Dodane: nadajniki bez ciągłej fazy (losowa
+faza od każdego wciśnięcia klucza, 15% nadań), rozmycie Dopplera/Rice
+(0,02–1 Hz, 5% flutter 2–10 Hz, K 0–20 dB), zmiana stacji w przerwie słów
+(30%: ±30 Hz, −10..+6 dB) i dryf ×0,25. Pomiar (klipy 12 s, S/N 15–25 dB,
+80 klipów): dryf ×0,125 / ×0,25 przy resecie 0,15 / 0,25 — 69,8 / 62,5 /
+68,0 / 60,3%; wybrane ×0,25 i 0,15 (68,0%, jak antena). Stare zbiory bit
+w bit (md5 klipu przed i po zmianie: 66b48aa5…), kanał fazy działa tylko
+przez klucz `FAZA` w zakresach.
 
-**Gdzie mieszka.** Nigdzie w kodzie — skrypty w scratchpadzie (tesla_*.py,
-gamma_*.py, faza.py, konst.py, spojnosc2.py, krok2b.py).
+**Krok 3b — front-end I/Q** (02.12, `konstelacja.ramki_iq`). Ramki co 5 ms
+jak sieć zboczy (ramka i = próbka i·40). Sygnał analityczny przesunięty
+o 750 Hz, filtr ±80 Hz; co 50 ramek (0,25 s) nośna z widma g·|u|·u w oknie
+Hanninga ±1,5 s, szczyt w ±8 Hz daje częstotliwość i fazę — waga |u| ciągnie
+odniesienie ku elementom, bez prawdy i bez dekodera. Kanały: I, Q (obrót
+do nośnej / amplituda stacji), M = |u|/A, C (spójność w oknie), R (S/N okna,
+dB/30). Amplituda stacji: RMS górnych 30% |u| w oknie, szum: dolnych 30%.
+Czas: 2 min audio w 0,2 s.
+
+Sprawdzenie na mieszankach kroku 2 (te same nagrania i szum, sloty z prawdy,
+odniesienie WYŁĄCZNIE z front-endu): błąd zrównoważony energia M² / rzut I
+
+| S/N | energia M² | rzut I | przerwy 1 u za element (próg 95% elementów): E / I | mediana C |
+|---|---|---|---|---|
+| −6 dB | 17,6% | 5,1% | 50,1 / 5,4% | 0,48 |
+| −3 dB | 7,0% | 1,5% | 10,1 / 1,8% | 0,61 |
+| 0 dB | 1,5% | 0,6% | 1,3 / 1,3% | 0,73 |
+| +3 / +6 / +10 dB | 0,5 / 0,4 / 0,3% | 0,5 / 0,4 / 0,4% | — | 0,83 / 0,90 / 0,96 |
+
+Front-end bez prawdy dorównuje odniesieniu z prawdy z kroku 2 (−6 dB: 5,1%).
+Energia też zyskała względem kroku 2 (30,3 → 17,6% przy −6 dB) — to filtr
+±80 zamiast ±150 Hz; przewaga rzutu zostaje 3–5 razy przy S/N <= −3 dB.
+
+9A170TESLA (zgłoszenie 01.12, odcinki szpilek z Viterbiego, średnia po
+odcinku): 458,455 s — I +0,10, |z| 0,20∠+59°; 165,715 s — I −0,01,
+|z| 0,27∠−91°; sieć zboczy dała im P 0,65 i 0,68. Przerwy stacji: I mediana
+0,00, 90% < 0,11; kropki: mediana 0,77, ale 7–10% odcinków „K1" ma I tak
+niskie jak szpilki — tu nie ma prawdy, część z nich to zapewne te same
+przekłamania albo zaniki. Pojedyncza ramka (maksimum M) szpilek nie
+odróżnia (I 0,5–0,6) — rozstrzyga uśrednianie po odcinku, sieć musi widzieć
+kontekst.
+
+Klipy generatora (40 klipów 12 s na punkt, ramki ≥ 2 od zbocza, średnia
+z 3 ramek): błąd ramek E / I — konstelacja: −6 dB 37,8 / 29,2%, −3 dB 30,4 /
+22,5%, 0 dB 22,0 / 16,4%, +10 dB 7,0 / 6,7%; bez kanału fazy (zbocza_6):
+−3 dB 28,6 / 19,2%. Zbiór jest trudniejszy niż mieszanki (QRM, tłok, zaniki,
+negatywy); kanał fazy zjada część przewagi rzutu — tak jak antena.
+
+**Dalej.** Krok 3c: zbiór i format klipów (dłuższe niż 4 s, z przerwami
+słów; kalibracja spójności sprawdzona jeszcze raz na tej długości), sieć
+Conv1D (DPU) na kanałach I/Q, pomiar jak zwykle: zbiór testowy, halucynacje,
+zgłoszenia MMX, TESLA i HS0ZRU.
+
+**Gdzie mieszka.** `dsp/konstelacja.py` (zakresy, `ramki_iq`),
+`dsp/radio.py` (`kanal_fazy`, `DRYF_SKALA`); pomiary w scratchpadzie
+(tesla_*.py, gamma_*.py, faza.py, konst.py, spojnosc2.py, krok2b.py,
+gen_kal.py, krok_fe.py, tesla_fe.py, gen_fe.py).
