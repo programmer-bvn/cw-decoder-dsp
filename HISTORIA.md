@@ -4369,10 +4369,32 @@ OH3JM): ciężka ręka (kropki ~100 ms, kreski ~310, przerwy w literze 20–50 m
 i zaniki w elementach — nieczytelny przy każdej jednostce 60–110 ms, także
 z `ODCINKI_CIEZKIE`. Tor tonu przechodzi na niego poprawnie.
 
-**Dalej.** Krok 2: tor nośnej (pętla fazowa z kołem zamachowym) i rozdział
-element/przerwa rzutem na nośną kontra sama energia na nagraniach ze znaną
-treścią, wg S/N. Krok 3 (gałąź `konstelacja`): generator — nadajniki bez
+**Krok 2 — rozdział element/przerwa: rzut na nośną kontra energia** (02.12;
+czyste nagrania: kluczownik qso2, qso5, ręka cq, kkb, qso6; szum pasma IC-7300
+3566 i 7025 kHz jak w `tools/zaszum`; prawda z obwiedni czystego sygnału,
+odcinki pocięte na sloty 1 u; pasmo podstawowe z filtrem ±150 Hz, środek
+slotu bez 15% brzegów; amplituda, faza i poprawka częstotliwości z elementów
+w ±1,5 s z innych odcinków). Błąd zrównoważony przy najlepszym progu:
+
+| S/N | energia | rzut na nośną (odniesienie z energii) | rzut na nośną (odniesienie z prawdy) |
+|---|---|---|---|
+| −6 dB | 30,3% | 9,3% | 5,1% |
+| −3 dB | 16,2% | 2,5% | 1,6% |
+| 0 dB | 4,3% | 0,8% | 0,7% |
+| +3, +6, +10 dB | 0,7 / 0,4 / 0,4% | 0,6 / 0,5 / 0,5% | 0,6 / 0,5 / 0,5% |
+
+Przerwy 1 u wzięte za element przy progu łapiącym 95% elementów, −3 dB:
+energia 38,8%, rzut (odniesienie z energii) 9,4%. Przy S/N <= 0 dB rzut na
+nośną 4–6 razy rzadziej się myli; od +3 dB bez różnicy. Zastrzeżenia: tor
+lokalny ma fazę ciągłą w 98–100% elementów (antena 68%); porównanie slotów,
+nie całego dekodera (sieć + Viterbi korzysta z kontekstu). 9A170TESLA
+(~13 dB) to inny przypadek — szpilki odpadają już przez porównanie z amplitudą
+stacji (8–13 dB słabsze); konstelacja daje to razem z fazą. Pierwsza wersja
+pomiaru: jedno nagranie (kluczownik qso6_nowy) z prawdą pociętą źle
+(u 13 ms zamiast ~100) — wyłączone.
+
+**Dalej.** Krok 3 (gałąź `konstelacja`): generator — nadajniki bez
 ciągłej fazy, rozmycie Dopplera, zmiana stacji; front-end I/Q do sieci.
 
 **Gdzie mieszka.** Nigdzie w kodzie — skrypty w scratchpadzie (tesla_*.py,
-gamma_*.py, faza.py, konst.py, spojnosc2.py).
+gamma_*.py, faza.py, konst.py, spojnosc2.py, krok2b.py).
