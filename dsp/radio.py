@@ -124,6 +124,74 @@ def apply_qsb(audio: np.ndarray, rng: np.random.Generator,
     return (audio * np.clip(gain, 0.0, 1.0)).astype(np.float32)
 
 
+def kanal_fazy(wave: np.ndarray, klucz: np.ndarray | None, rng: np.random.Generator,
+               par: dict, sr: int = C.SR) -> tuple[np.ndarray, dict]:
+    """Faza nośnej w kanale — dla front-endu I/Q (gałąź `konstelacja`, 02.12).
+
+    Generator ma fazę ciągłą (całka z częstotliwości chwilowej, jedna faza na
+    klip). Na antenie faza między elementami trzyma się w ok. 2/3 elementów
+    (HISTORIA 02.12, krok 1: zgłoszenia MMX 68% < 30°, tor lokalny 98-100%).
+    Tu trzy zjawiska, które ją psują — każde na sygnale analitycznym stacji:
+      reset   — nadajnik zaczyna każdy element od nowej fazy (synteza DDS
+                kluczowana wprost); zmiana w chwili wciśnięcia klucza, gdy
+                obwiednia jest zerowa — w przerwie nic nie widać;
+      kanał   — zanik z rozmyciem Dopplera (Rice: składowa stała + zespolony
+                szum dolnoprzepustowy fd), czasem szybki flutter (trasy
+                polarne); faza się obraca, amplituda pływa;
+      zmiana  — od przerwy między słowami nadaje „inna stacja": nowa faza,
+                ton przesunięty, inny poziom (QSO: dwie strony).
+    Zakresy to HIPOTEZY do sprawdzenia na wynikach (spójność fazy jak na
+    antenie), nie pomiar. Klucz (etykieta) bez zmian."""
+    from scipy.signal import hilbert
+    if wave.size == 0:
+        return wave, {}
+    meta: dict = {}
+    z = hilbert(np.asarray(wave, np.float64))
+    t = np.arange(z.size) / sr
+    # bez etykiety klucza (z_kluczem=False): obwiednia z sygnału analitycznego
+    if klucz is not None:
+        k = np.asarray(klucz, np.float64)
+    else:
+        k = np.where(np.abs(z) > 0.05 * np.abs(z).max(), 1.0, 0.0)
+    # reset fazy na każdym elemencie
+    meta["reset"] = bool(rng.random() < par["reset_prob"])
+    if meta["reset"]:
+        start = np.flatnonzero((k[1:] > 0) & (k[:-1] <= 0)) + 1
+        th = np.zeros(z.size)
+        for a_ in start:
+            th[a_:] = rng.uniform(0, 2 * np.pi)
+        z = z * np.exp(1j * th)
+    # kanał: Rice z rozmyciem Dopplera
+    flutter = bool(rng.random() < par["flutter_prob"])
+    fd = float(rng.uniform(*(par["flutter_hz"] if flutter else par["fd_hz"])))
+    kr = 10 ** (float(rng.uniform(*par["k_db"])) / 10)
+    n_ = max(32, int(np.ceil(t[-1] * fd * 8)) + 8)       # węzły co 1/(8 fd); >= jądro wygładzania
+    tw = np.linspace(0, t[-1], n_)
+    g = rng.normal(size=n_) + 1j * rng.normal(size=n_)
+    w = np.exp(-0.5 * ((np.arange(-8, 9)) / 2.0) ** 2)
+    g = np.convolve(g, w / np.sqrt((w ** 2).sum()), "same") / np.sqrt(2)
+    g = np.interp(t, tw, g.real) + 1j * np.interp(t, tw, g.imag)
+    h = (np.sqrt(kr / (kr + 1)) * np.exp(1j * rng.uniform(0, 2 * np.pi))
+         + np.sqrt(1 / (kr + 1)) * g)
+    z = z * h / np.sqrt(np.mean(np.abs(h) ** 2))
+    meta.update(flutter=flutter, fd_hz=fd, k_db=10 * np.log10(kr))
+    # zmiana stacji w przerwie między słowami
+    meta["zmiana_s"] = float("nan")
+    if rng.random() < par["zmiana_prob"]:
+        wcis = np.flatnonzero(k > 0)
+        if wcis.size:
+            przerwy = np.diff(wcis)
+            dl = np.flatnonzero(przerwy > 0.3 * sr)            # >= ok. 5 u przy 20 WPM
+            if dl.size:
+                j = int(dl[rng.integers(dl.size)])
+                a_ = int(wcis[j] + przerwy[j] // 2)
+                df = float(rng.uniform(*par["zmiana_hz"]))
+                db = float(rng.uniform(*par["zmiana_db"]))
+                z[a_:] *= 10 ** (db / 20) * np.exp(1j * (rng.uniform(0, 2 * np.pi) + 2 * np.pi * df * (t[a_:] - t[a_])))
+                meta.update(zmiana_s=a_ / sr, zmiana_hz=df, zmiana_db=db)
+    return np.real(z).astype(np.float32), meta
+
+
 # --------------------------------------------------------------------------
 # QRN — trzaski atmosferyczne
 # --------------------------------------------------------------------------
@@ -481,6 +549,11 @@ def receive(text: str, rng: np.random.Generator,
         nad = losuj_nadajnik(rng, realism)
         if "KEY_RAMP_MS" in zak_:
             nad["ramp_ms"] = float(rng.uniform(*zak_["KEY_RAMP_MS"]))
+        # DRYF_SKALA (02.12, konstelacja): dryf ±8 Hz na nadanie to w klipie 4 s
+        # do 2 Hz/s — faza między elementami ginie (spójność 52-60% kontra 100%
+        # bez dryfu; antena 68%). Skalowanie bez dodatkowego losowania.
+        if "DRYF_SKALA" in zak_:
+            nad["drift_hz"] *= float(zak_["DRYF_SKALA"])
         fist, fist_drift, gap_jit = (nad["fist"], nad["fist_drift"],
                                      nad["gap_jitter"])
         drift, chirp, sag, hum = (nad["drift_hz"], nad["chirp_hz"],
@@ -498,6 +571,8 @@ def receive(text: str, rng: np.random.Generator,
         wave = apply_qsb(wave, rng, depth=qsb, sr=sr)
         if "POGLOS" in zak_ and rng.random() < zak_["POGLOS"]["prob"]:
             wave, meta["poglos_db"] = dodaj_poglos(wave, rng, zak_["POGLOS"], sr)
+        if "FAZA" in zak_:
+            wave, meta["faza"] = kanal_fazy(wave, env_k, rng, zak_["FAZA"], sr)
 
         # Wstawienie w klip: wyśrodkowane, bo etykietą jest środkowy znak.
         if wave.size < n_samples:
