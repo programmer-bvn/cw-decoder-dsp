@@ -4298,3 +4298,81 @@ zmieniała, a F4GOU dostaje 55 ms z grzebienia.
 **Gdzie mieszka.** `dsp/viterbi.py`: `ODCINKI_CIEZKIE`, `dekoduj(odcinki=)`;
 `tools/odczyt.py`: `jednostka_okresu`, `OKRES_CIEZAR`, `OKRES_TONOW`;
 `tools/na_zywo.py`: kandydatki jako (u, ciężkie), `self.ciezkie`.
+
+### Przekłamania 9A170TESLA, wyostrzenie P², konstelacja — krok 1 (zgłoszenia SQ2MMX 01–02.12)
+
+**Wersja:** —
+
+**Objaw.** Zgłoszenie SQ2MMX 01.12 11:31 (24 WPM, S/N ok. 13 dB): część
+wywołań „9A170TESLA” czytana jako „9A170DSLA”, „9A1Z *ESLA”, „9A170TETLA”,
+„*TESE”. Na żywo 0.9.8 i symulacja okna 0.9.9 — to samo (10 pełnych znaków
+na tym samym odcinku).
+
+**Przyczyna — zmierzona** (przebieg sieci, czasy odcinków Viterbiego,
+spektrogram, obwiednia). Kluczownik stacji jest równy (elementy i przerwy
+1,0 / 3,0 u); błędy robi kanał:
+- szpilka szumu w przerwie między literami: sieć daje jej P 0,5–0,8 (prawdziwe
+  elementy 0,95–1,0), Viterbi dzieli przerwę 3 u na PZ + K1 + PZ i T E -> D
+  (3 razy „DSLA”, „MW” w zerze); szpilki są 7,5 i 12,9 dB słabsze od elementów
+  tej stacji w ±4 s (elementów > 6 dB słabszych od sąsiadów: 5%);
+- szum zapełnia przerwy w literze (S -> T: „TETLA”);
+- zaniki (QSB): brak początku albo końca znaku — sygnału tam nie ma.
+Część „błędów” to tylko znak sklejony z CQ („CQ9A170TESLA”).
+
+**Próba: wyostrzenie P^γ przed Viterbim — ODŁOŻONE.** γ = 2: całe pliki
+1384 -> 1385, okna 20 s 1289 -> 1291; najsłabsze (S/N −3 dB) po 1–2 słowa
+w dół; halucynacje zn./min nośna 0,71 -> 0,32, pokój 0,94 -> 0,44,
+SSB 1,90 -> 1,40, AM 4,75 -> 4,12; zgłoszenia MMX (37) znane słowa
+2562 -> 2592, ale „ATT” u CR3DX 3–4 -> 1–2 (słaba końcowa kreska -> E);
+9A170TESLA 10 -> 11. Leczy objaw na ślepo dla wszystkich sygnałów —
+odłożone na rzecz konstelacji.
+
+**Konstelacja (pomysł operatora, 01–02.12).** CW to kluczowanie wł./wył.:
+względem nośnej stacji odtworzonej z sąsiednich elementów (częstotliwość,
+faza, amplituda) elementy tworzą „fasolkę” wokół (1, 0), przerwy chmurę wokół
+zera. Obie szpilki z 9A170TESLA leżą w chmurze przerw (0,26 amplitudy stacji
+przy −73°, 0,45 przy +20°) — sieć zboczy (sama energia, okno 34 ms) dała im
+P 0,5–0,8. Kwadratura z dźwięku (Hilbert) wystarcza: odbiornik tylko przesuwa
+widmo. Zyskiem IQ z radia (KiwiSDR `mod=iq`) byłoby wyłączone ARW.
+
+**Krok 1 — czy faza między elementami jest ciągła** (wszystkie nagrania
+zbioru testowego i 36 zgłoszeń MMX; jedna częstotliwość odniesienia na
+nagranie, poprawka w ±25 Hz dopasowana do sąsiadów w ±1,5 s BEZ ocenianego
+elementu; kontrola: te same elementy z losowymi fazami):
+
+| zestaw | nagrań | odchyłka fazy, mediana | elementów < 30° | losowe < 30° |
+|---|---|---|---|---|
+| zgłoszenia MMX (antena) | 36 | 15° | 68% | 17% |
+| probki (IC-7300, antena i mikrofon) | 11 | 12° | 73% | 17% |
+| kluczownik / ręka / zaszumione (syntetyczny szum) | 49 | 3° | 98–100% | 17% |
+| zaszumione_real | 32 | 5° | 98% | 17% |
+| qrm | 16 | 7° | 93% | 16% |
+
+Na antenie faza jest ciągła w ok. 2/3 elementów (słabsze, zaniki, obce
+stacje, błędnie wycięte odcinki — w reszcie). Najsłabsze zgłoszenia:
+20261126_194329 (13%, 54 elementy), 20261029_183846 (21%), 20261110_182942
+(30%) — do sprawdzenia, co tam jest. Zgodne z pomiarem 20.11 (VK9XY):
+faza trzyma się w słowie, nie przez sekundy przerw — konstelacja nadaje się
+do sprawdzania elementów W ŚRODKU nadania (szpilka w przerwie litery), nie
+pojedynczych E/T między nadaniami.
+Pierwsza wersja pomiaru była błędna: każdy element sprowadzany własną
+chwilową częstotliwością tonu (rozbija fazę), a spójność liczona jako
+maksimum po siatce częstotliwości dla 6–12 sąsiadów — na losowych fazach
+dawała 0,6–0,8, tyle co prawdziwe nagrania.
+
+**Po drodze.** Karta 44,1 kHz (SQ2MMX): `_Decymator` przepróbkowuje kawałki
+0,1 s bez ciągłości filtra — w nagraniach sesji stuki co 100 ms, 32 dB ponad
+tło przy 3,3–4 kHz, ale w paśmie CW (600–820 Hz) tylko 0,4–0,8 dB. Fazy tonu
+nie psują. Do poprawki przy okazji (filtr ze stanem dla dowolnego stosunku).
+F6GFA (zgłoszenie 01.12 09:56, korespondent OH3JM, 744 Hz, ok. 6 dB pod
+OH3JM): ciężka ręka (kropki ~100 ms, kreski ~310, przerwy w literze 20–50 ms)
+i zaniki w elementach — nieczytelny przy każdej jednostce 60–110 ms, także
+z `ODCINKI_CIEZKIE`. Tor tonu przechodzi na niego poprawnie.
+
+**Dalej.** Krok 2: tor nośnej (pętla fazowa z kołem zamachowym) i rozdział
+element/przerwa rzutem na nośną kontra sama energia na nagraniach ze znaną
+treścią, wg S/N. Krok 3 (gałąź `konstelacja`): generator — nadajniki bez
+ciągłej fazy, rozmycie Dopplera, zmiana stacji; front-end I/Q do sieci.
+
+**Gdzie mieszka.** Nigdzie w kodzie — skrypty w scratchpadzie (tesla_*.py,
+gamma_*.py, faza.py, konst.py, spojnosc2.py).
