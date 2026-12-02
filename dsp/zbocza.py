@@ -232,11 +232,19 @@ def przebieg_sieci(audio: np.ndarray, model, krok: int = RAMKI_ZBOCZA // 2
     (krok 256), z każdego brana środkowa połowa — brzegi okna sieć widzi
     tylko z jednej strony. Sieć z dwoma wejściami (zboczy_5) dostaje też
     obraz drobny."""
-    drobne = [obraz_drobny(audio)] if len(model.inputs) == 2 else None
-    return przebieg_z_obrazow([obraz_zboczy(audio)], model, krok, drobne)[0]
+    n_wej = len(model.inputs)
+    drobne = [obraz_drobny(audio)] if n_wej >= 2 else None
+    # trzecie wejście (konstelacja, 02.12): ramki I/Q względem nośnej stacji
+    iq = None
+    if n_wej == 3:
+        from . import konstelacja as KO
+        iq = [KO.wejscie_iq(KO.ramki_iq(audio))]
+    return przebieg_z_obrazow([obraz_zboczy(audio)], model, krok, drobne, iq)[0]
 
 
-def _okna(obrazy: list, krok: int):
+def _okna(obrazy: list, krok: int, kanaly: bool = False):
+    """kanaly: obraz [ramki, k] idzie do sieci jako [512, 1, k] (I/Q),
+    nie [512, k, 1] (widmo)."""
     pad = (RAMKI_ZBOCZA - krok) // 2
     okna, gdzie = [], []
     for obraz in obrazy:
@@ -247,6 +255,8 @@ def _okna(obrazy: list, krok: int):
         st = list(range(0, n, krok))
         gdzie.append((len(okna), len(st), n))
         okna.extend(x[s:s + RAMKI_ZBOCZA] for s in st)
+    if kanaly:
+        return np.stack(okna)[:, :, None, :], gdzie
     return np.stack(okna)[..., None], gdzie
 
 
@@ -279,13 +289,15 @@ def _logit(model, wejscie, wsad: int = 64) -> np.ndarray:
 
 
 def przebieg_z_obrazow(obrazy: list, model, krok: int = RAMKI_ZBOCZA // 2,
-                       drobne: list | None = None) -> list:
+                       drobne: list | None = None, iq: list | None = None) -> list:
     """Jak przebieg_sieci, ale dla wielu obrazów naraz — jedno wywołanie
     sieci na wszystkie okna (zbiór drugiego etapu: setki tysięcy klipów;
     pojedyncze wywołania kosztowałyby ~30 ms narzutu każde)."""
     pad = (RAMKI_ZBOCZA - krok) // 2
     okna, gdzie = _okna(obrazy, krok)
     wejscie = [okna, _okna(drobne, krok)[0]] if drobne is not None else okna
+    if iq is not None:
+        wejscie = wejscie + [_okna(iq, krok, kanaly=True)[0]]
     logit = _logit(model, wejscie)
     if hasattr(model, "przod"):              # bez TensorFlow (aplikacja)
         p = (1.0 / (1.0 + np.exp(-logit)))[:, pad:pad + krok].astype(np.float32)

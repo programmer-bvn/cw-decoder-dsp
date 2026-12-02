@@ -40,6 +40,13 @@ DRYF_SKALA = 0.25                   # dryf tonu x0,25 względem zbiorów zboczy
 
 ZAKRESY_KONST = {**Z.ZAKRESY_ZBOCZY_6, "FAZA": FAZA, "DRYF_SKALA": DRYF_SKALA}
 
+# Klip zbioru konstelacji: 6 s zamiast 4. Sieć bierze środkowe 512 ramek
+# (2,56 s), front-end liczy nośną z ±1,5 s — przy 4 s brzegi okna sieci
+# miałyby odniesienie tylko z jednej strony, a na długim nagraniu ma z obu.
+# Treść: słowa 1-6 znaków ze spacjami, tyle, by nadanie było dłuższe od
+# klipu (środek QSO, z przerwami słów) — klip 4 znaków tego nie daje.
+KLIP_S = 6.0
+
 
 # --- front-end I/Q -----------------------------------------------------------
 
@@ -114,3 +121,47 @@ def ramki_iq(audio: np.ndarray, sr: int = C.SR, ton: float = C.TONE_CENTER
             wyj[r, 3] = spoj[b]
             wyj[r, 4] = 20 * np.log10(max(A[b], 1e-30) / max(N[b], 1e-30)) / 30
     return wyj
+
+
+KANAL_IQ_MAKS = 4.0      # I, Q, M obcięte: w przerwach przy słabej stacji |u|/A bywa duże
+
+
+def tekst_klipu(rng: np.random.Generator, wpm: float, sekund: float = KLIP_S) -> str:
+    """Słowa 1-6 znaków, łącznie ~1,3 x tyle znaków, ile mieści się w klipie
+    (znak ze spacją ~10 u = 12/wpm s)."""
+    potrzeba = int(np.ceil(1.3 * sekund * wpm / 12.0)) + 2
+    slowa, n = [], 0
+    while n < potrzeba:
+        d = int(rng.integers(1, 7))
+        slowa.append("".join(rng.choice(list(C.ALPHABET[1:]), d)))
+        n += d + 1
+    return " ".join(slowa)
+
+
+def klip_konst(rng: np.random.Generator, realism: bool = True,
+               zakresy: dict | None = None):
+    """(mel [512, N_MELS], drobny [512, 32], iq [512, 5], klucz [512], opis).
+    Audio 6 s, sieć widzi środkowe 512 ramek; front-end I/Q na całym klipie."""
+    from . import radio
+    zakresy = ZAKRESY_KONST if zakresy is None else zakresy
+    wpm = float(rng.uniform(*C.TEMPO_ZAKRES))
+    tekst = tekst_klipu(rng, wpm) if rng.random() > zakresy.get("PUSTE", C.SILENCE_FRACTION) else ""
+    n = int(KLIP_S * C.SR)
+    audio, meta = radio.receive(tekst, rng, n_samples=n, wpm=wpm, realism=realism,
+                                tempo_staly=True, z_kluczem=bool(tekst), zakresy=zakresy)
+    mel, _ = Z.wytnij(Z.obraz_zboczy(audio))
+    drobny, _ = Z.wytnij(Z.obraz_drobny(audio))
+    iq, _ = Z.wytnij(ramki_iq(audio))
+    k = meta.get("klucz")
+    if k is None:
+        kl = np.zeros(Z.RAMKI_ZBOCZA, dtype=np.float32)
+    else:
+        kl, _ = Z.wytnij(Z.klucz_ramek(k, 1 + audio.size // Z.HOP_ZBOCZA)[:, None])
+        kl = kl[:, 0]
+    meta["wpm"] = wpm
+    return mel, drobny, iq, kl, meta
+
+
+def wejscie_iq(iq: np.ndarray) -> np.ndarray:
+    """Ramki I/Q -> wejście sieci (obcięte, float32)."""
+    return np.clip(np.asarray(iq, np.float32), -KANAL_IQ_MAKS, KANAL_IQ_MAKS)

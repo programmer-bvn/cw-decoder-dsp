@@ -7,6 +7,11 @@
     (zboczy_5, 20.10: drugie wejście — obraz drobny 7,8 Hz wokół 750 Hz, tłok)
     python -m tools.zbocza_trening generuj  out/zbocza/z6/czesc_0.npz 100000 --seed 1 --wersja 6
     (zboczy_6, 06.11: jak 5 + negatywy — mowa, śpiew, gwizd, muzyka, pokój; dsp/negatywy)
+    python -m tools.zbocza_trening generuj  out/zbocza/z7/czesc_0.npz 80000 --seed 1 --wersja 7
+    python -m tools.zbocza_trening trenuj   out/zbocza/z7 runs/zbocza_7 [--bez-iq]
+    (konstelacja, 02.12: jak 6 + kanał fazy, klip 6 s ze słowami, trzecie
+    wejście — ramki I/Q względem nośnej stacji, dsp/konstelacja; --bez-iq:
+    ta sama sieć zboczy_5 na tych samych danych, do porównania)
 
 Pierwszy etap dwuetapowego dekodera (dsp/zbocza.py): widmo co 5 ms ->
 P(klucz wciśnięty) co 5 ms. Etykieta to PRAWDZIWY przebieg klucza z generatora
@@ -40,7 +45,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from dsp import config as C, sn, tempo, zbocza as Z
+from dsp import config as C, konstelacja as KO, sn, tempo, zbocza as Z
 
 POLA = ("snr_db", "wpm", "tone", "waga", "ramp_ms", "tlo_db")
 # zboczy_6: rodzaj negatywu w klipie (indeks w tej liście; "" = bez negatywu)
@@ -56,11 +61,17 @@ def _kawalek(arg):
     rng = np.random.default_rng([seed, i])
     X = np.zeros((n, Z.RAMKI_ZBOCZA, C.N_MELS), np.uint8)
     X2 = np.zeros((n, Z.RAMKI_ZBOCZA, Z.DROBNY_PRAZKI), np.uint8) if wersja >= 5 else None
+    X3 = np.zeros((n, Z.RAMKI_ZBOCZA, len(KO.KANALY_IQ)), np.float16) if wersja == 7 else None
     K = np.zeros((n, Z.RAMKI_ZBOCZA), np.uint8)
     NEG = np.zeros(n, np.uint8)
     M = {k: np.full(n, np.nan, np.float32) for k in POLA}
     for j in range(n):
-        if wersja >= 5:
+        if wersja == 7:
+            img, drob, iq, kl, m = KO.klip_konst(rng)
+            NEG[j] = NAZWY_NEG.index(m.get("negatyw", ""))
+            X2[j] = np.round(np.clip(drob, 0, 1) * 255)
+            X3[j] = KO.wejscie_iq(iq)
+        elif wersja >= 5:
             img, drob, kl, m = Z.klip_zboczy_5(
                 rng, zakresy=Z.ZAKRESY_ZBOCZY_6 if wersja == 6 else None)
             NEG[j] = NAZWY_NEG.index(m.get("negatyw", ""))
@@ -72,7 +83,7 @@ def _kawalek(arg):
         for k in POLA:
             if m.get(k) is not None and m.get("text", "") != "":
                 M[k][j] = m[k]
-    return X, X2, K, M, NEG
+    return X, X2, X3, K, M, NEG
 
 
 def generuj(wyj: Path, n: int, seed: int, procesy: int | None, wersja: int = 3) -> None:
@@ -80,11 +91,11 @@ def generuj(wyj: Path, n: int, seed: int, procesy: int | None, wersja: int = 3) 
     procesy = procesy or max(1, (os.cpu_count() or 4) - 1)
     per = 250
     kaw = [(i, min(per, n - i * per), seed, wersja) for i in range((n + per - 1) // per)]
-    Xs, X2s, Ks, Ms, NEGs = [], [], [], [], []
+    Xs, X2s, X3s, Ks, Ms, NEGs = [], [], [], [], [], []
     t0 = time.time()
     with cf.ProcessPoolExecutor(max_workers=procesy) as ex:
-        for X, X2, K, M, NEG in ex.map(_kawalek, kaw):
-            Xs.append(X); X2s.append(X2); Ks.append(K); Ms.append(M); NEGs.append(NEG)
+        for X, X2, X3, K, M, NEG in ex.map(_kawalek, kaw):
+            Xs.append(X); X2s.append(X2); X3s.append(X3); Ks.append(K); Ms.append(M); NEGs.append(NEG)
             g = sum(len(x) for x in Xs)
             el = time.time() - t0
             print(f"\r  {g}/{n}  {el:.0f}s  pozostało ~{el / g * (n - g):.0f}s ",
@@ -94,8 +105,10 @@ def generuj(wyj: Path, n: int, seed: int, procesy: int | None, wersja: int = 3) 
     tymczasowy = wyj.with_name(wyj.name + ".part")
     with open(tymczasowy, "wb") as f:
         dodatkowe = {"X2": np.concatenate(X2s)} if wersja >= 5 else {}
-        if wersja == 6:
+        if wersja >= 6:
             dodatkowe["NEG"] = np.concatenate(NEGs)
+        if wersja == 7:
+            dodatkowe["X3"] = np.concatenate(X3s)
         np.savez(f, X=np.concatenate(Xs), K=np.concatenate(Ks), **dodatkowe,
                  **{k: np.concatenate([m[k] for m in Ms]) for k in POLA},
                  meta=f"n={n};seed={seed};hop={Z.HOP_ZBOCZA};nfft={Z.N_FFT_ZBOCZA};wersja={wersja}")
@@ -118,6 +131,7 @@ def wczytaj(sciezka: Path):
         with np.load(p) as z:
             dl.append(z["K"].shape[0])
             ma_x2 = "X2" in z.files
+            ma_x3 = "X3" in z.files
     n, X = sum(dl), None
     for i, p in enumerate(pliki):
         a = sum(dl[:i])
@@ -125,15 +139,18 @@ def wczytaj(sciezka: Path):
             if X is None:
                 X = np.empty((n,) + z["X"].shape[1:], np.uint8)
                 X2 = np.empty((n,) + z["X2"].shape[1:], np.uint8) if ma_x2 else None
+                X3 = np.empty((n,) + z["X3"].shape[1:], np.float16) if ma_x3 else None
                 K = np.empty((n,) + z["K"].shape[1:], np.uint8)
                 M = {k: np.empty(n, np.float32) for k in POLA}
             X[a:a + dl[i]] = z["X"]
             K[a:a + dl[i]] = z["K"]
             if ma_x2:
                 X2[a:a + dl[i]] = z["X2"]
+            if ma_x3:
+                X3[a:a + dl[i]] = z["X3"]
             for k in POLA:
                 M[k][a:a + dl[i]] = z[k]
-    return X, X2, K, M
+    return X, X2, X3, K, M
 
 
 # --------------------------------------------------------------------------
@@ -197,10 +214,55 @@ def model_zboczy_5():
     return keras.Model([wej, wej2], wyj, name="siec_zboczy_5")
 
 
-def trenuj(zbior: Path, katalog: Path, epoki: int, batch: int) -> None:
+def model_konst():
+    """Konstelacja (02.12): zboczy_5 + trzecie wejście — ramki I/Q
+    [512, 1, 5] (I, Q, M, C, R; dsp/konstelacja.ramki_iq). Kanały ramki jak
+    kanały obrazu, sploty tylko po czasie (5, 1) — DPU: Conv2D/BN/ReLU,
+    łączenie Concatenate jak w zboczy_5. Gałąź krótka (zasięg ±6 ramek):
+    uśrednianie po elemencie i kontekst dają sploty z dylatacją za
+    połączeniem, wspólne z energią."""
+    from tensorflow import keras
+    L = keras.layers
+    wej = keras.Input((Z.RAMKI_ZBOCZA, C.N_MELS, 1), name="widmo_5ms")
+    wej2 = keras.Input((Z.RAMKI_ZBOCZA, Z.DROBNY_PRAZKI, 1), name="drobny_5ms")
+    wej3 = keras.Input((Z.RAMKI_ZBOCZA, 1, len(KO.KANALY_IQ)), name="iq_5ms")
+
+    def galaz(x, filtry):
+        for f in filtry:
+            x = L.Conv2D(f, (5, 3), padding="same", use_bias=False)(x)
+            x = L.BatchNormalization()(x)
+            x = L.ReLU()(x)
+            x = L.MaxPooling2D((1, 2))(x)
+        return x
+
+    a = galaz(wej, (32, 48, 64, 96, 128))
+    b = galaz(wej2, (32, 48, 64, 64, 64))
+    c = wej3
+    for f in (32, 64, 64):
+        c = L.Conv2D(f, (5, 1), padding="same", use_bias=False)(c)
+        c = L.BatchNormalization()(c)
+        c = L.ReLU()(c)
+    x = L.Concatenate(axis=-1)([a, b, c])
+    x = L.Conv2D(128, (1, 1), use_bias=False)(x)
+    x = L.BatchNormalization()(x)
+    x = L.ReLU()(x)
+    for d in (1, 2, 4, 8, 16, 32):
+        y = L.Conv2D(128, (5, 1), dilation_rate=(d, 1), padding="same",
+                     use_bias=False)(x)
+        y = L.BatchNormalization()(y)
+        y = L.ReLU()(y)
+        x = L.Add()([x, y])
+    x = L.Conv2D(1, (1, 1), name="logit")(x)
+    wyj = L.Reshape((Z.RAMKI_ZBOCZA,))(x)
+    return keras.Model([wej, wej2, wej3], wyj, name="siec_konstelacji")
+
+
+def trenuj(zbior: Path, katalog: Path, epoki: int, batch: int, bez_iq: bool = False) -> None:
     import tensorflow as tf
     from tensorflow import keras
-    X, X2, K, M = wczytaj(zbior)
+    X, X2, X3, K, M = wczytaj(zbior)
+    if bez_iq:
+        X3 = None
     n = len(X)
     rng = np.random.default_rng(0)
     idx = rng.permutation(n)
@@ -219,22 +281,27 @@ def trenuj(zbior: Path, katalog: Path, epoki: int, batch: int) -> None:
 
         def wsad(j):
             j = np.sort(j)
-            return (X[j], X2[j] if X2 is not None else X[j][:, :, :1], K[j])
+            return (X[j], X2[j] if X2 is not None else X[j][:, :, :1],
+                    X3[j] if X3 is not None else np.zeros((len(j), 1, 1), np.float16), K[j])
 
         obraz = lambda x: tf.cast(x, tf.float32)[..., None] / 255.0
 
         def na_tensory(j):
-            x, x2, k = tf.numpy_function(wsad, [j], [tf.uint8, tf.uint8, tf.uint8])
+            x, x2, x3, k = tf.numpy_function(wsad, [j], [tf.uint8, tf.uint8, tf.float16, tf.uint8])
             x.set_shape((None,) + X.shape[1:]); k.set_shape((None,) + K.shape[1:])
             if X2 is not None:
                 x2.set_shape((None,) + X2.shape[1:])
             wej = (obraz(x), obraz(x2)) if X2 is not None else obraz(x)
+            if X3 is not None:
+                x3.set_shape((None,) + X3.shape[1:])
+                wej = wej + (tf.cast(x3, tf.float32)[:, :, None, :],)
             return wej, tf.cast(k, tf.float32) / 255.0
 
         d = d.batch(batch).map(na_tensory, num_parallel_calls=4)
         return d.prefetch(4)
 
-    m = model_zboczy_5() if X2 is not None else model_zboczy()
+    m = (model_konst() if X3 is not None else
+         model_zboczy_5() if X2 is not None else model_zboczy())
     m.compile(optimizer=keras.optimizers.Adam(1e-3),
               loss=keras.losses.BinaryCrossentropy(from_logits=True))
     print(f"sieć zboczy: {m.count_params()} parametrów")
@@ -271,7 +338,8 @@ def _ze_znakiem(pp, tp, tol):
     return out
 
 
-def ocen(sciezka_modelu: Path, n_na_przedzial: int, seed: int) -> None:
+def ocen(sciezka_modelu: Path, n_na_przedzial: int, seed: int, konst: bool = False) -> None:
+    """konst: klipy konstelacji (zbiór 7) także dla modelu bez I/Q."""
     from tensorflow import keras
     import tensorflow as tf
     m = keras.models.load_model(sciezka_modelu)
@@ -280,9 +348,13 @@ def ocen(sciezka_modelu: Path, n_na_przedzial: int, seed: int) -> None:
           f"(błąd zbocza: |mediana| i 90%, przesunięcie narast./opad. ze znakiem)")
     for lo, hi in PRZEDZIALY_SN:
         imgs, drobs, kls, ms = [], [], [], []
-        dwa = len(m.inputs) == 2
+        dwa = len(m.inputs) >= 2
+        iqs = []
         while len(imgs) < n_na_przedzial:
-            if dwa:
+            if konst or len(m.inputs) == 3:
+                img, drob, iq, kl, mm = KO.klip_konst(rng)
+                iqs.append(KO.wejscie_iq(iq))
+            elif dwa:
                 img, drob, kl, mm = Z.klip_zboczy_5(rng)
             else:
                 (img, kl, mm), drob = Z.klip_zboczy(rng), None
@@ -290,6 +362,8 @@ def ocen(sciezka_modelu: Path, n_na_przedzial: int, seed: int) -> None:
                 imgs.append(img); drobs.append(drob); kls.append(kl); ms.append(mm)
         wej = ([np.array(imgs)[..., None], np.array(drobs)[..., None]] if dwa
                else np.array(imgs)[..., None])
+        if len(m.inputs) == 3:
+            wej.append(np.array(iqs)[:, :, None, :])
         p = tf.sigmoid(m.predict(wej, verbose=0, batch_size=64)).numpy()
         for nazwa, wyj in (("klasyczna", [klasyczna(i, mm["tone"]) for i, mm in zip(imgs, ms)]),
                            ("sieć", list(p))):
@@ -315,22 +389,24 @@ def main() -> None:
     g.add_argument("wyj", type=Path); g.add_argument("n", type=int)
     g.add_argument("--seed", type=int, default=1)
     g.add_argument("--procesy", type=int, default=None)
-    g.add_argument("--wersja", type=int, default=3, choices=[3, 5, 6])
+    g.add_argument("--wersja", type=int, default=3, choices=[3, 5, 6, 7])
     t = sub.add_parser("trenuj")
     t.add_argument("zbior", type=Path); t.add_argument("katalog", type=Path)
     t.add_argument("--epoki", type=int, default=20)
     t.add_argument("--batch", type=int, default=64)
+    t.add_argument("--bez-iq", action="store_true", help="zbiór 7 bez wejścia I/Q (kontrola)")
     o = sub.add_parser("ocen")
     o.add_argument("model", type=Path)
     o.add_argument("--n", type=int, default=150)
     o.add_argument("--seed", type=int, default=7)
+    o.add_argument("--konst", action="store_true", help="klipy konstelacji (zbiór 7)")
     a = ap.parse_args()
     if a.cmd == "generuj":
         generuj(a.wyj, a.n, a.seed, a.procesy, a.wersja)
     elif a.cmd == "trenuj":
-        trenuj(a.zbior, a.katalog, a.epoki, a.batch)
+        trenuj(a.zbior, a.katalog, a.epoki, a.batch, a.bez_iq)
     else:
-        ocen(a.model, a.n, a.seed)
+        ocen(a.model, a.n, a.seed, a.konst)
 
 
 if __name__ == "__main__":
