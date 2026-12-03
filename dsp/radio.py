@@ -686,7 +686,8 @@ def receive(text: str, rng: np.random.Generator,
     if realism and neg and rng.random() < (neg["prob_cw"] if text else neg["prob_pusty"]):
         from . import negatywy
         x_neg, m_neg = negatywy.negatyw(n_samples, rng, szum,
-                                        meta["tone"] if text else C.TONE_CENTER, neg)
+                                        meta["tone"] if text else C.TONE_CENTER, neg,
+                                        z_cw=bool(text))
         zak = zak + x_neg
         meta.update(m_neg)
         if neg.get("zwroc_audio"):          # etykiety „śmieć” etapu A (dsp/elementy)

@@ -4495,12 +4495,19 @@ różnice małe, zysk widać dopiero na antenie.
 
 **Słabe miejsca.**
 - Zbiór testowy −14 słów: dwa pliki (Nagrywanie (6), OK1FPS 7028)
-  bramka taktu odrzuca w całości, SN0FMT_c przycina z 62 do 22% czasu. P
-  zboczy_7 jest tam „miękkie” (Nagrywanie (6): p90 0,20 kontra 0,06),
-  cepstrum nie widzi taktu. Spójność C tego nagrania średnio 0,27 (zbiór:
-  0,50) — sieć mocno opiera się na I/Q: z wyzerowanym wejściem I/Q P jest
-  całkiem rozmyte (mediana 0,45). Hipoteza: za mało w zbiorze sygnałów
-  o niskiej spójności przy dobrym S/N.
+  bramka taktu odrzuca w całości, SN0FMT_c przycina z 62 do 22% czasu.
+  Sieć nie dowierza tam czystej, stałej stacji: P pod kluczem (ramki, gdzie
+  zboczy_5 > 0,5) — zboczy_5 1,00 / 1,00 / 1,00, zboczy_6 0,81 / 0,69 /
+  0,39, 7b 0,86 / 0,24 / 0,14, 7 0,56 / 0,31 / 0,28 — przy spójności pod
+  kluczem 0,82 / 0,87 / 0,61, S/N 19–31 dB, nośnej na 750 Hz ±0,5 Hz. To
+  nie I/Q (7b bez I/Q gorsza) — sieci słabną na takich stacjach od zbioru
+  6 (negatywy), zbiór 7 to pogłębił. Sprawdzone i ODRZUCONE 03.12:
+  niska spójność (pierwsza wersja tego wpisu: „C średnio 0,27” — średnia
+  po całym pliku, który jest prawie samym szumem; pod kluczem C wysokie;
+  rozmycie Dopplera w generatorze nie zbija C poniżej 0,58); M i I poza
+  rozkładem (pod kluczem 0,9–1, jak w zbiorze); rzadkie kluczowanie
+  (zboczy_7 na klipach z jednym słowem 1–4 znaków gubi 2,5% ramek klucza,
+  tyle co na gęstych). Przyczyna NIEZNANA.
 - BEZ bramki (`tools.halucynacje`, liczy bez niej) nośna daje 50,6 zn/min
   (zboczy_5: 17,4, 7b: 21,5): wszystkie trzy sieci migoczą na stałej
   nośnej, zboczy_7 niżej (mediana P 0,29), ale gęściej. W programie bramka
@@ -4524,3 +4531,25 @@ powinna przejść, niesprawdzone. Przed tym: niska spójność w zbiorze
 w scratchpadzie (`ocena_modelu.py`, `diag_z7.py`), wyniki
 `out/zbocza/bieg_7.log`, `out/viterbi_zbocza_7*.txt`,
 `out/halucynacje_zbocza_7*_test.*`, `runs/zbocza_7*/log.csv`.
+
+### Konstelacja — zbiór 8: stała nośna na tonie jako negatyw (03.12, noc)
+
+**Po co.** Zera halucynacji zboczy_7 na nośnej daje bramka taktu, nie sieć:
+bez bramki 50,6 zn/min na nośnej IC-7300 (zboczy_5 17,4). Generator znał
+stałą nośną tylko OBOK tonu (QRM 60–200 Hz dalej). Operator 03.12: zera
+mają być zasługą sieci.
+
+**Co.** `negatywy.nosna`: stała nośna z wolnymi zanikami (Rice K 3–20 dB,
+0,02–0,5 Hz — gładkie, bez zboczy klucza), dryf do ±3 Hz w klipie, faza
+ciągła. W klipie pustym na tonie ±6 Hz (odczyt sprowadza nośną do 750,
+front-end szuka ±8 Hz — przy ±15 Hz część nośnych wypadała z okna, C 0,01),
+w klipie ze stacją 30–200 Hz obok (nośna na tonie stacji zasłoniłaby klucz,
+etykieta byłaby sprzeczna). `ZAKRESY_KONST_8`: zbiór 7 + waga „nosna” 0,25
+(7,5% klipów). Zbiory 6 i 7 bit w bit (md5 12 klipów każdego, stary kod
+z commita c78410f z tym samym probki/szum). Bieg:
+`tools/bieg_konstelacji.sh 80000 20 3 8`, log `out/zbocza/bieg_8.log`,
+sieć `runs/zbocza_8`.
+
+**Ryzyko.** Sieci słabną na czystych stacjach IC-7300 od negatywów (wpis
+wyżej); nośna na tonie to negatyw najbardziej do nich podobny. Pomiar rano:
+oprócz zwykłego — P pod kluczem w Nagrywanie (6), OK1FPS 7028, SN0FMT_c.

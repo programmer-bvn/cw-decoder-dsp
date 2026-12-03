@@ -1,8 +1,11 @@
 #!/bin/bash
 # Bieg konstelacji (02.12, gałąź konstelacja): zbiór 7 -> dwie sieci -> porównanie.
 #
-#   wsl -u root -- bash tools/bieg_konstelacji.sh 80000 20 3      (z katalogu projektu)
-#   pozycje: klipów na część, epoki, części
+#   wsl -u root -- bash tools/bieg_konstelacji.sh 80000 20 3 [8]   (z katalogu projektu)
+#   pozycje: klipów na część, epoki, części, wersja zbioru (7 domyślnie)
+#
+# Wersja 8 (03.12): zbiór z negatywem „stała nośna na tonie”, jedna sieć
+# runs/zbocza_8 (bez kontroli — porównanie z zboczy_7 z biegu 7), log bieg_8.log.
 #
 # Dwie sieci na TYCH SAMYCH danych (out/zbocza/z7): runs/zbocza_7 z wejściem
 # I/Q i runs/zbocza_7b bez niego (architektura zboczy_5). Różnica 7 - 7b to
@@ -13,13 +16,19 @@
 N=${1:-80000}
 EPOKI=${2:-20}
 CZESCI=${3:-3}
+WERSJA=${4:-7}
 cd "$(dirname "$0")/.." || { echo "BŁĄD: brak katalogu projektu"; exit 1; }
-LOG=out/zbocza/bieg_7.log
-ZBIOR=out/zbocza/z7
+LOG=out/zbocza/bieg_$WERSJA.log
+ZBIOR=out/zbocza/z$WERSJA
+if [ "$WERSJA" = 7 ]; then
+  SIECI="runs/zbocza_7 runs/zbocza_7b"; OCENA="runs/zbocza_5 runs/zbocza_7b runs/zbocza_7"
+else
+  SIECI="runs/zbocza_$WERSJA"; OCENA="runs/zbocza_$WERSJA"
+fi
 NEG=${CW_NEGATYWY:-/mnt/w/nagrania_cw/negatywy}
 mkdir -p out/zbocza "$ZBIOR"
 exec > >(tee -a "$LOG") 2>&1
-echo "start $(date)  konstelacja, $N klipów x $CZESCI, $EPOKI epok, kod $(git rev-parse --short HEAD 2>/dev/null)$(git diff --quiet 2>/dev/null || echo ' + zmiany')"
+echo "start $(date)  konstelacja, zbiór $WERSJA, $N klipów x $CZESCI, $EPOKI epok, kod $(git rev-parse --short HEAD 2>/dev/null)$(git diff --quiet 2>/dev/null || echo ' + zmiany')"
 
 source srodowisko/rtx3050_setenv.sh || { echo "BŁĄD: setenv.sh"; exit 1; }
 python -c "import tensorflow as tf; print('karty:', tf.config.list_physical_devices('GPU'))" 2>&1 | grep karty
@@ -32,12 +41,12 @@ for i in $(seq 0 $((CZESCI - 1))); do
     echo "część $i jest — pomijam generowanie"
   else
     krok "zbiór, część $i"
-    python -m tools.zbocza_trening generuj "$ZBIOR/czesc_$i.npz" "$N" --seed $((i + 1)) --wersja 7 \
+    python -m tools.zbocza_trening generuj "$ZBIOR/czesc_$i.npz" "$N" --seed $((i + 1)) --wersja "$WERSJA" \
       || { echo "BŁĄD: generowanie części $i"; exit 1; }
   fi
 done
 
-for RUN in runs/zbocza_7 runs/zbocza_7b; do
+for RUN in $SIECI; do
   if [ -f "$RUN/best.keras" ]; then
     echo "$RUN/best.keras jest — pomijam trening"
     continue
@@ -48,7 +57,7 @@ for RUN in runs/zbocza_7 runs/zbocza_7b; do
   [ -f "$RUN/best.keras" ] || { echo "BŁĄD: brak $RUN/best.keras po treningu"; exit 1; }
 done
 
-for RUN in runs/zbocza_5 runs/zbocza_7b runs/zbocza_7; do
+for RUN in $OCENA; do
   N_=$(basename "$RUN")
   krok "$N_: syntetyk (klipy konstelacji)"
   python -m tools.zbocza_trening ocen "$RUN/best.keras" --konst 2>&1 | filtr | tee "out/zbocza/ocen_konst_$N_.txt"
@@ -61,7 +70,8 @@ for RUN in runs/zbocza_5 runs/zbocza_7b runs/zbocza_7; do
 done
 
 krok "PODSUMOWANIE"
-for N_ in zbocza_5 zbocza_7b zbocza_7; do
+for RUN in $OCENA; do
+  N_=$(basename "$RUN")
   echo "--- $N_"
   grep -a "RAZEM" "out/viterbi_$N_.txt"
   tail -n 8 "out/halucynacje_${N_}_test.txt" 2>/dev/null

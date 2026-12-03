@@ -40,6 +40,18 @@ DRYF_SKALA = 0.25                   # dryf tonu x0,25 względem zbiorów zboczy
 
 ZAKRESY_KONST = {**Z.ZAKRESY_ZBOCZY_6, "FAZA": FAZA, "DRYF_SKALA": DRYF_SKALA}
 
+# Zbiór 8 (03.12): stała nośna NA tonie jako negatyw. Zboczy_7 bez bramki
+# taktu: 50,6 zn/min na nośnej IC-7300 (zboczy_5: 17,4) — generator znał
+# stałą nośną tylko OBOK tonu. Negatyw „nosna” (dsp/negatywy.nosna), waga
+# 0,25 przy sumie 1,25 (bank 0,4 ... muzyka 0,15). RYZYKO zmierzone 03.12:
+# od negatywów w treningu sieci słabną na czystych, stałych stacjach IC-7300
+# USB (P pod kluczem w Nagrywanie (6) / OK1FPS 7028 / SN0FMT_c: zboczy_5 1,00
+# we wszystkich, zboczy_6 0,81 / 0,69 / 0,39, 7b 0,86 / 0,24 / 0,14, 7 0,56 /
+# 0,31 / 0,28) — nośna na tonie może to pogłębić; mierzyć na tych plikach.
+ZAKRESY_KONST_8 = {**ZAKRESY_KONST,
+                   "NEGATYW": {**Z.ZAKRESY_ZBOCZY_6["NEGATYW"],
+                               "wagi": {**Z.ZAKRESY_ZBOCZY_6["NEGATYW"]["wagi"], "nosna": 0.25}}}
+
 # Klip zbioru konstelacji: 6 s zamiast 4. Sieć bierze środkowe 512 ramek
 # (2,56 s), front-end liczy nośną z ±1,5 s — przy 4 s brzegi okna sieci
 # miałyby odniesienie tylko z jednej strony, a na długim nagraniu ma z obu.

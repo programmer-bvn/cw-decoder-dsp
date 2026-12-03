@@ -210,7 +210,26 @@ def muzyka(n: int, rng) -> np.ndarray:
     return x
 
 
-RODZAJE = {"bank": None, "mowa": mowa, "spiew": spiew, "gwizd": gwizd, "muzyka": muzyka}
+def nosna(n: int, rng, ton_hz: float) -> np.ndarray:
+    """Stała nośna NA tonie (zbiór 8, 03.12). Pomiar 08.11 (ic7300_nosna):
+    nośna 766 Hz bez dryfu, ~18 dB nad szumem, zaniki do -10 dB. Zboczy_7
+    bez bramki taktu: 50,6 zn/min na tej nośnej (HISTORIA 03.12) — generator
+    znał stałą nośną tylko OBOK tonu (QRM 60-200 Hz dalej). Zaniki wolne
+    (0,02-0,5 Hz, Rice K 3-20 dB) — gładkie, bez zboczy klucza; dryf do
+    ±0,5 Hz/s, faza ciągła. Zakresy to hipotezy, nie pomiar."""
+    t = np.arange(n) / SR
+    f = ton_hz + _gladka(n, rng, 0.5, -1.0, 1.0) * rng.uniform(0.0, 0.5) * t[-1]
+    fd = rng.uniform(0.02, 0.5)
+    kr = 10 ** (rng.uniform(3.0, 20.0) / 10)
+    g = (_gladka(n, rng, 4 * fd, -1, 1) + 1j * _gladka(n, rng, 4 * fd, -1, 1)) / np.sqrt(2 / 3)
+    h = np.sqrt(kr / (kr + 1)) + np.sqrt(1 / (kr + 1)) * g
+    return (np.abs(h) * np.sin(_faza(f) + np.angle(h) + rng.uniform(0, 2 * np.pi))).astype(np.float32)
+
+
+# Kolejność ma znaczenie: losowanie rodzaju idzie po wagach > 0 w tej
+# kolejności — nowy rodzaj na końcu, zbiory 6 i 7 bit w bit.
+RODZAJE = {"bank": None, "mowa": mowa, "spiew": spiew, "gwizd": gwizd, "muzyka": muzyka,
+           "nosna": None}
 
 
 def _przesun(x: np.ndarray, df: float) -> np.ndarray:
@@ -227,16 +246,25 @@ def _najsilniejszy(x: np.ndarray) -> float:
 
 
 def negatyw(n: int, rng: np.random.Generator, szum: np.ndarray, ton_hz: float,
-            par: dict) -> tuple[np.ndarray, dict]:
+            par: dict, z_cw: bool = False) -> tuple[np.ndarray, dict]:
     """Negatyw o długości n, poziom par["poziom_db"] względem szumu
-    (moc w paśmie 400-1200 Hz).
+    (moc w paśmie 400-1200 Hz). z_cw: klip ze stacją — nośna wtedy obok
+    tonu (30-200 Hz), nie na nim: nośna na tonie stacji zasłania klucz
+    i etykieta byłaby sprzeczna.
     Zwraca (audio, opis)."""
-    nazwy = [k for k in RODZAJE if k != "bank" or bank() is not None]
+    nazwy = [k for k in RODZAJE if par["wagi"].get(k, 0) > 0 and (k != "bank" or bank() is not None)]
     wagi = np.array([par["wagi"][k] for k in nazwy], float)
     rodzaj = str(rng.choice(nazwy, p=wagi / wagi.sum()))
-    x = z_banku(n, rng) if rodzaj == "bank" else RODZAJE[rodzaj](n, rng)
+    if rodzaj == "nosna":
+        df = (rng.uniform(30, 200) * rng.choice([-1.0, 1.0]) if z_cw
+              else rng.uniform(-6, 6))     # odczyt sprowadza ją do 750; front-end szuka ±8 Hz
+        x = nosna(n, rng, float(np.clip(ton_hz + df, C.FMIN + 30, C.FMAX - 30)))
+    else:
+        x = z_banku(n, rng) if rodzaj == "bank" else RODZAJE[rodzaj](n, rng)
     x = x - x.mean()
-    if rng.random() < par["retune"]:
+    if rodzaj == "nosna":
+        pass
+    elif rng.random() < par["retune"]:
         x = _przesun(x, ton_hz + float(rng.uniform(-10, 10)) - _najsilniejszy(x))
     elif rodzaj == "bank":
         x = _przesun(x, float(rng.uniform(-300, 300)))

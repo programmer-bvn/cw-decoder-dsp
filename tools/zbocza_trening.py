@@ -8,6 +8,8 @@
     python -m tools.zbocza_trening generuj  out/zbocza/z6/czesc_0.npz 100000 --seed 1 --wersja 6
     (zboczy_6, 06.11: jak 5 + negatywy — mowa, śpiew, gwizd, muzyka, pokój; dsp/negatywy)
     python -m tools.zbocza_trening generuj  out/zbocza/z7/czesc_0.npz 80000 --seed 1 --wersja 7
+    python -m tools.zbocza_trening generuj  out/zbocza/z8/czesc_0.npz 80000 --seed 1 --wersja 8
+    (03.12: jak 7 + negatyw „stała nośna na tonie” i klipy z rozmytą fazą)
     python -m tools.zbocza_trening trenuj   out/zbocza/z7 runs/zbocza_7 [--bez-iq]
     (konstelacja, 02.12: jak 6 + kanał fazy, klip 6 s ze słowami, trzecie
     wejście — ramki I/Q względem nośnej stacji, dsp/konstelacja; --bez-iq:
@@ -49,7 +51,7 @@ from dsp import config as C, konstelacja as KO, sn, tempo, zbocza as Z
 
 POLA = ("snr_db", "wpm", "tone", "waga", "ramp_ms", "tlo_db")
 # zboczy_6: rodzaj negatywu w klipie (indeks w tej liście; "" = bez negatywu)
-NAZWY_NEG = ("", "bank", "mowa", "spiew", "gwizd", "muzyka")
+NAZWY_NEG = ("", "bank", "mowa", "spiew", "gwizd", "muzyka", "nosna")
 PRZEDZIALY_SN = ((-3, 3), (3, 10), (10, 20), (20, 31), (31, 46))
 
 
@@ -61,13 +63,14 @@ def _kawalek(arg):
     rng = np.random.default_rng([seed, i])
     X = np.zeros((n, Z.RAMKI_ZBOCZA, C.N_MELS), np.uint8)
     X2 = np.zeros((n, Z.RAMKI_ZBOCZA, Z.DROBNY_PRAZKI), np.uint8) if wersja >= 5 else None
-    X3 = np.zeros((n, Z.RAMKI_ZBOCZA, len(KO.KANALY_IQ)), np.float16) if wersja == 7 else None
+    X3 = np.zeros((n, Z.RAMKI_ZBOCZA, len(KO.KANALY_IQ)), np.float16) if wersja >= 7 else None
     K = np.zeros((n, Z.RAMKI_ZBOCZA), np.uint8)
     NEG = np.zeros(n, np.uint8)
     M = {k: np.full(n, np.nan, np.float32) for k in POLA}
     for j in range(n):
-        if wersja == 7:
-            img, drob, iq, kl, m = KO.klip_konst(rng)
+        if wersja >= 7:
+            img, drob, iq, kl, m = KO.klip_konst(
+                rng, zakresy=KO.ZAKRESY_KONST_8 if wersja == 8 else None)
             NEG[j] = NAZWY_NEG.index(m.get("negatyw", ""))
             X2[j] = np.round(np.clip(drob, 0, 1) * 255)
             X3[j] = KO.wejscie_iq(iq)
@@ -107,7 +110,7 @@ def generuj(wyj: Path, n: int, seed: int, procesy: int | None, wersja: int = 3) 
         dodatkowe = {"X2": np.concatenate(X2s)} if wersja >= 5 else {}
         if wersja >= 6:
             dodatkowe["NEG"] = np.concatenate(NEGs)
-        if wersja == 7:
+        if wersja >= 7:
             dodatkowe["X3"] = np.concatenate(X3s)
         np.savez(f, X=np.concatenate(Xs), K=np.concatenate(Ks), **dodatkowe,
                  **{k: np.concatenate([m[k] for m in Ms]) for k in POLA},
@@ -390,7 +393,7 @@ def main() -> None:
     g.add_argument("wyj", type=Path); g.add_argument("n", type=int)
     g.add_argument("--seed", type=int, default=1)
     g.add_argument("--procesy", type=int, default=None)
-    g.add_argument("--wersja", type=int, default=3, choices=[3, 5, 6, 7])
+    g.add_argument("--wersja", type=int, default=3, choices=[3, 5, 6, 7, 8])
     t = sub.add_parser("trenuj")
     t.add_argument("zbior", type=Path); t.add_argument("katalog", type=Path)
     t.add_argument("--epoki", type=int, default=20)
