@@ -1,0 +1,37 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+Limit:                         3.54GiB
+InUse:                        84.10MiB
+MaxInUse:                    648.32MiB
+NumAllocs:                        4211
+MaxAllocSize:                320.12MiB
+Reserved:                           0B
+PeakReserved:                       0B
+LargestFreeBlock:                   0B
+
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+Limit:                         3.54GiB
+InUse:                       111.41MiB
+MaxInUse:                    648.32MiB
+NumAllocs:                        4269
+MaxAllocSize:                320.12MiB
+Reserved:                           0B
+PeakReserved:                       0B
+LargestFreeBlock:                   0B
+
+model runs/zbocza_5/best.keras, 150 klipów na przedział S/N (błąd zbocza: |mediana| i 90%, przesunięcie narast./opad. ze znakiem)
+S/N  -3..  3 dB klasyczna: mediana   5.1 ms, 90%  15.0 ms; pominięte 28.4%, fałszywe 117.4%; przesunięcie  -1.3/ +0.8 ms
+S/N  -3..  3 dB sieć     : mediana   2.6 ms, 90%  10.8 ms; pominięte 28.7%, fałszywe  23.9%; przesunięcie  +0.4/ -0.4 ms
+S/N   3.. 10 dB klasyczna: mediana   4.8 ms, 90%  10.0 ms; pominięte 14.5%, fałszywe  51.3%; przesunięcie  -4.1/ +3.6 ms
+S/N   3.. 10 dB sieć     : mediana   1.0 ms, 90%   4.5 ms; pominięte 15.5%, fałszywe   8.1%; przesunięcie  +0.1/ -0.1 ms
+S/N  10.. 20 dB klasyczna: mediana   6.2 ms, 90%  10.4 ms; pominięte 15.0%, fałszywe  35.4%; przesunięcie  -6.2/ +5.6 ms
+S/N  10.. 20 dB sieć     : mediana   0.5 ms, 90%   2.5 ms; pominięte 16.9%, fałszywe  13.9%; przesunięcie  +0.2/ -0.1 ms
+S/N  20.. 31 dB klasyczna: mediana   9.1 ms, 90%  11.8 ms; pominięte 13.6%, fałszywe  13.4%; przesunięcie  -9.3/ +8.5 ms
+S/N  20.. 31 dB sieć     : mediana   0.3 ms, 90%   1.1 ms; pominięte  8.3%, fałszywe   4.3%; przesunięcie  +0.2/ -0.1 ms
+S/N  31.. 46 dB klasyczna: mediana  10.0 ms, 90%  13.5 ms; pominięte 16.1%, fałszywe  11.4%; przesunięcie -10.1/ +9.8 ms
+S/N  31.. 46 dB sieć     : mediana   0.2 ms, 90%   1.0 ms; pominięte  3.7%, fałszywe   7.3%; przesunięcie  +0.2/ -0.1 ms

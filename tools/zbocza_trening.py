@@ -353,13 +353,14 @@ def ocen(sciezka_modelu: Path, n_na_przedzial: int, seed: int, konst: bool = Fal
         while len(imgs) < n_na_przedzial:
             if konst or len(m.inputs) == 3:
                 img, drob, iq, kl, mm = KO.klip_konst(rng)
-                iqs.append(KO.wejscie_iq(iq))
             elif dwa:
                 img, drob, kl, mm = Z.klip_zboczy_5(rng)
             else:
                 (img, kl, mm), drob = Z.klip_zboczy(rng), None
             if mm.get("text") and lo <= mm["snr_db"] < hi:
                 imgs.append(img); drobs.append(drob); kls.append(kl); ms.append(mm)
+                if konst or len(m.inputs) == 3:
+                    iqs.append(KO.wejscie_iq(iq))
         wej = ([np.array(imgs)[..., None], np.array(drobs)[..., None]] if dwa
                else np.array(imgs)[..., None])
         if len(m.inputs) == 3:

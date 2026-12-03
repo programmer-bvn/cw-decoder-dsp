@@ -4453,3 +4453,74 @@ zgłoszenia MMX, TESLA i HS0ZRU.
 `dsp/radio.py` (`kanal_fazy`, `DRYF_SKALA`); pomiary w scratchpadzie
 (tesla_*.py, gamma_*.py, faza.py, konst.py, spojnosc2.py, krok2b.py,
 gen_kal.py, krok_fe.py, tesla_fe.py, gen_fe.py).
+
+### Konstelacja — krok 3c: zbiór 7 i sieć z wejściem I/Q (02–03.12)
+
+**Co.** Zbiór 7 (`--wersja 7`, `KO.klip_konst`): klip 6 s z tekstem
+w słowach (nadanie dłuższe niż klip), zakresy zboczy_6 + kanał fazy, sieć
+widzi środkowe 512 ramek, trzecie wejście — ramki I/Q [512, 1, 5] (float16,
+±4). 3 × 80 000 klipów (2,9 GB na część, ~1000 s generowania na część).
+Dwie sieci na TYCH SAMYCH danych: `runs/zbocza_7` (gałąź I/Q: Conv2D (5,1)
+32/64/64, Concatenate z gałęziami zboczy_5; 1,10 mln parametrów) i kontrola
+`runs/zbocza_7b` (`--bez-iq`, architektura zboczy_5). Bieg
+`tools/bieg_konstelacji.sh`, log `out/zbocza/bieg_7.log`. Trening: 7 —
+18 epok, najlepsza 13 (val_loss 0,0957), 18 min/epokę; 7b — 20 epok,
+najlepsza 16 (0,1042).
+
+**Wynik** (pomiar standardowy jak gamma_zbior/gamma_rap, bramka taktu jak
+w programie; negatywy spoza treningu w zn/min):
+
+| | zboczy_5 | 7b (dane, bez I/Q) | 7 (z I/Q) |
+|---|---|---|---|
+| zbiór testowy: całe pliki / okna 20 s | 1384 / 1289 | 1325 / 1233 | 1370 / 1276 |
+| tester_viterbi (z 1659) | 1520 | 1465 | 1502 |
+| nośna IC-7300 | 0,71 | 3,33 | **0,00** |
+| AM (Kiwi) | 4,75 | 1,19 | **0,19** |
+| SSB (Kiwi) | 1,90 | 0,00 | 0,00 |
+| pokój, mikrofon | 0,94 | 0,00 | 0,06 |
+| zgłoszenia SQ2MMX, znane słowa | 2602 | 2535 | **2717** |
+| — 9A170TESLA (01.12 17:46) | 94 | 92 | 114 |
+| — HS0ZRU (02.12, dwa raporty) | 31 + 9 | 35 + 13 | 45 + 19 |
+
+7 − 7b to zysk z konstelacji: +45 słów testu, +182 słowa zgłoszeń, nośna
+i AM do zera. 7b − 5 to same dane (kanał fazy, klipy 6 s): mniej halucynacji
+na mowie i pokoju, ale GORZEJ na słowach (−59) i na nośnej — dane same nie
+pomagają, pomaga sieć, która widzi fazę. Syntetyk (`ocen --konst`, S/N
+−3..3 dB): pominięte 28,7 / 28,8 / 26,3%, fałszywe 23,9 / 21,8 / 20,0% —
+różnice małe, zysk widać dopiero na antenie.
+
+9A170TESLA: przekłamanie „9A170DSLA” 2 → 1 razy, odcinków z „TESLA”/„170T”
+21 → 24 (okna 20 s obcinają brzegi — stąd „A170TESL”). HS0ZRU: pełny znak
+1 → 3, odcinków z „HS0”/„ZRU” 5 → 14.
+
+**Słabe miejsca.**
+- Zbiór testowy −14 słów: dwa pliki (Nagrywanie (6), OK1FPS 7028)
+  bramka taktu odrzuca w całości, SN0FMT_c przycina z 62 do 22% czasu. P
+  zboczy_7 jest tam „miękkie” (Nagrywanie (6): p90 0,20 kontra 0,06),
+  cepstrum nie widzi taktu. Spójność C tego nagrania średnio 0,27 (zbiór:
+  0,50) — sieć mocno opiera się na I/Q: z wyzerowanym wejściem I/Q P jest
+  całkiem rozmyte (mediana 0,45). Hipoteza: za mało w zbiorze sygnałów
+  o niskiej spójności przy dobrym S/N.
+- BEZ bramki (`tools.halucynacje`, liczy bez niej) nośna daje 50,6 zn/min
+  (zboczy_5: 17,4, 7b: 21,5): wszystkie trzy sieci migoczą na stałej
+  nośnej, zboczy_7 niżej (mediana P 0,29), ale gęściej. W programie bramka
+  to łapie (0,00), ale to bramka, nie sieć.
+- Pomiar zbioru testowego MUSI brać ton z opisu (`civ.ton_z_opisu`, jak
+  tester_viterbi i `out/p_cache/cw.npz`): bez tego tor tonu w 7 plikach QRM
+  i qso6_nowy łapie obcą stację, wynik zboczy_5 spadał 1384 → 1337.
+- `ocen` z I/Q dopisywał ramki I/Q także dla klipów spoza przedziału S/N
+  (1905 kontra 150) — poprawione 03.12, przebieg zboczy_7 policzony ponownie.
+
+**Dalej.** zboczy_7 jest lepsza na antenie, ale nie wchodzi jeszcze do
+programu: SiecNumpy i aplikacja nie mają trzeciego wejścia, front-end I/Q
+na żywo (bufor 1,5 s nośnej) do zrobienia; DPU — gałąź I/Q to Conv2D (5,1),
+powinna przejść, niesprawdzone. Przed tym: niska spójność w zbiorze
+(Nagrywanie (6)) i nośna bez bramki — negatyw „stała nośna” w zbiorze.
+
+**Gdzie mieszka.** `dsp/konstelacja.py` (`klip_konst`, `tekst_klipu`,
+`wejscie_iq`), `dsp/zbocza.py` (`przebieg_sieci` z trzema wejściami),
+`tools/zbocza_trening.py` (`--wersja 7`, `model_konst`, `--bez-iq`,
+`ocen --konst`), `tools/bieg_konstelacji.sh`; pomiar standardowy
+w scratchpadzie (`ocena_modelu.py`, `diag_z7.py`), wyniki
+`out/zbocza/bieg_7.log`, `out/viterbi_zbocza_7*.txt`,
+`out/halucynacje_zbocza_7*_test.*`, `runs/zbocza_7*/log.csv`.

@@ -1,0 +1,556 @@
+start Wed Dec  2 22:07:16 CET 2026  konstelacja, 80000 klipów x 3, 20 epok, kod 0728bbb
+kandydaci na venv (wygrywa pierwszy kompletny):
+    /root/venv_gpu: kompletny  <-- WYBRANY (natywny system plików WSL)
+    /mnt/w/PyCharmMiscProject/cw-decoder-dsp/venv_gpu: brak
+    /mnt/w/PyCharmMiscProject/cw-decoder-dsp/.venv: brak
+venv:   /root/venv_gpu
+python: /root/venv_gpu/bin/python  (Python 3.12.13)
+CUDA:   9 katalogów w LD_LIBRARY_PATH
+karty: [PhysicalDevice(name='/physical_device:GPU:0', device_type='GPU')]
+
+=== zbiór, część 0 (22:07) ===
+  250/80000  34s  pozostało ~10729s   500/80000  34s  pozostało ~5348s   750/80000  34s  pozostało ~3578s   1000/80000  34s  pozostało ~2675s   1250/80000  34s  pozostało ~2133s   1500/80000  34s  pozostało ~1772s   1750/80000  34s  pozostało ~1514s   2000/80000  35s  pozostało ~1372s   2250/80000  35s  pozostało ~1215s   2500/80000  35s  pozostało ~1090s   2750/80000  35s  pozostało ~988s   3000/80000  62s  pozostało ~1593s   3250/80000  62s  pozostało ~1466s   3500/80000  65s  pozostało ~1412s   3750/80000  65s  pozostało ~1314s   4000/80000  65s  pozostało ~1237s   4250/80000  66s  pozostało ~1170s   4500/80000  66s  pozostało ~1101s   4750/80000  66s  pozostało ~1040s   5000/80000  66s  pozostało ~985s   5250/80000  66s  pozostało ~935s   5500/80000  67s  pozostało ~907s   5750/80000  93s  pozostało ~1197s   6000/80000  93s  pozostało ~1150s   6250/80000  93s  pozostało ~1100s   6500/80000  93s  pozostało ~1055s   6750/80000  95s  pozostało ~1035s   7000/80000  95s  pozostało ~995s   7250/80000  97s  pozostało ~970s   7500/80000  97s  pozostało ~935s   7750/80000  97s  pozostało ~901s   8000/80000  97s  pozostało ~876s   8250/80000  99s  pozostało ~863s   8500/80000  125s  pozostało ~1048s   8750/80000  125s  pozostało ~1014s   9000/80000  125s  pozostało ~983s   9250/80000  125s  pozostało ~953s   9500/80000  125s  pozostało ~931s   9750/80000  128s  pozostało ~922s   10000/80000  129s  pozostało ~904s   10250/80000  129s  pozostało ~879s   10500/80000  129s  pozostało ~855s   10750/80000  129s  pozostało ~832s   11000/80000  130s  pozostało ~818s   11250/80000  156s  pozostało ~956s   11500/80000  156s  pozostało ~931s   11750/80000  159s  pozostało ~924s   12000/80000  159s  pozostało ~902s   12250/80000  159s  pozostało ~880s   12500/80000  159s  pozostało ~859s   12750/80000  161s  pozostało ~847s   13000/80000  164s  pozostało ~844s   13250/80000  164s  pozostało ~825s   13500/80000  164s  pozostało ~807s   13750/80000  166s  pozostało ~798s   14000/80000  185s  pozostało ~873s   14250/80000  185s  pozostało ~855s   14500/80000  190s  pozostało ~856s   14750/80000  190s  pozostało ~839s   15000/80000  190s  pozostało ~821s   15250/80000  193s  pozostało ~817s   15500/80000  193s  pozostało ~803s   15750/80000  196s  pozostało ~798s   16000/80000  198s  pozostało ~792s   16250/80000  199s  pozostało ~779s   16500/80000  199s  pozostało ~766s   16750/80000  217s  pozostało ~820s   17000/80000  217s  pozostało ~805s   17250/80000  220s  pozostało ~799s   17500/80000  224s  pozostało ~800s   17750/80000  225s  pozostało ~788s   18000/80000  228s  pozostało ~786s   18250/80000  230s  pozostało ~780s   18500/80000  231s  pozostało ~769s   18750/80000  234s  pozostało ~766s   19000/80000  237s  pozostało ~760s   19250/80000  237s  pozostało ~747s   19500/80000  251s  pozostało ~778s   19750/80000  253s  pozostało ~772s   20000/80000  253s  pozostało ~760s   20250/80000  262s  pozostało ~772s   20500/80000  262s  pozostało ~759s   20750/80000  265s  pozostało ~758s   21000/80000  265s  pozostało ~746s   21250/80000  265s  pozostało ~734s   21500/80000  265s  pozostało ~722s   21750/80000  269s  pozostało ~719s   22000/80000  271s  pozostało ~713s   22250/80000  284s  pozostało ~736s   22500/80000  284s  pozostało ~725s   22750/80000  286s  pozostało ~721s   23000/80000  293s  pozostało ~725s   23250/80000  296s  pozostało ~721s   23500/80000  296s  pozostało ~710s   23750/80000  296s  pozostało ~700s   24000/80000  298s  pozostało ~696s   24250/80000  300s  pozostało ~690s   24500/80000  302s  pozostało ~685s   24750/80000  303s  pozostało ~677s   25000/80000  314s  pozostało ~692s   25250/80000  315s  pozostało ~684s   25500/80000  319s  pozostało ~681s   25750/80000  327s  pozostało ~688s   26000/80000  328s  pozostało ~681s   26250/80000  329s  pozostało ~674s   26500/80000  333s  pozostało ~671s   26750/80000  333s  pozostało ~663s   27000/80000  335s  pozostało ~658s   27250/80000  337s  pozostało ~653s   27500/80000  340s  pozostało ~649s   27750/80000  346s  pozostało ~652s   28000/80000  348s  pozostało ~646s   28250/80000  353s  pozostało ~646s   28500/80000  358s  pozostało ~646s   28750/80000  362s  pozostało ~645s   29000/80000  362s  pozostało ~636s   29250/80000  364s  pozostało ~631s   29500/80000  366s  pozostało ~627s   29750/80000  366s  pozostało ~619s   30000/80000  370s  pozostało ~616s   30250/80000  375s  pozostało ~617s   30500/80000  378s  pozostało ~614s   30750/80000  380s  pozostało ~609s   31000/80000  386s  pozostało ~610s   31250/80000  390s  pozostało ~609s   31500/80000  397s  pozostało ~611s   31750/80000  397s  pozostało ~604s   32000/80000  400s  pozostało ~601s   32250/80000  401s  pozostało ~594s   32500/80000  403s  pozostało ~588s   32750/80000  405s  pozostało ~585s   33000/80000  410s  pozostało ~584s   33250/80000  410s  pozostało ~576s   33500/80000  410s  pozostało ~569s   33750/80000  417s  pozostało ~571s   34000/80000  422s  pozostało ~571s   34250/80000  431s  pozostało ~576s   34500/80000  433s  pozostało ~570s   34750/80000  433s  pozostało ~563s   35000/80000  437s  pozostało ~562s   35250/80000  438s  pozostało ~555s   35500/80000  441s  pozostało ~553s   35750/80000  441s  pozostało ~546s   36000/80000  441s  pozostało ~539s   36250/80000  444s  pozostało ~536s   36500/80000  449s  pozostało ~535s   36750/80000  455s  pozostało ~536s   37000/80000  465s  pozostało ~541s   37250/80000  465s  pozostało ~534s   37500/80000  466s  pozostało ~528s   37750/80000  471s  pozostało ~527s   38000/80000  471s  pozostało ~521s   38250/80000  472s  pozostało ~515s   38500/80000  473s  pozostało ~510s   38750/80000  473s  pozostało ~504s   39000/80000  477s  pozostało ~502s   39250/80000  479s  pozostało ~497s   39500/80000  489s  pozostało ~501s   39750/80000  494s  pozostało ~501s   40000/80000  499s  pozostało ~499s   40250/80000  501s  pozostało ~495s   40500/80000  504s  pozostało ~492s   40750/80000  505s  pozostało ~486s   41000/80000  505s  pozostało ~480s   41250/80000  505s  pozostało ~474s   41500/80000  507s  pozostało ~471s   41750/80000  510s  pozostało ~467s   42000/80000  510s  pozostało ~462s   42250/80000  523s  pozostało ~467s   42500/80000  526s  pozostało ~464s   42750/80000  534s  pozostało ~465s   43000/80000  536s  pozostało ~461s   43250/80000  536s  pozostało ~456s   43500/80000  536s  pozostało ~450s   43750/80000  540s  pozostało ~447s   44000/80000  540s  pozostało ~442s   44250/80000  543s  pozostało ~439s   44500/80000  543s  pozostało ~433s   44750/80000  543s  pozostało ~428s   45000/80000  558s  pozostało ~434s   45250/80000  558s  pozostało ~428s   45500/80000  565s  pozostało ~428s   45750/80000  565s  pozostało ~423s   46000/80000  565s  pozostało ~417s   46250/80000  568s  pozostało ~414s   46500/80000  570s  pozostało ~411s   46750/80000  574s  pozostało ~408s   47000/80000  574s  pozostało ~403s   47250/80000  578s  pozostało ~400s   47500/80000  578s  pozostało ~395s   47750/80000  589s  pozostało ~398s   48000/80000  592s  pozostało ~395s   48250/80000  597s  pozostało ~393s   48500/80000  597s  pozostało ~388s   48750/80000  599s  pozostało ~384s   49000/80000  603s  pozostało ~381s   49250/80000  605s  pozostało ~378s   49500/80000  605s  pozostało ~373s   49750/80000  610s  pozostało ~371s   50000/80000  611s  pozostało ~367s   50250/80000  611s  pozostało ~362s   50500/80000  619s  pozostało ~361s   50750/80000  625s  pozostało ~360s   51000/80000  628s  pozostało ~357s   51250/80000  628s  pozostało ~352s   51500/80000  630s  pozostało ~349s   51750/80000  632s  pozostało ~345s   52000/80000  635s  pozostało ~342s   52250/80000  635s  pozostało ~337s   52500/80000  643s  pozostało ~337s   52750/80000  643s  pozostało ~332s   53000/80000  644s  pozostało ~328s   53250/80000  649s  pozostało ~326s   53500/80000  657s  pozostało ~326s   53750/80000  657s  pozostało ~321s   54000/80000  659s  pozostało ~317s   54250/80000  661s  pozostało ~314s   54500/80000  664s  pozostało ~311s   54750/80000  668s  pozostało ~308s   55000/80000  668s  pozostało ~304s   55250/80000  671s  pozostało ~301s   55500/80000  673s  pozostało ~297s   55750/80000  677s  pozostało ~295s   56000/80000  680s  pozostało ~291s   56250/80000  691s  pozostało ~292s   56500/80000  691s  pozostało ~287s   56750/80000  694s  pozostało ~284s   57000/80000  694s  pozostało ~280s   57250/80000  697s  pozostało ~277s   57500/80000  701s  pozostało ~274s   57750/80000  701s  pozostało ~270s   58000/80000  703s  pozostało ~267s   58250/80000  708s  pozostało ~264s   58500/80000  710s  pozostało ~261s   58750/80000  714s  pozostało ~258s   59000/80000  720s  pozostało ~256s   59250/80000  725s  pozostało ~254s   59500/80000  725s  pozostało ~250s   59750/80000  727s  pozostało ~246s   60000/80000  730s  pozostało ~243s   60250/80000  731s  pozostało ~240s   60500/80000  734s  pozostało ~237s   60750/80000  734s  pozostało ~233s   61000/80000  742s  pozostało ~231s   61250/80000  742s  pozostało ~227s   61500/80000  744s  pozostało ~224s   61750/80000  751s  pozostało ~222s   62000/80000  757s  pozostało ~220s   62250/80000  757s  pozostało ~216s   62500/80000  761s  pozostało ~213s   62750/80000  762s  pozostało ~209s   63000/80000  764s  pozostało ~206s   63250/80000  765s  pozostało ~202s   63500/80000  768s  pozostało ~199s   63750/80000  774s  pozostało ~197s   64000/80000  777s  pozostało ~194s   64250/80000  777s  pozostało ~190s   64500/80000  783s  pozostało ~188s   64750/80000  787s  pozostało ~185s   65000/80000  790s  pozostało ~182s   65250/80000  796s  pozostało ~180s   65500/80000  796s  pozostało ~176s   65750/80000  796s  pozostało ~173s   66000/80000  797s  pozostało ~169s   66250/80000  801s  pozostało ~166s   66500/80000  806s  pozostało ~164s   66750/80000  807s  pozostało ~160s   67000/80000  813s  pozostało ~158s   67250/80000  816s  pozostało ~155s   67500/80000  820s  pozostało ~152s   67750/80000  824s  pozostało ~149s   68000/80000  825s  pozostało ~146s   68250/80000  831s  pozostało ~143s   68500/80000  831s  pozostało ~139s   68750/80000  832s  pozostało ~136s   69000/80000  836s  pozostało ~133s   69250/80000  839s  pozostało ~130s   69500/80000  839s  pozostało ~127s   69750/80000  845s  pozostało ~124s   70000/80000  847s  pozostało ~121s   70250/80000  854s  pozostało ~118s   70500/80000  859s  pozostało ~116s   70750/80000  859s  pozostało ~112s   71000/80000  863s  pozostało ~109s   71250/80000  867s  pozostało ~106s   71500/80000  868s  pozostało ~103s   71750/80000  870s  pozostało ~100s   72000/80000  870s  pozostało ~97s   72250/80000  873s  pozostało ~94s   72500/80000  882s  pozostało ~91s   72750/80000  882s  pozostało ~88s   73000/80000  886s  pozostało ~85s   73250/80000  893s  pozostało ~82s   73500/80000  895s  pozostało ~79s   73750/80000  899s  pozostało ~76s   74000/80000  905s  pozostało ~73s   74250/80000  905s  pozostało ~70s   74500/80000  905s  pozostało ~67s   74750/80000  909s  pozostało ~64s   75000/80000  909s  pozostało ~61s   75250/80000  910s  pozostało ~57s   75500/80000  917s  pozostało ~55s   75750/80000  917s  pozostało ~51s   76000/80000  924s  pozostało ~49s   76250/80000  928s  pozostało ~46s   76500/80000  930s  pozostało ~43s   76750/80000  931s  pozostało ~39s   77000/80000  932s  pozostało ~36s   77250/80000  939s  pozostało ~33s   77500/80000  939s  pozostało ~30s   77750/80000  943s  pozostało ~27s   78000/80000  943s  pozostało ~24s   78250/80000  946s  pozostało ~21s   78500/80000  949s  pozostało ~18s   78750/80000  952s  pozostało ~15s   79000/80000  954s  pozostało ~12s   79250/80000  956s  pozostało ~9s   79500/80000  956s  pozostało ~6s   79750/80000  957s  pozostało ~3s   80000/80000  959s  pozostało ~0s 
+zapisano out/zbocza/z7/czesc_0.npz (2932 MB, 1004 s)
+
+=== zbiór, część 1 (22:24) ===
+  250/80000  34s  pozostało ~10963s   500/80000  37s  pozostało ~5890s   750/80000  40s  pozostało ~4201s   1000/80000  40s  pozostało ~3141s   1250/80000  40s  pozostało ~2505s   1500/80000  40s  pozostało ~2081s   1750/80000  40s  pozostało ~1778s   2000/80000  40s  pozostało ~1550s   2250/80000  40s  pozostało ~1374s   2500/80000  41s  pozostało ~1272s   2750/80000  41s  pozostało ~1152s   3000/80000  65s  pozostało ~1657s   3250/80000  66s  pozostało ~1551s   3500/80000  66s  pozostało ~1435s   3750/80000  68s  pozostało ~1375s   4000/80000  68s  pozostało ~1285s   4250/80000  70s  pozostało ~1246s   4500/80000  70s  pozostało ~1172s   4750/80000  70s  pozostało ~1111s   5000/80000  72s  pozostało ~1075s   5250/80000  72s  pozostało ~1020s   5500/80000  73s  pozostało ~993s   5750/80000  100s  pozostało ~1293s   6000/80000  100s  pozostało ~1235s   6250/80000  100s  pozostało ~1182s   6500/80000  101s  pozostało ~1137s   6750/80000  101s  pozostało ~1092s   7000/80000  104s  pozostało ~1083s   7250/80000  106s  pozostało ~1062s   7500/80000  106s  pozostało ~1023s   7750/80000  106s  pozostało ~987s   8000/80000  106s  pozostało ~953s   8250/80000  108s  pozostało ~939s   8500/80000  131s  pozostało ~1098s   8750/80000  133s  pozostało ~1087s   9000/80000  133s  pozostało ~1053s   9250/80000  135s  pozostało ~1034s   9500/80000  137s  pozostało ~1014s   9750/80000  137s  pozostało ~984s   10000/80000  138s  pozostało ~965s   10250/80000  140s  pozostało ~950s   10500/80000  141s  pozostało ~935s   10750/80000  141s  pozostało ~911s   11000/80000  145s  pozostało ~909s   11250/80000  164s  pozostało ~1000s   11500/80000  165s  pozostało ~984s   11750/80000  167s  pozostało ~973s   12000/80000  170s  pozostało ~963s   12250/80000  170s  pozostało ~940s   12500/80000  170s  pozostało ~918s   12750/80000  173s  pozostało ~912s   13000/80000  174s  pozostało ~898s   13250/80000  177s  pozostało ~891s   13500/80000  177s  pozostało ~871s   13750/80000  182s  pozostało ~876s   14000/80000  197s  pozostało ~929s   14250/80000  197s  pozostało ~911s   14500/80000  201s  pozostało ~910s   14750/80000  202s  pozostało ~892s   15000/80000  206s  pozostało ~894s   15250/80000  206s  pozostało ~876s   15500/80000  208s  pozostało ~864s   15750/80000  208s  pozostało ~848s   16000/80000  211s  pozostało ~844s   16250/80000  212s  pozostało ~832s   16500/80000  217s  pozostało ~833s   16750/80000  229s  pozostało ~866s   17000/80000  230s  pozostało ~851s   17250/80000  235s  pozostało ~853s   17500/80000  235s  pozostało ~838s   17750/80000  236s  pozostało ~828s   18000/80000  238s  pozostało ~819s   18250/80000  241s  pozostało ~816s   18500/80000  241s  pozostało ~801s   18750/80000  244s  pozostało ~797s   19000/80000  244s  pozostało ~784s   19250/80000  251s  pozostało ~792s   19500/80000  260s  pozostało ~808s   19750/80000  264s  pozostało ~806s   20000/80000  267s  pozostało ~802s   20250/80000  267s  pozostało ~789s   20500/80000  268s  pozostało ~777s   20750/80000  270s  pozostało ~771s   21000/80000  271s  pozostało ~762s   21250/80000  277s  pozostało ~765s   21500/80000  280s  pozostało ~762s   21750/80000  280s  pozostało ~750s   22000/80000  286s  pozostało ~755s   22250/80000  293s  pozostało ~760s   22500/80000  297s  pozostało ~760s   22750/80000  298s  pozostało ~750s   23000/80000  302s  pozostało ~747s   23250/80000  302s  pozostało ~737s   23500/80000  302s  pozostało ~726s   23750/80000  304s  pozostało ~719s   24000/80000  309s  pozostało ~722s   24250/80000  310s  pozostało ~713s   24500/80000  313s  pozostało ~708s   24750/80000  319s  pozostało ~711s   25000/80000  326s  pozostało ~716s   25250/80000  330s  pozostało ~716s   25500/80000  330s  pozostało ~706s   25750/80000  332s  pozostało ~700s   26000/80000  334s  pozostało ~694s   26250/80000  334s  pozostało ~684s   26500/80000  337s  pozostało ~680s   26750/80000  342s  pozostało ~681s   27000/80000  343s  pozostało ~673s   27250/80000  345s  pozostało ~667s   27500/80000  352s  pozostało ~673s   27750/80000  358s  pozostało ~673s   28000/80000  359s  pozostało ~667s   28250/80000  363s  pozostało ~665s   28500/80000  364s  pozostało ~659s   28750/80000  365s  pozostało ~650s   29000/80000  365s  pozostało ~641s   29250/80000  369s  pozostało ~640s   29500/80000  373s  pozostało ~639s   29750/80000  376s  pozostało ~635s   30000/80000  380s  pozostało ~633s   30250/80000  386s  pozostało ~634s   30500/80000  389s  pozostało ~632s   30750/80000  391s  pozostało ~626s   31000/80000  395s  pozostało ~624s   31250/80000  399s  pozostało ~622s   31500/80000  399s  pozostało ~614s   31750/80000  399s  pozostało ~607s   32000/80000  401s  pozostało ~601s   32250/80000  404s  pozostało ~599s   32500/80000  410s  pozostało ~599s   32750/80000  415s  pozostało ~599s   33000/80000  423s  pozostało ~603s   33250/80000  425s  pozostało ~597s   33500/80000  425s  pozostało ~589s   33750/80000  429s  pozostało ~587s   34000/80000  430s  pozostało ~581s   34250/80000  433s  pozostało ~579s   34500/80000  435s  pozostało ~574s   34750/80000  435s  pozostało ~566s   35000/80000  438s  pozostało ~563s   35250/80000  447s  pozostało ~568s   35500/80000  451s  pozostało ~566s   35750/80000  458s  pozostało ~567s   36000/80000  460s  pozostało ~562s   36250/80000  460s  pozostało ~556s   36500/80000  461s  pozostało ~549s   36750/80000  466s  pozostało ~548s   37000/80000  467s  pozostało ~543s   37250/80000  467s  pozostało ~536s   37500/80000  469s  pozostało ~531s   37750/80000  469s  pozostało ~525s   38000/80000  481s  pozostało ~531s   38250/80000  488s  pozostało ~533s   38500/80000  498s  pozostało ~536s   38750/80000  498s  pozostało ~530s   39000/80000  498s  pozostało ~523s   39250/80000  498s  pozostało ~517s   39500/80000  498s  pozostało ~510s   39750/80000  500s  pozostało ~507s   40000/80000  504s  pozostało ~504s   40250/80000  506s  pozostało ~500s   40500/80000  506s  pozostało ~493s   40750/80000  513s  pozostało ~494s   41000/80000  525s  pozostało ~499s   41250/80000  525s  pozostało ~493s   41500/80000  528s  pozostało ~489s   41750/80000  534s  pozostało ~489s   42000/80000  534s  pozostało ~483s   42250/80000  535s  pozostało ~478s   42500/80000  535s  pozostało ~472s   42750/80000  537s  pozostało ~468s   43000/80000  538s  pozostało ~463s   43250/80000  542s  pozostało ~460s   43500/80000  547s  pozostało ~459s   43750/80000  558s  pozostało ~462s   44000/80000  558s  pozostało ~457s   44250/80000  559s  pozostało ~452s   44500/80000  569s  pozostało ~454s   44750/80000  569s  pozostało ~448s   45000/80000  570s  pozostało ~443s   45250/80000  572s  pozostało ~439s   45500/80000  572s  pozostało ~433s   45750/80000  574s  pozostało ~430s   46000/80000  578s  pozostało ~427s   46250/80000  580s  pozostało ~423s   46500/80000  593s  pozostało ~428s   46750/80000  595s  pozostało ~423s   47000/80000  595s  pozostało ~418s   47250/80000  597s  pozostało ~414s   47500/80000  606s  pozostało ~415s   47750/80000  606s  pozostało ~409s   48000/80000  606s  pozostało ~404s   48250/80000  606s  pozostało ~399s   48500/80000  612s  pozostało ~397s   48750/80000  612s  pozostało ~393s   49000/80000  612s  pozostało ~387s   49250/80000  625s  pozostało ~391s   49500/80000  627s  pozostało ~387s   49750/80000  632s  pozostało ~384s   50000/80000  632s  pozostało ~379s   50250/80000  637s  pozostało ~377s   50500/80000  641s  pozostało ~374s   50750/80000  641s  pozostało ~369s   51000/80000  642s  pozostało ~365s   51250/80000  644s  pozostało ~361s   51500/80000  644s  pozostało ~356s   51750/80000  647s  pozostało ~353s   52000/80000  656s  pozostało ~353s   52250/80000  659s  pozostało ~350s   52500/80000  660s  pozostało ~346s   52750/80000  668s  pozostało ~345s   53000/80000  668s  pozostało ~340s   53250/80000  674s  pozostało ~339s   53500/80000  676s  pozostało ~335s   53750/80000  678s  pozostało ~331s   54000/80000  678s  pozostało ~327s   54250/80000  678s  pozostało ~322s   54500/80000  679s  pozostało ~318s   54750/80000  686s  pozostało ~317s   55000/80000  691s  pozostało ~314s   55250/80000  691s  pozostało ~310s   55500/80000  700s  pozostało ~309s   55750/80000  703s  pozostało ~306s   56000/80000  708s  pozostało ~304s   56250/80000  711s  pozostało ~300s   56500/80000  711s  pozostało ~296s   56750/80000  711s  pozostało ~291s   57000/80000  718s  pozostało ~290s   57250/80000  718s  pozostało ~285s   57500/80000  718s  pozostało ~281s   57750/80000  720s  pozostało ~278s   58000/80000  722s  pozostało ~274s   58250/80000  732s  pozostało ~273s   58500/80000  736s  pozostało ~271s   58750/80000  740s  pozostało ~268s   59000/80000  740s  pozostało ~263s   59250/80000  742s  pozostało ~260s   59500/80000  742s  pozostało ~256s   59750/80000  745s  pozostało ~252s   60000/80000  748s  pozostało ~249s   60250/80000  751s  pozostało ~246s   60500/80000  753s  pozostało ~243s   60750/80000  754s  pozostało ~239s   61000/80000  762s  pozostało ~237s   61250/80000  766s  pozostało ~235s   61500/80000  769s  pozostało ~231s   61750/80000  770s  pozostało ~228s   62000/80000  773s  pozostało ~225s   62250/80000  775s  pozostało ~221s   62500/80000  779s  pozostało ~218s   62750/80000  779s  pozostało ~214s   63000/80000  784s  pozostało ~212s   63250/80000  784s  pozostało ~208s   63500/80000  787s  pozostało ~204s   63750/80000  792s  pozostało ~202s   64000/80000  797s  pozostało ~199s   64250/80000  800s  pozostało ~196s   64500/80000  802s  pozostało ~193s   64750/80000  804s  pozostało ~189s   65000/80000  807s  pozostało ~186s   65250/80000  809s  pozostało ~183s   65500/80000  812s  pozostało ~180s   65750/80000  818s  pozostało ~177s   66000/80000  818s  pozostało ~174s   66250/80000  818s  pozostało ~170s   66500/80000  824s  pozostało ~167s   66750/80000  829s  pozostało ~165s   67000/80000  831s  pozostało ~161s   67250/80000  832s  pozostało ~158s   67500/80000  834s  pozostało ~155s   67750/80000  841s  pozostało ~152s   68000/80000  842s  pozostało ~149s   68250/80000  845s  pozostało ~146s   68500/80000  851s  pozostało ~143s   68750/80000  851s  pozostało ~139s   69000/80000  851s  pozostało ~136s   69250/80000  856s  pozostało ~133s   69500/80000  862s  pozostało ~130s   69750/80000  862s  pozostało ~127s   70000/80000  864s  pozostało ~123s   70250/80000  869s  pozostało ~121s   70500/80000  873s  pozostało ~118s   70750/80000  873s  pozostało ~114s   71000/80000  878s  pozostało ~111s   71250/80000  881s  pozostało ~108s   71500/80000  881s  pozostało ~105s   71750/80000  884s  pozostało ~102s   72000/80000  889s  pozostało ~99s   72250/80000  894s  pozostało ~96s   72500/80000  894s  pozostało ~92s   72750/80000  896s  pozostało ~89s   73000/80000  902s  pozostało ~86s   73250/80000  903s  pozostało ~83s   73500/80000  903s  pozostało ~80s   73750/80000  914s  pozostało ~77s   74000/80000  914s  pozostało ~74s   74250/80000  916s  pozostało ~71s   74500/80000  918s  pozostało ~68s   74750/80000  924s  pozostało ~65s   75000/80000  924s  pozostało ~62s   75250/80000  927s  pozostało ~59s   75500/80000  933s  pozostało ~56s   75750/80000  937s  pozostało ~53s   76000/80000  937s  pozostało ~49s   76250/80000  938s  pozostało ~46s   76500/80000  950s  pozostało ~43s   76750/80000  950s  pozostało ~40s   77000/80000  953s  pozostało ~37s   77250/80000  954s  pozostało ~34s   77500/80000  959s  pozostało ~31s   77750/80000  959s  pozostało ~28s   78000/80000  960s  pozostało ~25s   78250/80000  966s  pozostało ~22s   78500/80000  966s  pozostało ~18s   78750/80000  970s  pozostało ~15s   79000/80000  970s  pozostało ~12s   79250/80000  975s  pozostało ~9s   79500/80000  976s  pozostało ~6s   79750/80000  977s  pozostało ~3s   80000/80000  979s  pozostało ~0s 
+zapisano out/zbocza/z7/czesc_1.npz (2932 MB, 1024 s)
+
+=== zbiór, część 2 (22:41) ===
+  250/80000  42s  pozostało ~13516s   500/80000  42s  pozostało ~6737s   750/80000  42s  pozostało ~4477s   1000/80000  42s  pozostało ~3347s   1250/80000  42s  pozostało ~2669s   1500/80000  44s  pozostało ~2295s   1750/80000  44s  pozostało ~1961s   2000/80000  44s  pozostało ~1710s   2250/80000  44s  pozostało ~1515s   2500/80000  44s  pozostało ~1359s   2750/80000  44s  pozostało ~1232s   3000/80000  70s  pozostało ~1808s   3250/80000  72s  pozostało ~1706s   3500/80000  72s  pozostało ~1584s   3750/80000  73s  pozostało ~1487s   4000/80000  74s  pozostało ~1406s   4250/80000  76s  pozostało ~1358s   4500/80000  76s  pozostało ~1278s   4750/80000  76s  pozostało ~1207s   5000/80000  76s  pozostało ~1143s   5250/80000  79s  pozostało ~1128s   5500/80000  80s  pozostało ~1077s   5750/80000  100s  pozostało ~1295s   6000/80000  105s  pozostało ~1289s   6250/80000  108s  pozostało ~1273s   6500/80000  108s  pozostało ~1220s   6750/80000  108s  pozostało ~1171s   7000/80000  108s  pozostało ~1125s   7250/80000  108s  pozostało ~1082s   7500/80000  108s  pozostało ~1044s   7750/80000  110s  pozostało ~1023s   8000/80000  113s  pozostało ~1018s   8250/80000  114s  pozostało ~991s   8500/80000  133s  pozostało ~1118s   8750/80000  138s  pozostało ~1124s   9000/80000  138s  pozostało ~1089s   9250/80000  143s  pozostało ~1091s   9500/80000  143s  pozostało ~1058s   9750/80000  143s  pozostało ~1028s   10000/80000  144s  pozostało ~1005s   10250/80000  144s  pozostało ~979s   10500/80000  144s  pozostało ~953s   10750/80000  147s  pozostało ~950s   11000/80000  147s  pozostało ~925s   11250/80000  167s  pozostało ~1021s   11500/80000  169s  pozostało ~1007s   11750/80000  170s  pozostało ~989s   12000/80000  170s  pozostało ~965s   12250/80000  174s  pozostało ~963s   12500/80000  175s  pozostało ~944s   12750/80000  175s  pozostało ~922s   13000/80000  177s  pozostało ~910s   13250/80000  177s  pozostało ~890s   13500/80000  177s  pozostało ~871s   13750/80000  180s  pozostało ~867s   14000/80000  198s  pozostało ~934s   14250/80000  200s  pozostało ~923s   14500/80000  202s  pozostało ~913s   14750/80000  202s  pozostało ~895s   15000/80000  207s  pozostało ~899s   15250/80000  207s  pozostało ~881s   15500/80000  207s  pozostało ~863s   15750/80000  207s  pozostało ~846s   16000/80000  211s  pozostało ~846s   16250/80000  211s  pozostało ~830s   16500/80000  212s  pozostało ~817s   16750/80000  230s  pozostało ~867s   17000/80000  232s  pozostało ~859s   17250/80000  233s  pozostało ~847s   17500/80000  237s  pozostało ~846s   17750/80000  240s  pozostało ~842s   18000/80000  240s  pozostało ~827s   18250/80000  240s  pozostało ~813s   18500/80000  240s  pozostało ~798s   18750/80000  240s  pozostało ~785s   19000/80000  244s  pozostało ~782s   19250/80000  244s  pozostało ~771s   19500/80000  260s  pozostało ~808s   19750/80000  266s  pozostało ~811s   20000/80000  267s  pozostało ~801s   20250/80000  271s  pozostało ~799s   20500/80000  271s  pozostało ~787s   20750/80000  271s  pozostało ~774s   21000/80000  274s  pozostało ~771s   21250/80000  274s  pozostało ~759s   21500/80000  274s  pozostało ~747s   21750/80000  279s  pozostało ~747s   22000/80000  279s  pozostało ~736s   22250/80000  295s  pozostało ~767s   22500/80000  303s  pozostało ~773s   22750/80000  303s  pozostało ~761s   23000/80000  303s  pozostało ~750s   23250/80000  303s  pozostało ~740s   23500/80000  306s  pozostało ~736s   23750/80000  306s  pozostało ~725s   24000/80000  306s  pozostało ~714s   24250/80000  308s  pozostało ~708s   24500/80000  308s  pozostało ~698s   24750/80000  310s  pozostało ~692s   25000/80000  327s  pozostało ~720s   25250/80000  333s  pozostało ~722s   25500/80000  333s  pozostało ~712s   25750/80000  336s  pozostało ~708s   26000/80000  337s  pozostało ~701s   26250/80000  337s  pozostało ~691s   26500/80000  337s  pozostało ~681s   26750/80000  342s  pozostało ~681s   27000/80000  342s  pozostało ~672s   27250/80000  342s  pozostało ~663s   27500/80000  342s  pozostało ~653s   27750/80000  361s  pozostało ~680s   28000/80000  363s  pozostało ~674s   28250/80000  367s  pozostało ~673s   28500/80000  368s  pozostało ~665s   28750/80000  371s  pozostało ~661s   29000/80000  371s  pozostało ~652s   29250/80000  371s  pozostało ~644s   29500/80000  371s  pozostało ~635s   29750/80000  373s  pozostało ~630s   30000/80000  379s  pozostało ~631s   30250/80000  379s  pozostało ~623s   30500/80000  395s  pozostało ~642s   30750/80000  395s  pozostało ~633s   31000/80000  402s  pozostało ~635s   31250/80000  404s  pozostało ~631s   31500/80000  404s  pozostało ~623s   31750/80000  404s  pozostało ~614s   32000/80000  406s  pozostało ~609s   32250/80000  406s  pozostało ~601s   32500/80000  406s  pozostało ~593s   32750/80000  414s  pozostało ~598s   33000/80000  416s  pozostało ~592s   33250/80000  427s  pozostało ~600s   33500/80000  431s  pozostało ~598s   33750/80000  439s  pozostało ~601s   34000/80000  439s  pozostało ~593s   34250/80000  440s  pozostało ~588s   34500/80000  440s  pozostało ~581s   34750/80000  440s  pozostało ~573s   35000/80000  440s  pozostało ~566s   35250/80000  443s  pozostało ~562s   35500/80000  450s  pozostało ~564s   35750/80000  451s  pozostało ~559s   36000/80000  458s  pozostało ~559s   36250/80000  467s  pozostało ~563s   36500/80000  467s  pozostało ~556s   36750/80000  472s  pozostało ~556s   37000/80000  474s  pozostało ~551s   37250/80000  474s  pozostało ~544s   37500/80000  474s  pozostało ~537s   37750/80000  474s  pozostało ~531s   38000/80000  480s  pozostało ~530s   38250/80000  485s  pozostało ~529s   38500/80000  486s  pozostało ~524s   38750/80000  490s  pozostało ~522s   39000/80000  498s  pozostało ~523s   39250/80000  499s  pozostało ~519s   39500/80000  503s  pozostało ~516s   39750/80000  506s  pozostało ~513s   40000/80000  506s  pozostało ~506s   40250/80000  506s  pozostało ~500s   40500/80000  506s  pozostało ~494s   40750/80000  515s  pozostało ~496s   41000/80000  519s  pozostało ~494s   41250/80000  520s  pozostało ~489s   41500/80000  522s  pozostało ~485s   41750/80000  532s  pozostało ~487s   42000/80000  533s  pozostało ~482s   42250/80000  535s  pozostało ~478s   42500/80000  541s  pozostało ~477s   42750/80000  542s  pozostało ~472s   43000/80000  542s  pozostało ~466s   43250/80000  542s  pozostało ~460s   43500/80000  546s  pozostało ~458s   43750/80000  553s  pozostało ~458s   44000/80000  555s  pozostało ~454s   44250/80000  555s  pozostało ~449s   44500/80000  566s  pozostało ~452s   44750/80000  566s  pozostało ~446s   45000/80000  566s  pozostało ~441s   45250/80000  574s  pozostało ~441s   45500/80000  574s  pozostało ~435s   45750/80000  574s  pozostało ~430s   46000/80000  577s  pozostało ~426s   46250/80000  580s  pozostało ~423s   46500/80000  586s  pozostało ~422s   46750/80000  589s  pozostało ~419s   47000/80000  589s  pozostało ~414s   47250/80000  601s  pozostało ~416s   47500/80000  601s  pozostało ~411s   47750/80000  601s  pozostało ~406s   48000/80000  607s  pozostało ~405s   48250/80000  607s  pozostało ~400s   48500/80000  607s  pozostało ~394s   48750/80000  611s  pozostało ~391s   49000/80000  614s  pozostało ~389s   49250/80000  617s  pozostało ~385s   49500/80000  620s  pozostało ~382s   49750/80000  622s  pozostało ~378s   50000/80000  626s  pozostało ~375s   50250/80000  629s  pozostało ~372s   50500/80000  634s  pozostało ~371s   50750/80000  640s  pozostało ~369s   51000/80000  640s  pozostało ~364s   51250/80000  641s  pozostało ~359s   51500/80000  643s  pozostało ~356s   51750/80000  645s  pozostało ~352s   52000/80000  648s  pozostało ~349s   52250/80000  651s  pozostało ~345s   52500/80000  657s  pozostało ~344s   52750/80000  657s  pozostało ~339s   53000/80000  661s  pozostało ~337s   53250/80000  668s  pozostało ~336s   53500/80000  672s  pozostało ~333s   53750/80000  673s  pozostało ~329s   54000/80000  674s  pozostało ~324s   54250/80000  675s  pozostało ~320s   54500/80000  679s  pozostało ~318s   54750/80000  680s  pozostało ~314s   55000/80000  682s  pozostało ~310s   55250/80000  685s  pozostało ~307s   55500/80000  690s  pozostało ~304s   55750/80000  696s  pozostało ~303s   56000/80000  702s  pozostało ~301s   56250/80000  703s  pozostało ~297s   56500/80000  706s  pozostało ~294s   56750/80000  708s  pozostało ~290s   57000/80000  708s  pozostało ~286s   57250/80000  712s  pozostało ~283s   57500/80000  712s  pozostało ~278s   57750/80000  712s  pozostało ~274s   58000/80000  716s  pozostało ~272s   58250/80000  721s  pozostało ~269s   58500/80000  730s  pozostało ~268s   58750/80000  734s  pozostało ~265s   59000/80000  734s  pozostało ~261s   59250/80000  737s  pozostało ~258s   59500/80000  740s  pozostało ~255s   59750/80000  741s  pozostało ~251s   60000/80000  741s  pozostało ~247s   60250/80000  744s  pozostało ~244s   60500/80000  744s  pozostało ~240s   60750/80000  746s  pozostało ~236s   61000/80000  754s  pozostało ~235s   61250/80000  762s  pozostało ~233s   61500/80000  766s  pozostało ~230s   61750/80000  766s  pozostało ~226s   62000/80000  770s  pozostało ~224s   62250/80000  775s  pozostało ~221s   62500/80000  775s  pozostało ~217s   62750/80000  775s  pozostało ~213s   63000/80000  775s  pozostało ~209s   63250/80000  775s  pozostało ~205s   63500/80000  776s  pozostało ~202s   63750/80000  787s  pozostało ~201s   64000/80000  794s  pozostało ~198s   64250/80000  797s  pozostało ~195s   64500/80000  798s  pozostało ~192s   64750/80000  802s  pozostało ~189s   65000/80000  809s  pozostało ~187s   65250/80000  809s  pozostało ~183s   65500/80000  809s  pozostało ~179s   65750/80000  809s  pozostało ~175s   66000/80000  809s  pozostało ~172s   66250/80000  809s  pozostało ~168s   66500/80000  820s  pozostało ~166s   66750/80000  827s  pozostało ~164s   67000/80000  827s  pozostało ~160s   67250/80000  833s  pozostało ~158s   67500/80000  837s  pozostało ~155s   67750/80000  837s  pozostało ~151s   68000/80000  837s  pozostało ~148s   68250/80000  837s  pozostało ~144s   68500/80000  837s  pozostało ~141s   68750/80000  841s  pozostało ~138s   69000/80000  841s  pozostało ~134s   69250/80000  856s  pozostało ~133s   69500/80000  857s  pozostało ~130s   69750/80000  858s  pozostało ~126s   70000/80000  867s  pozostało ~124s   70250/80000  867s  pozostało ~120s   70500/80000  869s  pozostało ~117s   70750/80000  869s  pozostało ~114s   71000/80000  869s  pozostało ~110s   71250/80000  869s  pozostało ~107s   71500/80000  874s  pozostało ~104s   71750/80000  874s  pozostało ~101s   72000/80000  887s  pozostało ~99s   72250/80000  887s  pozostało ~95s   72500/80000  889s  pozostało ~92s   72750/80000  895s  pozostało ~89s   73000/80000  899s  pozostało ~86s   73250/80000  899s  pozostało ~83s   73500/80000  899s  pozostało ~80s   73750/80000  903s  pozostało ~77s   74000/80000  903s  pozostało ~73s   74250/80000  905s  pozostało ~70s   74500/80000  906s  pozostało ~67s   74750/80000  917s  pozostało ~64s   75000/80000  918s  pozostało ~61s   75250/80000  919s  pozostało ~58s   75500/80000  926s  pozostało ~55s   75750/80000  927s  pozostało ~52s   76000/80000  928s  pozostało ~49s   76250/80000  930s  pozostało ~46s   76500/80000  931s  pozostało ~43s   76750/80000  933s  pozostało ~39s   77000/80000  937s  pozostało ~36s   77250/80000  939s  pozostało ~33s   77500/80000  949s  pozostało ~31s   77750/80000  950s  pozostało ~28s   78000/80000  951s  pozostało ~24s   78250/80000  955s  pozostało ~21s   78500/80000  955s  pozostało ~18s   78750/80000  957s  pozostało ~15s   79000/80000  959s  pozostało ~12s   79250/80000  960s  pozostało ~9s   79500/80000  960s  pozostało ~6s   79750/80000  963s  pozostało ~3s   80000/80000  963s  pozostało ~0s 
+zapisano out/zbocza/z7/czesc_2.npz (2932 MB, 1007 s)
+
+=== trening runs/zbocza_7  (22:58) ===
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+/root/venv_gpu/lib/python3.12/site-packages/keras/src/trainers/epoch_iterator.py:74: UserWarning: `shuffle=True` was passed, but will be ignored since the data `x` was provided as a tf.data.Dataset. The Dataset is expected to already be shuffled (via `.shuffle(buffer_size)`).
+  self.data_adapter = data_adapters.get_data_adapter(
+zbiór 240000 klipów: trening 228000, walidacja 12000
+sieć zboczy: 1101281 parametrów
+Epoch 1/20
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+Limit:                         3.54GiB
+InUse:                        80.73MiB
+MaxInUse:                    687.81MiB
+NumAllocs:                        4526
+MaxAllocSize:                416.12MiB
+Reserved:                           0B
+PeakReserved:                       0B
+LargestFreeBlock:                   0B
+
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+Limit:                         3.54GiB
+InUse:                       113.36MiB
+MaxInUse:                    687.81MiB
+NumAllocs:                        4638
+MaxAllocSize:                416.12MiB
+Reserved:                           0B
+PeakReserved:                       0B
+LargestFreeBlock:                   0B
+
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+Limit:                         3.54GiB
+InUse:                       113.98MiB
+MaxInUse:                    687.81MiB
+NumAllocs:                        5024
+MaxAllocSize:                416.12MiB
+Reserved:                           0B
+PeakReserved:                       0B
+LargestFreeBlock:                   0B
+
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+Limit:                         3.54GiB
+InUse:                       114.29MiB
+MaxInUse:                    687.81MiB
+NumAllocs:                        7086
+MaxAllocSize:                416.12MiB
+Reserved:                           0B
+PeakReserved:                       0B
+LargestFreeBlock:                   0B
+
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+Limit:                         3.54GiB
+InUse:                        78.97MiB
+MaxInUse:                      1.85GiB
+NumAllocs:                       38454
+MaxAllocSize:                  1.82GiB
+Reserved:                           0B
+PeakReserved:                       0B
+LargestFreeBlock:                   0B
+
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+Limit:                         3.54GiB
+InUse:                        93.89MiB
+MaxInUse:                      1.85GiB
+NumAllocs:                       39664
+MaxAllocSize:                  1.82GiB
+Reserved:                           0B
+PeakReserved:                       0B
+LargestFreeBlock:                   0B
+
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+Limit:                         3.54GiB
+InUse:                        94.21MiB
+MaxInUse:                      2.22GiB
+NumAllocs:                       41213
+MaxAllocSize:                  2.13GiB
+Reserved:                           0B
+PeakReserved:                       0B
+LargestFreeBlock:                   0B
+
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+Limit:                         3.54GiB
+InUse:                        94.52MiB
+MaxInUse:                      2.22GiB
+NumAllocs:                       43809
+MaxAllocSize:                  2.13GiB
+Reserved:                           0B
+PeakReserved:                       0B
+LargestFreeBlock:                   0B
+
+3563/3563 - 1300s - 365ms/step - loss: 0.1507 - val_loss: 0.1259 - learning_rate: 0.0010
+Epoch 2/20
+3563/3563 - 1109s - 311ms/step - loss: 0.1256 - val_loss: 0.1307 - learning_rate: 0.0010
+Epoch 3/20
+3563/3563 - 1117s - 314ms/step - loss: 0.1171 - val_loss: 0.1118 - learning_rate: 0.0010
+Epoch 4/20
+3563/3563 - 1112s - 312ms/step - loss: 0.1118 - val_loss: 0.1070 - learning_rate: 0.0010
+Epoch 5/20
+3563/3563 - 1102s - 309ms/step - loss: 0.1082 - val_loss: 0.1078 - learning_rate: 0.0010
+Epoch 6/20
+3563/3563 - 1095s - 307ms/step - loss: 0.1051 - val_loss: 0.1037 - learning_rate: 0.0010
+Epoch 7/20
+3563/3563 - 1094s - 307ms/step - loss: 0.1026 - val_loss: 0.1034 - learning_rate: 0.0010
+Epoch 8/20
+3563/3563 - 1091s - 306ms/step - loss: 0.1002 - val_loss: 0.1064 - learning_rate: 0.0010
+Epoch 9/20
+3563/3563 - 1089s - 306ms/step - loss: 0.0983 - val_loss: 0.1030 - learning_rate: 0.0010
+Epoch 10/20
+3563/3563 - 1089s - 306ms/step - loss: 0.0966 - val_loss: 0.0978 - learning_rate: 0.0010
+Epoch 11/20
+3563/3563 - 1089s - 306ms/step - loss: 0.0949 - val_loss: 0.1000 - learning_rate: 0.0010
+Epoch 12/20
+3563/3563 - 1089s - 306ms/step - loss: 0.0934 - val_loss: 0.0984 - learning_rate: 0.0010
+Epoch 13/20
+3563/3563 - 1089s - 306ms/step - loss: 0.0874 - val_loss: 0.0957 - learning_rate: 5.0000e-04
+Epoch 14/20
+3563/3563 - 1089s - 306ms/step - loss: 0.0856 - val_loss: 0.1007 - learning_rate: 5.0000e-04
+Epoch 15/20
+3563/3563 - 1089s - 306ms/step - loss: 0.0843 - val_loss: 0.0962 - learning_rate: 5.0000e-04
+Epoch 16/20
+3563/3563 - 1089s - 306ms/step - loss: 0.0803 - val_loss: 0.0964 - learning_rate: 2.5000e-04
+Epoch 17/20
+3563/3563 - 1089s - 306ms/step - loss: 0.0790 - val_loss: 0.0967 - learning_rate: 2.5000e-04
+Epoch 18/20
+3563/3563 - 1089s - 306ms/step - loss: 0.0764 - val_loss: 0.0979 - learning_rate: 1.2500e-04
+
+=== trening runs/zbocza_7b --bez-iq (04:31) ===
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+/root/venv_gpu/lib/python3.12/site-packages/keras/src/trainers/epoch_iterator.py:74: UserWarning: `shuffle=True` was passed, but will be ignored since the data `x` was provided as a tf.data.Dataset. The Dataset is expected to already be shuffled (via `.shuffle(buffer_size)`).
+  self.data_adapter = data_adapters.get_data_adapter(
+zbiór 240000 klipów: trening 228000, walidacja 12000
+sieć zboczy: 1060929 parametrów
+Epoch 1/20
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+Limit:                         3.54GiB
+InUse:                        80.29MiB
+MaxInUse:                    225.41MiB
+NumAllocs:                         519
+MaxAllocSize:                145.12MiB
+Reserved:                           0B
+PeakReserved:                       0B
+LargestFreeBlock:                   0B
+
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+Limit:                         3.54GiB
+InUse:                       112.91MiB
+MaxInUse:                    225.41MiB
+NumAllocs:                         689
+MaxAllocSize:                145.12MiB
+Reserved:                           0B
+PeakReserved:                       0B
+LargestFreeBlock:                   0B
+
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+Limit:                         3.54GiB
+InUse:                       113.54MiB
+MaxInUse:                    577.29MiB
+NumAllocs:                        2533
+MaxAllocSize:                400.38MiB
+Reserved:                           0B
+PeakReserved:                       0B
+LargestFreeBlock:                   0B
+
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+Limit:                         3.54GiB
+InUse:                        81.04MiB
+MaxInUse:                    623.81MiB
+NumAllocs:                        3393
+MaxAllocSize:                400.38MiB
+Reserved:                           0B
+PeakReserved:                       0B
+LargestFreeBlock:                   0B
+
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+Limit:                         3.54GiB
+InUse:                        92.38MiB
+MaxInUse:                      2.22GiB
+NumAllocs:                       32846
+MaxAllocSize:                  2.13GiB
+Reserved:                           0B
+PeakReserved:                       0B
+LargestFreeBlock:                   0B
+
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+Limit:                         3.54GiB
+InUse:                        92.69MiB
+MaxInUse:                      2.22GiB
+NumAllocs:                       35116
+MaxAllocSize:                  2.13GiB
+Reserved:                           0B
+PeakReserved:                       0B
+LargestFreeBlock:                   0B
+
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+Limit:                         3.54GiB
+InUse:                        86.96MiB
+MaxInUse:                      2.22GiB
+NumAllocs:                       37679
+MaxAllocSize:                  2.13GiB
+Reserved:                           0B
+PeakReserved:                       0B
+LargestFreeBlock:                   0B
+
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+Limit:                         3.54GiB
+InUse:                        85.00MiB
+MaxInUse:                      2.22GiB
+NumAllocs:                       38351
+MaxAllocSize:                  2.13GiB
+Reserved:                           0B
+PeakReserved:                       0B
+LargestFreeBlock:                   0B
+
+3563/3563 - 1236s - 347ms/step - loss: 0.1677 - val_loss: 0.1413 - learning_rate: 0.0010
+Epoch 2/20
+3563/3563 - 1082s - 304ms/step - loss: 0.1367 - val_loss: 0.1770 - learning_rate: 0.0010
+Epoch 3/20
+3563/3563 - 1081s - 303ms/step - loss: 0.1281 - val_loss: 0.1244 - learning_rate: 0.0010
+Epoch 4/20
+3563/3563 - 1078s - 302ms/step - loss: 0.1226 - val_loss: 0.1156 - learning_rate: 0.0010
+Epoch 5/20
+3563/3563 - 1072s - 301ms/step - loss: 0.1187 - val_loss: 0.1230 - learning_rate: 0.0010
+Epoch 6/20
+3563/3563 - 1072s - 301ms/step - loss: 0.1156 - val_loss: 0.1136 - learning_rate: 0.0010
+Epoch 7/20
+3563/3563 - 1070s - 300ms/step - loss: 0.1128 - val_loss: 0.1155 - learning_rate: 0.0010
+Epoch 8/20
+3563/3563 - 1070s - 300ms/step - loss: 0.1106 - val_loss: 0.1112 - learning_rate: 0.0010
+Epoch 9/20
+3563/3563 - 1074s - 301ms/step - loss: 0.1088 - val_loss: 0.1103 - learning_rate: 0.0010
+Epoch 10/20
+3563/3563 - 1077s - 302ms/step - loss: 0.1069 - val_loss: 0.1092 - learning_rate: 0.0010
+Epoch 11/20
+3563/3563 - 1076s - 302ms/step - loss: 0.1053 - val_loss: 0.1059 - learning_rate: 0.0010
+Epoch 12/20
+3563/3563 - 1076s - 302ms/step - loss: 0.1037 - val_loss: 0.1074 - learning_rate: 0.0010
+Epoch 13/20
+3563/3563 - 1072s - 301ms/step - loss: 0.1020 - val_loss: 0.1052 - learning_rate: 0.0010
+Epoch 14/20
+3563/3563 - 1070s - 300ms/step - loss: 0.1008 - val_loss: 0.1064 - learning_rate: 0.0010
+Epoch 15/20
+3563/3563 - 1069s - 300ms/step - loss: 0.0993 - val_loss: 0.1058 - learning_rate: 0.0010
+Epoch 16/20
+3563/3563 - 1069s - 300ms/step - loss: 0.0930 - val_loss: 0.1042 - learning_rate: 5.0000e-04
+Epoch 17/20
+3563/3563 - 1071s - 300ms/step - loss: 0.0911 - val_loss: 0.1042 - learning_rate: 5.0000e-04
+Epoch 18/20
+3563/3563 - 1069s - 300ms/step - loss: 0.0896 - val_loss: 0.1073 - learning_rate: 5.0000e-04
+Epoch 19/20
+3563/3563 - 1069s - 300ms/step - loss: 0.0855 - val_loss: 0.1079 - learning_rate: 2.5000e-04
+Epoch 20/20
+3563/3563 - 1069s - 300ms/step - loss: 0.0842 - val_loss: 0.1075 - learning_rate: 2.5000e-04
+
+=== zbocza_5: syntetyk (klipy konstelacji) (10:35) ===
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+Limit:                         3.54GiB
+InUse:                        84.10MiB
+MaxInUse:                    648.32MiB
+NumAllocs:                        4211
+MaxAllocSize:                320.12MiB
+Reserved:                           0B
+PeakReserved:                       0B
+LargestFreeBlock:                   0B
+
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+Limit:                         3.54GiB
+InUse:                       111.41MiB
+MaxInUse:                    648.32MiB
+NumAllocs:                        4269
+MaxAllocSize:                320.12MiB
+Reserved:                           0B
+PeakReserved:                       0B
+LargestFreeBlock:                   0B
+
+model runs/zbocza_5/best.keras, 150 klipów na przedział S/N (błąd zbocza: |mediana| i 90%, przesunięcie narast./opad. ze znakiem)
+S/N  -3..  3 dB klasyczna: mediana   5.1 ms, 90%  15.0 ms; pominięte 28.4%, fałszywe 117.4%; przesunięcie  -1.3/ +0.8 ms
+S/N  -3..  3 dB sieć     : mediana   2.6 ms, 90%  10.8 ms; pominięte 28.7%, fałszywe  23.9%; przesunięcie  +0.4/ -0.4 ms
+S/N   3.. 10 dB klasyczna: mediana   4.8 ms, 90%  10.0 ms; pominięte 14.5%, fałszywe  51.3%; przesunięcie  -4.1/ +3.6 ms
+S/N   3.. 10 dB sieć     : mediana   1.0 ms, 90%   4.5 ms; pominięte 15.5%, fałszywe   8.1%; przesunięcie  +0.1/ -0.1 ms
+S/N  10.. 20 dB klasyczna: mediana   6.2 ms, 90%  10.4 ms; pominięte 15.0%, fałszywe  35.4%; przesunięcie  -6.2/ +5.6 ms
+S/N  10.. 20 dB sieć     : mediana   0.5 ms, 90%   2.5 ms; pominięte 16.9%, fałszywe  13.9%; przesunięcie  +0.2/ -0.1 ms
+S/N  20.. 31 dB klasyczna: mediana   9.1 ms, 90%  11.8 ms; pominięte 13.6%, fałszywe  13.4%; przesunięcie  -9.3/ +8.5 ms
+S/N  20.. 31 dB sieć     : mediana   0.3 ms, 90%   1.1 ms; pominięte  8.3%, fałszywe   4.3%; przesunięcie  +0.2/ -0.1 ms
+S/N  31.. 46 dB klasyczna: mediana  10.0 ms, 90%  13.5 ms; pominięte 16.1%, fałszywe  11.4%; przesunięcie -10.1/ +9.8 ms
+S/N  31.. 46 dB sieć     : mediana   0.2 ms, 90%   1.0 ms; pominięte  3.7%, fałszywe   7.3%; przesunięcie  +0.2/ -0.1 ms
+
+=== zbocza_5: test słów (10:47) ===
+  RAZEM probki: tabela 54/62, viterbi 56/62
+  RAZEM probki/kluczownik: tabela 335/369, viterbi 364/369
+  RAZEM probki/reka: tabela 42/45, viterbi 43/45
+  RAZEM probki/zaszumione: tabela 337/470, viterbi 470/470
+  RAZEM probki/zaszumione_real: tabela 116/456, viterbi 442/456
+  RAZEM probki/qrm: tabela 142/257, viterbi 145/257
+RAZEM: tabela 1026/1659, viterbi 1520/1659
+
+=== zbocza_5: halucynacje na negatywach spoza treningu (11:02) ===
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+HALUCYNACJE — model runs/zbocza_5/best.keras
+  ic7300_nosna: 17.4 znaków/min (mediana 18.0, p90 20.0), 13 kawałków, 12.6 min
+      23/min sesja_20261108_112359_0002.wav: *C*AE* E I* EEE EE E ET P ET* T*
+      20/min sesja_20261108_112359_0003.wav: * EE ME E E E U E E *9E *Q E E E U
+      20/min sesja_20261108_112359_0008.wav: EE E G*MEU N EB IE
+  kiwi_am: 35.6 znaków/min (mediana 34.0, p90 53.4), 57 kawałków, 57.0 min
+      64/min kiwi_am_20261105_220029_702_128_01.wav: E T E I Z E E E E E E E T E E I E E E E E E E E E E E E E E 
+      60/min kiwi_am_20261105_221038_693_kiwisdr_08.wav: EE E E E T T T T OI O E ATE T N E E E E T T TT T EE E TT EE 
+      57/min kiwi_am_20261105_223056_5975_joaofonseca_01.wav: I EE AO TMDW TEW EI N MTTDGE E TE TN AT T T4G E E E G E E EE
+  kiwi_ssb: 29.9 znaków/min (mediana 32.0, p90 45.6), 10 kawałków, 10.0 min
+      60/min kiwi_ssb_20261105_221032_3710_irelandnorth_02.wav: EE II T S E E E T E T T TI E II EEE TT E O AI E I E EE T T A
+      44/min kiwi_ssb_20261105_221032_3710_irelandnorth_05.wav: T T EM E TTE EM E T E ET T I E T EEE E E T E T E UT Z T E A 
+      40/min kiwi_ssb_20261105_221032_3710_irelandnorth_03.wav: E S E E E TEK E E E E E E E A T I T I T E AMT I E T T E S EE
+  pokoj_mikrofon: 29.6 znaków/min (mediana 27.0, p90 54.5), 166 kawałków, 166.0 min
+      92/min sesja_20261105_000631_0442.wav: J E SERI E EK Q*TT A W N8 T *T 2I E EM IEH 5S HN D I5EIE H E
+      84/min sesja_20261105_000631_0432.wav: E E E E E E TA * A I G LE GW I E EEE G E T TE E H H T E EAE 
+      79/min sesja_20261105_000631_0408.wav: I E E I **MEEW** ** NG G E E E E I E EE TJ WTS T AT E H SY M
+
+=== zbocza_7b: syntetyk (klipy konstelacji) (11:17) ===
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+Limit:                         3.54GiB
+InUse:                        84.10MiB
+MaxInUse:                    648.32MiB
+NumAllocs:                        4211
+MaxAllocSize:                320.12MiB
+Reserved:                           0B
+PeakReserved:                       0B
+LargestFreeBlock:                   0B
+
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+Limit:                         3.54GiB
+InUse:                       111.41MiB
+MaxInUse:                    648.32MiB
+NumAllocs:                        4269
+MaxAllocSize:                320.12MiB
+Reserved:                           0B
+PeakReserved:                       0B
+LargestFreeBlock:                   0B
+
+model runs/zbocza_7b/best.keras, 150 klipów na przedział S/N (błąd zbocza: |mediana| i 90%, przesunięcie narast./opad. ze znakiem)
+S/N  -3..  3 dB klasyczna: mediana   5.1 ms, 90%  15.0 ms; pominięte 28.4%, fałszywe 117.4%; przesunięcie  -1.3/ +0.8 ms
+S/N  -3..  3 dB sieć     : mediana   2.8 ms, 90%  10.2 ms; pominięte 28.8%, fałszywe  21.8%; przesunięcie  +0.1/ -0.0 ms
+S/N   3.. 10 dB klasyczna: mediana   4.8 ms, 90%  10.0 ms; pominięte 14.5%, fałszywe  51.3%; przesunięcie  -4.1/ +3.6 ms
+S/N   3.. 10 dB sieć     : mediana   1.2 ms, 90%   5.2 ms; pominięte  8.9%, fałszywe  12.6%; przesunięcie  -0.1/ +0.1 ms
+S/N  10.. 20 dB klasyczna: mediana   6.2 ms, 90%  10.4 ms; pominięte 15.0%, fałszywe  35.4%; przesunięcie  -6.2/ +5.6 ms
+S/N  10.. 20 dB sieć     : mediana   0.5 ms, 90%   2.7 ms; pominięte  7.5%, fałszywe  10.5%; przesunięcie  -0.1/ -0.0 ms
+S/N  20.. 31 dB klasyczna: mediana   9.1 ms, 90%  11.8 ms; pominięte 13.6%, fałszywe  13.4%; przesunięcie  -9.3/ +8.5 ms
+S/N  20.. 31 dB sieć     : mediana   0.3 ms, 90%   1.2 ms; pominięte  2.5%, fałszywe   2.9%; przesunięcie  -0.1/ -0.0 ms
+S/N  31.. 46 dB klasyczna: mediana  10.0 ms, 90%  13.5 ms; pominięte 16.1%, fałszywe  11.4%; przesunięcie -10.1/ +9.8 ms
+S/N  31.. 46 dB sieć     : mediana   0.2 ms, 90%   1.0 ms; pominięte  0.6%, fałszywe   1.2%; przesunięcie  -0.0/ -0.0 ms
+
+=== zbocza_7b: test słów (11:29) ===
+  RAZEM probki: tabela 41/62, viterbi 45/62
+  RAZEM probki/kluczownik: tabela 326/369, viterbi 358/369
+  RAZEM probki/reka: tabela 43/45, viterbi 43/45
+  RAZEM probki/zaszumione: tabela 334/470, viterbi 454/470
+  RAZEM probki/zaszumione_real: tabela 116/456, viterbi 424/456
+  RAZEM probki/qrm: tabela 140/257, viterbi 141/257
+RAZEM: tabela 1000/1659, viterbi 1465/1659
+
+=== zbocza_7b: halucynacje na negatywach spoza treningu (11:44) ===
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+HALUCYNACJE — model runs/zbocza_7b/best.keras
+  ic7300_nosna: 21.5 znaków/min (mediana 21.0, p90 29.7), 13 kawałków, 12.6 min
+      30/min sesja_20261108_112359_0008.wav: ETY*** T *TGT*VE EE*W A*
+      30/min sesja_20261108_120414_0001.wav: ***M9MT***GM*TT* KN**TO *TM***O *
+      29/min sesja_20261108_120414_0003.wav: AE***AJM*W*E**NERN*ME*P **TT
+  kiwi_am: 14.0 znaków/min (mediana 10.0, p90 37.0), 57 kawałków, 57.0 min
+      69/min kiwi_am_20261105_223052_594_176_05.wav: E A * T IN WC E EE N*M I TMT*TTM* T ERE EIEE E US EE I EN EE
+      53/min kiwi_am_20261105_220029_702_128_00.wav: E TW T T T ATC TEE T E EE T A ET * M A A K WE AE *ET N M M M
+      51/min kiwi_am_20261105_223052_594_176_02.wav: E ERNRT G DE TA*P *AA EAE S MITT* *T*DTTEAET T EE ITIEIA ETK
+  kiwi_ssb: 6.0 znaków/min (mediana 2.0, p90 13.3), 10 kawałków, 10.0 min
+      25/min kiwi_ssb_20261105_221032_3710_irelandnorth_02.wav: E NP EE I E E E N SN S EE *EN E E E I E II
+      12/min kiwi_ssb_20261105_223104_3690_178_04.wav: T EH E E * T R EE E L
+      10/min kiwi_ssb_20261105_223104_3690_178_03.wav: E E E ET* U E T E
+  pokoj_mikrofon: 2.6 znaków/min (mediana 0.0, p90 8.0), 166 kawałków, 166.0 min
+      34/min sesja_20261105_000631_0379.wav: * E * M E * MEE YA * EE * 5* * EN * E E * E T * * T * GNA*
+      16/min sesja_20261105_000631_0431.wav: MIAT H E E N E E E N E T EM
+      15/min sesja_20261105_000631_0421.wav: U E K M I E E E *E T K N AM
+
+=== zbocza_7: syntetyk (klipy konstelacji) (11:57) ===
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt/w/PyCharmMiscProject/cw-decoder-dsp/tools/zbocza_trening.py", line 413, in <module>
+    main()
+  File "/mnt/w/PyCharmMiscProject/cw-decoder-dsp/tools/zbocza_trening.py", line 409, in main
+    ocen(a.model, a.n, a.seed, a.konst)
+  File "/mnt/w/PyCharmMiscProject/cw-decoder-dsp/tools/zbocza_trening.py", line 367, in ocen
+    p = tf.sigmoid(m.predict(wej, verbose=0, batch_size=64)).numpy()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venv_gpu/lib/python3.12/site-packages/keras/src/utils/traceback_utils.py", line 122, in error_handler
+    raise e.with_traceback(filtered_tb) from None
+  File "/root/venv_gpu/lib/python3.12/site-packages/keras/src/trainers/data_adapters/data_adapter_utils.py", line 117, in check_data_cardinality
+    raise ValueError(msg)
+ValueError: Data cardinality is ambiguous. Make sure all arrays contain the same number of samples.'x' sizes: 150, 150, 1905
+
+model runs/zbocza_7/best.keras, 150 klipów na przedział S/N (błąd zbocza: |mediana| i 90%, przesunięcie narast./opad. ze znakiem)
+
+=== zbocza_7: test słów (11:59) ===
+  RAZEM probki: tabela 50/62, viterbi 51/62
+  RAZEM probki/kluczownik: tabela 325/369, viterbi 362/369
+  RAZEM probki/reka: tabela 43/45, viterbi 43/45
+  RAZEM probki/zaszumione: tabela 335/470, viterbi 466/470
+  RAZEM probki/zaszumione_real: tabela 115/456, viterbi 437/456
+  RAZEM probki/qrm: tabela 138/257, viterbi 143/257
+RAZEM: tabela 1006/1659, viterbi 1502/1659
+
+=== zbocza_7: halucynacje na negatywach spoza treningu (12:13) ===
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+HALUCYNACJE — model runs/zbocza_7/best.keras
+  ic7300_nosna: 50.6 znaków/min (mediana 50.0, p90 57.2), 13 kawałków, 12.6 min
+      61/min sesja_20261108_112359_0004.wav: *EE ETAE NEECKME EIRTNESWE* EE EIEAI EIT G EIIEE I ABEI ETE 
+      58/min sesja_20261108_112359_0001.wav: M E IN II SEI E EE E EEENHST** EEEI I EII E EDE EATT IEE T P
+      54/min sesja_20261108_112359_0007.wav: M E AEEEEEI TITL NIIIE EE EEEE ITEEI E EE G EAEEEEEEE R E ET
+  kiwi_am: 12.7 znaków/min (mediana 7.0, p90 35.8), 57 kawałków, 57.0 min
+      68/min kiwi_am_20261105_223052_594_176_03.wav: N Y T TZ A *E *GTE E E E(ETM E R*R WEE EE R EI E MW *EUN5 EI
+      55/min kiwi_am_20261105_220035_6070_31_00.wav: R E * T TT* MT *N TK 9* IT * E IT GTT TT EKT M ETTO * E *EE 
+      48/min kiwi_am_20261105_223052_594_176_00.wav: I TU E EN NW TT AI KT I U MER E E T E UE ITE T T WD NTE ANE 
+  kiwi_ssb: 2.2 znaków/min (mediana 0.0, p90 7.6), 10 kawałków, 10.0 min
+      13/min kiwi_ssb_20261105_221032_3710_irelandnorth_02.wav: S E E AD E E T *ENR I
+      7/min kiwi_ssb_20261105_221032_3710_irelandnorth_01.wav: T EE E MI E
+      2/min kiwi_ssb_20261105_221032_3710_irelandnorth_03.wav: E E
+  pokoj_mikrofon: 2.4 znaków/min (mediana 0.0, p90 8.0), 166 kawałków, 166.0 min
+      27/min sesja_20261105_000631_0379.wav: I IH RJ WO * * * * * * * * * * AT * NNNOAE A
+      22/min sesja_20261105_000631_0389.wav: TE E H IE E TE TAE IERD N E I N EG
+      15/min sesja_20261105_000631_0440.wav: T E E E OET LIT E EE TE
+
+=== PODSUMOWANIE (12:25) ===
+--- zbocza_5
+  RAZEM probki: tabela 54/62, viterbi 56/62
+  RAZEM probki/kluczownik: tabela 335/369, viterbi 364/369
+  RAZEM probki/reka: tabela 42/45, viterbi 43/45
+  RAZEM probki/zaszumione: tabela 337/470, viterbi 470/470
+  RAZEM probki/zaszumione_real: tabela 116/456, viterbi 442/456
+  RAZEM probki/qrm: tabela 142/257, viterbi 145/257
+RAZEM: tabela 1026/1659, viterbi 1520/1659
+  kiwi_ssb: 29.9 znaków/min (mediana 32.0, p90 45.6), 10 kawałków, 10.0 min
+      60/min kiwi_ssb_20261105_221032_3710_irelandnorth_02.wav: EE II T S E E E T E T T TI E II EEE TT E O AI E I E EE T T A
+      44/min kiwi_ssb_20261105_221032_3710_irelandnorth_05.wav: T T EM E TTE EM E T E ET T I E T EEE E E T E T E UT Z T E A 
+      40/min kiwi_ssb_20261105_221032_3710_irelandnorth_03.wav: E S E E E TEK E E E E E E E A T I T I T E AMT I E T T E S EE
+  pokoj_mikrofon: 29.6 znaków/min (mediana 27.0, p90 54.5), 166 kawałków, 166.0 min
+      92/min sesja_20261105_000631_0442.wav: J E SERI E EK Q*TT A W N8 T *T 2I E EM IEH 5S HN D I5EIE H E
+      84/min sesja_20261105_000631_0432.wav: E E E E E E TA * A I G LE GW I E EEE G E T TE E H H T E EAE 
+      79/min sesja_20261105_000631_0408.wav: I E E I **MEEW** ** NG G E E E E I E EE TJ WTS T AT E H SY M
+S/N  -3..  3 dB sieć     : mediana   2.6 ms, 90%  10.8 ms; pominięte 28.7%, fałszywe  23.9%; przesunięcie  +0.4/ -0.4 ms
+S/N   3.. 10 dB sieć     : mediana   1.0 ms, 90%   4.5 ms; pominięte 15.5%, fałszywe   8.1%; przesunięcie  +0.1/ -0.1 ms
+S/N  10.. 20 dB sieć     : mediana   0.5 ms, 90%   2.5 ms; pominięte 16.9%, fałszywe  13.9%; przesunięcie  +0.2/ -0.1 ms
+S/N  20.. 31 dB sieć     : mediana   0.3 ms, 90%   1.1 ms; pominięte  8.3%, fałszywe   4.3%; przesunięcie  +0.2/ -0.1 ms
+S/N  31.. 46 dB sieć     : mediana   0.2 ms, 90%   1.0 ms; pominięte  3.7%, fałszywe   7.3%; przesunięcie  +0.2/ -0.1 ms
+--- zbocza_7b
+  RAZEM probki: tabela 41/62, viterbi 45/62
+  RAZEM probki/kluczownik: tabela 326/369, viterbi 358/369
+  RAZEM probki/reka: tabela 43/45, viterbi 43/45
+  RAZEM probki/zaszumione: tabela 334/470, viterbi 454/470
+  RAZEM probki/zaszumione_real: tabela 116/456, viterbi 424/456
+  RAZEM probki/qrm: tabela 140/257, viterbi 141/257
+RAZEM: tabela 1000/1659, viterbi 1465/1659
+  kiwi_ssb: 6.0 znaków/min (mediana 2.0, p90 13.3), 10 kawałków, 10.0 min
+      25/min kiwi_ssb_20261105_221032_3710_irelandnorth_02.wav: E NP EE I E E E N SN S EE *EN E E E I E II
+      12/min kiwi_ssb_20261105_223104_3690_178_04.wav: T EH E E * T R EE E L
+      10/min kiwi_ssb_20261105_223104_3690_178_03.wav: E E E ET* U E T E
+  pokoj_mikrofon: 2.6 znaków/min (mediana 0.0, p90 8.0), 166 kawałków, 166.0 min
+      34/min sesja_20261105_000631_0379.wav: * E * M E * MEE YA * EE * 5* * EN * E E * E T * * T * GNA*
+      16/min sesja_20261105_000631_0431.wav: MIAT H E E N E E E N E T EM
+      15/min sesja_20261105_000631_0421.wav: U E K M I E E E *E T K N AM
+S/N  -3..  3 dB sieć     : mediana   2.8 ms, 90%  10.2 ms; pominięte 28.8%, fałszywe  21.8%; przesunięcie  +0.1/ -0.0 ms
+S/N   3.. 10 dB sieć     : mediana   1.2 ms, 90%   5.2 ms; pominięte  8.9%, fałszywe  12.6%; przesunięcie  -0.1/ +0.1 ms
+S/N  10.. 20 dB sieć     : mediana   0.5 ms, 90%   2.7 ms; pominięte  7.5%, fałszywe  10.5%; przesunięcie  -0.1/ -0.0 ms
+S/N  20.. 31 dB sieć     : mediana   0.3 ms, 90%   1.2 ms; pominięte  2.5%, fałszywe   2.9%; przesunięcie  -0.1/ -0.0 ms
+S/N  31.. 46 dB sieć     : mediana   0.2 ms, 90%   1.0 ms; pominięte  0.6%, fałszywe   1.2%; przesunięcie  -0.0/ -0.0 ms
+--- zbocza_7
+  RAZEM probki: tabela 50/62, viterbi 51/62
+  RAZEM probki/kluczownik: tabela 325/369, viterbi 362/369
+  RAZEM probki/reka: tabela 43/45, viterbi 43/45
+  RAZEM probki/zaszumione: tabela 335/470, viterbi 466/470
+  RAZEM probki/zaszumione_real: tabela 115/456, viterbi 437/456
+  RAZEM probki/qrm: tabela 138/257, viterbi 143/257
+RAZEM: tabela 1006/1659, viterbi 1502/1659
+  kiwi_ssb: 2.2 znaków/min (mediana 0.0, p90 7.6), 10 kawałków, 10.0 min
+      13/min kiwi_ssb_20261105_221032_3710_irelandnorth_02.wav: S E E AD E E T *ENR I
+      7/min kiwi_ssb_20261105_221032_3710_irelandnorth_01.wav: T EE E MI E
+      2/min kiwi_ssb_20261105_221032_3710_irelandnorth_03.wav: E E
+  pokoj_mikrofon: 2.4 znaków/min (mediana 0.0, p90 8.0), 166 kawałków, 166.0 min
+      27/min sesja_20261105_000631_0379.wav: I IH RJ WO * * * * * * * * * * AT * NNNOAE A
+      22/min sesja_20261105_000631_0389.wav: TE E H IE E TE TAE IERD N E I N EG
+      15/min sesja_20261105_000631_0440.wav: T E E E OET LIT E EE TE
+
+KONIEC Thu Dec  3 12:25:52 CET 2026
