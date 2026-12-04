@@ -242,13 +242,66 @@ KL_RADIO_HZ = 25.0
 KL_RADIO_WYBITNOSC_DB = 8.0
 KL_RADIO_PIERSCIEN_HZ = (15.0, 40.0)
 
+# TOR BEZ STACJI (04.12, HISTORIA „Tor tonu przy samej nośnej”). Sama nośna
+# IC-7300 (766 Hz, bez kluczowania): tor ją odsiewa i błądzi po szumie
+# (mediana 741-778 Hz), retune ciągnie nośną za nim — moc w ±1 Hz wokół
+# szczytu 0,81 -> 0,14-0,30, sieć widzi rozmazany, falujący sygnał
+# (zboczy_8 bez bramki taktu 30 zn/min, z wyzerowanym I/Q P ~ 0).
+# Kryterium „jest stacja”: któryś kandydat wybitny ponad OBIE strony
+# pierścienia (wyższa mediana, nie niższa jak przy radiu — na krawędzi filtra
+# odbiornika niższa strona to cisza za filtrem i krawędź wychodziła wybitna,
+# 650/865 Hz). Zmierzone: w 12 z 13 plików ic7300_nosna żadne okno nie ma
+# kandydata ≥ 8 dB; wybrany kandydat (niższa strona) na nośnej p90 ≤ 2,8 dB,
+# na stacjach przy kluczowaniu 12-30 dB. Gdzie wybitnego nie ma, tor TRZYMA
+# medianę z ostatnich KL_TRZYMAJ_S chwil z wybitnym (stałe przesunięcie —
+# operator nie kręci gałką, gdy stacja milknie); w pliku bez żadnego —
+# medianę całego toru. Wybór kandydata bez zmian: test_tonu 92,2% bit w bit
+# (syntetyczne stacje są wybitne cały czas). Bramka na liście kandydatów
+# (pierwsza próba) psuła AGC-owe nagrania IC-7300: F5OHS w Nagrywanie (6)
+# ma wybitność 0-1 dB (AGC pompuje całe pasmo filtra), tor nie wracał.
+# Trzymanie OSTATNIEJ estymaty zamroziło skok 816 Hz — stąd mediana.
+# F5OHS nadawał na 712 Hz przez pierwsze 10 s (przeciwsygnal.odejmij_oknami),
+# wybitny jest tylko tam: tor trzyma 712, dotąd błądził 749-816.
+# None = stara droga (porównanie w nocy 04/05.12, tools/bieg_toru.sh).
+KL_WYBITNY_DB = 8.0
+KL_WYBITNY_OKNO_S = 0.0     # chwila z wybitnym „obejmuje” ±tyle sekund toru
+KL_TRZYMAJ_S = 10.0
 
-def _wybitnosc(gora: np.ndarray, fb: np.ndarray, j: int) -> float:
+
+def _wybitnosc(gora: np.ndarray, fb: np.ndarray, j: int, obie: bool = False) -> float:
+    """Szczyt „góry” ponad medianę pierścienia obok: niższej strony
+    (obca stacja może stać po jednej) albo, z `obie`, wyższej."""
     a, b = KL_RADIO_PIERSCIEN_HZ
     d = fb - fb[j]
     boki = [gora[(d <= -a) & (d >= -b)], gora[(d >= a) & (d <= b)]]
     boki = [np.median(x) for x in boki if x.size]
-    return float(gora[j] - min(boki)) if boki else float("inf")
+    return float(gora[j] - (max(boki) if obie else min(boki))) if boki else float("inf")
+
+
+def _trzymaj(ocena_t: np.ndarray, ocena_f: np.ndarray, wybitne: list[float]) -> np.ndarray:
+    """Tor tam, gdzie (±KL_WYBITNY_OKNO_S) był wybitny kandydat; gdzie indziej
+    mediana z ostatnich KL_TRZYMAJ_S takich chwil (przed pierwszą — z pierwszych),
+    bez żadnej — mediana całego toru. Opis przy KL_WYBITNY_DB."""
+    f = ocena_f.copy()
+    jest = np.zeros(ocena_t.size, bool)
+    if wybitne:
+        w = np.asarray(wybitne)
+        k = np.searchsorted(w, ocena_t)
+        lo = np.abs(ocena_t - w[np.clip(k - 1, 0, w.size - 1)])
+        hi = np.abs(ocena_t - w[np.clip(k, 0, w.size - 1)])
+        jest = np.minimum(lo, hi) <= KL_WYBITNY_OKNO_S + 1e-9
+    if not jest.any():
+        v = f[np.isfinite(f)]
+        f[:] = np.median(v) if v.size else np.nan
+        return f
+    ij = np.flatnonzero(jest)
+    for i in np.flatnonzero(~jest):
+        przed = ij[ij < i]
+        zr = przed[ocena_t[przed] >= ocena_t[przed[-1]] - KL_TRZYMAJ_S] if przed.size \
+            else ij[ocena_t[ij] <= ocena_t[ij[0]] + KL_TRZYMAJ_S]
+        v = ocena_f[zr]; v = v[np.isfinite(v)]
+        f[i] = np.median(v) if v.size else np.nan
+    return f
 
 
 # Ton poza pasmem obrazu (29.10, maciej_333 z elektrody: własne SDR na STM32,
@@ -380,6 +433,7 @@ def _sledz(audio: np.ndarray, sr: int, fmin: float, fmax: float,
         srodek = float(ton_cw)
     ocena_t, ocena_f = [], []
     poprz = np.nan
+    wybitne = []
     pol = KL_OKNO_S / 2.0
     for tc in np.arange(0.0, times[-1] + 1e-9, KL_KROK_S):
         w = (times >= tc - pol) & (times <= tc + pol)
@@ -398,6 +452,9 @@ def _sledz(audio: np.ndarray, sr: int, fmin: float, fmax: float,
         lm = np.flatnonzero((poz[1:-1] >= poz[:-2]) & (poz[1:-1] >= poz[2:]) & ok[1:-1]) + 1
         if not lm.size:
             lm = np.array([int(np.argmax(poz))])
+        if KL_WYBITNY_DB is not None and any(
+                _wybitnosc(gora, fb, int(q), obie=True) >= KL_WYBITNY_DB for q in lm):
+            wybitne.append(tc)
         przy_radiu = np.array([j for j in lm if abs(fb[j] - srodek) <= KL_RADIO_HZ
                                and _wybitnosc(gora, fb, j) >= KL_RADIO_WYBITNOSC_DB], int)             if ton_cw is not None else lm[:0]
         lm = przy_radiu if przy_radiu.size else lm[poz[lm] >= poz[lm].max() - KL_REMIS_DB]
@@ -413,6 +470,8 @@ def _sledz(audio: np.ndarray, sr: int, fmin: float, fmax: float,
         poprz = fj
         ocena_t.append(tc); ocena_f.append(fj)
     ocena_f = np.asarray(ocena_f, dtype=np.float64)
+    if KL_WYBITNY_DB is not None:
+        ocena_f = _trzymaj(np.asarray(ocena_t, dtype=np.float64), ocena_f, wybitne)
     # z ocen co KL_KROK_S na siatkę bloków: najbliższa ocena (bez mieszania NaN)
     idx = np.clip(np.round(times / KL_KROK_S).astype(int), 0, ocena_f.size - 1)
     return times, ocena_f[idx]

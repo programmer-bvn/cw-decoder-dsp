@@ -4605,3 +4605,65 @@ generatorze przepuszczony przez `track_tone` + `retune` jak w odczycie.
 `out/halucynacje_zbocza_8_test.*`, `runs/zbocza_8/log.csv`. Zbiór 8
 zostaje jako wersja (P pod kluczem i syntetyk lepsze — materiał do
 wariantu (b)); sieć 8 nie idzie do programu.
+
+### Tor tonu przy samej nośnej: bramka wybitności (04.12)
+
+**Objaw.** Sieci czytały znaki na stałej nośnej IC-7300 bez bramki taktu
+(zboczy_7 50,6 zn/min, zboczy_8 30,4) mimo nośnej w zbiorze 8 (wpis wyżej).
+
+**Przyczyna.** `tune.track_tone` świadomie odsiewa niekluczowaną nośną,
+więc przy samej nośnej wybiera garby szumu (mediana toru 741–778 Hz przy
+nośnej 766 Hz). `retune` ciągnie nośną za błądzącym torem (5 s mediany nie
+wystarcza): moc w ±1 Hz wokół szczytu z 0,81 spada do 0,14–0,30. Sieć dostaje
+falujący sygnał 16–30 Hz od 750 Hz.
+
+**Co.** Bramka wybitności w torze (`dsp/tune.py`, `KL_WYBITNY_DB` 8 dB,
+`_trzymaj`):
+- Chwila toru liczy się jako „ze stacją”, gdy któryś kandydat wystaje ponad
+  OBIE strony pierścienia 15–40 Hz.
+- Poza takimi chwilami tor trzyma medianę z ostatnich 10 s chwil ze stacją.
+- W pliku bez żadnej takiej chwili tor bierze medianę całego toru.
+- Wybór kandydata zostaje bez zmian.
+
+Wynik bez sieci (`scratchpad/wyb_proto.py`, `tor_stat.py`):
+- Nośna po `przygotuj`: moc w ±1 Hz 0,14–0,30 → 0,54–0,81. W 12 z 13 plików
+  nie ma ani jednej chwili z wybitnym kandydatem.
+- test_tonu 92,2% bit w bit, bo syntetyczne stacje są wybitne cały czas.
+- Stacje z `probki/`, `zaszumione_real` i `qrm`: ton bez zmian (do ±3 Hz),
+  z wyjątkiem Nagrywanie (6–8), DP75HSC (760 → 736 Hz) i OK1FPS
+  (772 → 790 Hz) — mediana toru, gdy plik jest w większości szumem.
+
+**Po drodze (dwie odrzucone wersje, oba błędy zmierzone):**
+- Kryterium „tor lokalnie stabilny” nie rozdziela: na nośnej 48–59%
+  „stabilnych” chwil. Estymata pochodzi z okna 6 s, więc tor jest schodkowy
+  także na szumie.
+- Bramka na LIŚCIE kandydatów (tylko wybitni mogą wygrać):
+  - Wersja z niższą stroną pierścienia, jak przy tonie z radia: wybitne
+    wychodzą krawędzie filtra odbiornika (650/865 Hz), bo po jednej stronie
+    jest cisza za filtrem.
+  - Wersja z obiema stronami: Nagrywanie (6–8) tracą stację. AGC IC-7300
+    pompuje całe pasmo filtra (góra ok. 55 dB i kontrast ok. 10 dB w 650–850 Hz),
+    F5OHS ma wybitność 0–1 dB, a tor zostaje na pierwszym wybitnym prążku.
+- Trzymanie OSTATNIEJ estymaty zamroziło chwilowy skok 816 Hz.
+- Bramka na liście kandydatów dawała w test_tonu 93,3% (zysk w „nic” i
+  „nośna”), ale prawdziwe nagrania przeważyły.
+
+**Nie wiadomo jeszcze**, czy to pomaga sieci. Zmienia się ton w Nagrywanie
+(6–8), DP75HSC i OK1FPS. W Nagrywanie (6) tor trzyma teraz 712 Hz: tam F5OHS
+nadawał przez pierwsze 10 s (`przeciwsygnal.odejmij_oknami`), dotąd tor błądził
+749–816 Hz. Pomiar na noc 04/05.12 (`tools/bieg_toru.sh`):
+- warianty a0 (domyślny w kodzie) i a6 (chwila ze stacją obejmuje ±6 s);
+- sieci zboczy_7 i zboczy_5;
+- miary: pomiar standardowy, tester_viterbi, halucynacje bez bramki,
+  test_tonu, P pod kluczem w czystych stacjach.
+
+Odniesienie „stary” (`KL_WYBITNY_DB = None`) to P z 03–04.12
+w `out/pomiar/p_z*_stary`. Sprawdzone: daje liczby z tabel wyżej.
+
+**Gdzie mieszka.**
+- `dsp/tune.py` (`KL_WYBITNY_*`, `_trzymaj`, `_wybitnosc(obie=)`).
+- `tools/wariant_toru.py`: uruchamia narzędzie z wariantem stary/a0/a6.
+- `tools/pomiar_standardowy.py`: pomiar z tabel HISTORII, do 04.12
+  w scratchpadzie sesji. Te same liczby na tych samych P (z7: 1370/1276,
+  2717; z5: 1384/1289, 2602). Doszły znaki/min bez bramki.
+- `tools/bieg_toru.sh`, wyniki w `out/tor/`.
