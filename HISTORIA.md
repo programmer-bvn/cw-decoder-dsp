@@ -4541,8 +4541,9 @@ mają być zasługą sieci.
 
 **Co.** `negatywy.nosna`: stała nośna z wolnymi zanikami (Rice K 3–20 dB,
 0,02–0,5 Hz — gładkie, bez zboczy klucza), dryf do ±3 Hz w klipie, faza
-ciągła. W klipie pustym na tonie ±6 Hz (odczyt sprowadza nośną do 750,
-front-end szuka ±8 Hz — przy ±15 Hz część nośnych wypadała z okna, C 0,01),
+ciągła. W klipie pustym na tonie ±6 Hz (założenie: odczyt sprowadza nośną
+do 750 — FAŁSZYWE dla samej nośnej, patrz wynik niżej; front-end szuka
+±8 Hz — przy ±15 Hz część nośnych wypadała z okna, C 0,01),
 w klipie ze stacją 30–200 Hz obok (nośna na tonie stacji zasłoniłaby klucz,
 etykieta byłaby sprzeczna). `ZAKRESY_KONST_8`: zbiór 7 + waga „nosna” 0,25
 (7,5% klipów). Zbiory 6 i 7 bit w bit (md5 12 klipów każdego, stary kod
@@ -4553,3 +4554,54 @@ sieć `runs/zbocza_8`.
 **Ryzyko.** Sieci słabną na czystych stacjach IC-7300 od negatywów (wpis
 wyżej); nośna na tonie to negatyw najbardziej do nich podobny. Pomiar rano:
 oprócz zwykłego — P pod kluczem w Nagrywanie (6), OK1FPS 7028, SN0FMT_c.
+
+**Wynik (04.12).** Trening: 19 epok, najlepsza 14 (val_loss 0,0888 —
+na innym zbiorze walidacyjnym niż 7, nie porównywać). Pomiar standardowy
+(bramka taktu jak w programie):
+
+| | zboczy_5 | 7 | 8 |
+|---|---|---|---|
+| zbiór testowy: całe pliki / okna 20 s | 1384 / 1289 | 1370 / 1276 | 1379 / 1283 |
+| — plików odrzuconych w całości przez bramkę | 0 | 2 | 0 |
+| tester_viterbi (z 1659) | 1520 | 1502 | 1507 |
+| nośna / AM / SSB / pokój (zn/min) | 0,71 / 4,75 / 1,90 / 0,94 | 0 / 0,19 / 0 / 0,06 | 0 / 0,44 / 0 / 0,18 |
+| BEZ bramki: nośna / AM / SSB / pokój | 17,4 / 35,6 / 29,9 / 29,6 | 50,6 / 12,7 / 2,2 / 2,4 | 30,4 / 10,8 / 3,5 / 5,2 |
+| zgłoszenia SQ2MMX, znane słowa | 2602 | **2717** | 2450 |
+| — 9A170TESLA / HS0ZRU | 94 / 31 + 9 | 114 / 45 + 19 | 96 / 36 + 17 |
+| syntetyk −3..3 dB: pominięte / fałszywe | 28,7 / 23,9% | 26,3 / 20,0% | 24,5 / 21,7% |
+
+P pod kluczem w czystych stacjach IC-7300 (mediana, ramki gdzie zboczy_5
+> 0,5) — Nagrywanie (6) / OK1FPS 7028 / SN0FMT_c: 7 0,56 / 0,31 / 0,28,
+8 **1,00 / 0,96 / 0,51**. Obawa z „Ryzyka” się nie sprawdziła — przeciwnie.
+Czy to zasługa negatywu, czy rozrzut treningu, nie wiadomo (jeden bieg).
+
+Ale zgłoszenia −267 słów: strata w 32 nagraniach (−285), zysk w 6 (+18) —
+równo, nie jedno złe nagranie. Sieć 8 ostrożniejsza na słabych sygnałach
+z anteny. **zboczy_7 zostaje najlepszą siecią na raporty; 8 nie zastępuje 7.**
+
+**Czemu nośna bez bramki nadal 30 zn/min** (`scratchpad/nosna8.py`,
+`nosna_widmo.py`): sieć 8 na nagraniu nośnej z wyzerowanym I/Q daje P ≈ 0
+(pct99 0,01–0,08); z prawdziwym I/Q P > 0,5 w 31–35% ramek. Kanały I/Q
+nagrania: C średnio 0,11, M 0,68 ± 0,27 z prążkami 2–11 Hz; nośna
+z generatora po tym samym `odczyt.przygotuj`: C 0,42, M 0,88 ± 0,1, P > 0,5
+w 2–3% ramek. Przyczyna — FRONT-END, nie sieć: `tune.track_tone`
+świadomie odsiewa stałą nośną (kontrast kluczowania), więc przy SAMEJ
+nośnej tor błądzi po szumie (mediana 746–748 Hz, nośna stoi na 766 Hz),
+a `retune` ciągnie nośną za błądzącym torem — moc w ±1 Hz wokół szczytu
+0,81 przed, 0,14–0,22 po. Sieć widzi rozmazany, wahający się sygnał
+16–30 Hz od 750, nie nośną „na tonie” z generatora. Generator klipów
+nie przechodzi przez tor tonu — tego obrazu w treningu nie ma.
+
+**Dalej (propozycja, nie zrobione).** Albo (a) `retune` bez toru, gdy tor
+nie znalazł kluczowanej stacji (zamiast śledzić szum) — dotyka całego
+odczytu, wymaga test_tonu i zbioru testowego; albo (b) negatyw „nośna” w
+generatorze przepuszczony przez `track_tone` + `retune` jak w odczycie.
+(a) usuwa przyczynę; (b) uczy sieć skutku. Bramka taktu i tak to dziś
+łapie (0,00 zn/min w programie).
+
+**Gdzie mieszka.** `dsp/negatywy.nosna`, `KO.ZAKRESY_KONST_8`,
+`tools/bieg_konstelacji.sh … 8`; wyniki `out/zbocza/bieg_8.log`,
+`out/zbocza/ocen_konst_zbocza_8.txt`, `out/viterbi_zbocza_8.txt`,
+`out/halucynacje_zbocza_8_test.*`, `runs/zbocza_8/log.csv`. Zbiór 8
+zostaje jako wersja (P pod kluczem i syntetyk lepsze — materiał do
+wariantu (b)); sieć 8 nie idzie do programu.

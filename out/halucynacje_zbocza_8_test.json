@@ -1,0 +1,53 @@
+{
+ "model": "runs/zbocza_8/best.keras",
+ "rodzaje": {
+  "ic7300_nosna": {
+   "kawalkow": 13,
+   "minut": 12.6,
+   "znakow_na_min": 30.4,
+   "mediana": 32.0,
+   "p90": 36.0,
+   "najgorsze": [
+    "37/min sesja_20261108_112359_0006.wav: KI E WUT E E T IU EEE ( EN * EEE M SEATIE I *IJEIKTM",
+    "36/min sesja_20261108_112359_0004.wav: (OI*E * S E E B N *Q SE D *EPSMDE SGRD EET W *EET2",
+    "36/min sesja_20261108_112359_0001.wav: *EEI N NTD I EU **EE TE E R EE NEE E BEE AWEEE EDF"
+   ]
+  },
+  "kiwi_am": {
+   "kawalkow": 57,
+   "minut": 57.0,
+   "znakow_na_min": 10.8,
+   "mediana": 5.0,
+   "p90": 32.4,
+   "najgorsze": [
+    "44/min kiwi_am_20261105_223052_594_176_03.wav: *I* T O P E E EA A R E H NM I EI* EE R A T I E N A*R IJ A G ",
+    "43/min kiwi_am_20261105_223052_594_176_02.wav: E ER ITT * *NEMNN EINI PTKAN EN ( **DN9 E T T E*ME EEVPY B",
+    "42/min kiwi_am_20261105_223052_594_176_00.wav: U I A*EN TTE T T IEEEI E AINX ET UE V ERTN L*TII E EA G OE E"
+   ]
+  },
+  "kiwi_ssb": {
+   "kawalkow": 10,
+   "minut": 10.0,
+   "znakow_na_min": 3.5,
+   "mediana": 1.5,
+   "p90": 6.4,
+   "najgorsze": [
+    "19/min kiwi_ssb_20261105_221032_3710_irelandnorth_02.wav: A AA E E E ST IEE S E L NEEE T",
+    "5/min kiwi_ssb_20261105_223104_3690_178_05.wav: A HATN",
+    "5/min kiwi_ssb_20261105_223104_3690_178_03.wav: E E GE T"
+   ]
+  },
+  "pokoj_mikrofon": {
+   "kawalkow": 166,
+   "minut": 166.0,
+   "znakow_na_min": 5.2,
+   "mediana": 4.0,
+   "p90": 13.0,
+   "najgorsze": [
+    "52/min sesja_20261105_000631_0396.wav: E E EIE N E MK ETE E E E EN EEET E * E EE G ETE 0 E E ETR TD",
+    "30/min sesja_20261105_000631_0379.wav: * * OO MO * * T * * * * N * E *R TI * MM *M AM*O*",
+    "21/min sesja_20261105_000631_0425.wav: I K RIED I IT E EMROE TE* T E E"
+   ]
+  }
+ }
+}
