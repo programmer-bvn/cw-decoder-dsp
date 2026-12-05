@@ -4674,10 +4674,37 @@ IC-7300 bez zmian.
 
 **Wniosek.** Tor naprawdę trzyma nośną (moc w ±1 Hz 0,54–0,81), a sieć czyta
 ją dalej, więc hipoteza „rozmazanie przez retune = halucynacje” jest
-OBALONA. Rozmazanie było, ale nie ono karmi sieć. Hipoteza na dalej (bez
-pomiaru): ostra nośna stoi 16–20 Hz od 750 Hz, poza oknem I/Q ±8 Hz, i
-sieć bierze ją za kluczowanie — sprawdzić P na nośnej przesuniętej sztucznie
-na 750 Hz i na 770 Hz.
+OBALONA. Rozmazanie było, ale nie ono karmi sieć. Hipoteza „nośna poza oknem I/Q ±8 Hz” —
+sprawdzona niżej (05.12): potwierdzona tylko częściowo.
+
+**Nośna przesunięta stałym retune (05.12).** 13 plików `ic7300_nosna`:
+ton nośnej z FFT całego pliku (760,7–766,3 Hz), retune stałym torem tak,
+by stała na zadanym tonie (reszta jak `przygotuj`). Sieć zboczy_7, ta sama
+z wyzerowanym I/Q i zboczy_5 (bez I/Q). Znaki/min z bramką taktu (bez niej):
+
+| nośna na | zwykły front | 740 | 750 | 754 | 758 | 762 | 770 |
+|---|---|---|---|---|---|---|---|
+| zboczy_7 | 0,00 (51,7) | 0,00 (57,1) | 2,54 (38,1) | 2,30 (40,1) | 0,00 (27,6) | 0,00 (57,1) | 0,00 (57,0) |
+| zboczy_7, I/Q = 0 | 1,43 (18,8) | 0,00 (0,5) | 0,00 (3,0) | 0,00 (1,3) | 0,00 (0,2) | 0,00 (0,5) | 1,59 (28,2) |
+| zboczy_5 | 0,71 (20,2) | 0,24 (3,2) | 0,24 (1,6) | 0,63 (1,3) | 0,32 (2,2) | 0,56 (4,4) | 2,62 (39,6) |
+
+- Spójność I/Q (kanał C, mediana): w oknie 750–758 Hz 0,94 (jeden plik 0,82),
+  poza nim 0,11–0,17 — okno ±8 Hz działa, jak opisano.
+- Zwykły front stawia nośną na 721–786 Hz (szczyt po `przygotuj`), czyli
+  zwykle poza oknem I/Q i często poza ±12 Hz.
+- Część obrazowa zboczy_7 (I/Q = 0) ostrej nośnej w ±12 Hz od 750 prawie nie
+  czyta (0,2–3 zn/min); od +20 Hz czyta (28). zboczy_5 widzi w niej długi
+  ton (P > 0,5 przez 90% czasu, mediana P 0,83–0,90), znaków mało.
+- **Halucynacje zboczy_7 robi wejście I/Q**: z nim ostra nośna daje 28–40
+  zn/min w oknie i 57 poza nim; bez niego 0,2–3. Nośna w oknie zmniejsza
+  szkodę o 30–50%, ale jej nie usuwa, a z bramką taktu jest nawet gorzej
+  (2,5 zamiast 0).
+
+Wniosek: samo ustawienie nośnej na 750 Hz w froncie nie naprawi zboczy_7.
+Pomogłoby sieci bez I/Q (zboczy_5: 20,2 → 1,6 zn/min bez bramki taktu).
+Gałąź I/Q nie nauczyła się, że stała, spójna nośna bez modulacji to nie
+kluczowanie (zbiór 8 dał nośną w treningu — zboczy_8 bez bramki 30,4, też
+za dużo). Skrypt: scratchpad sesji 05.12, `nosna_przes.py`.
 
 **Gdzie mieszka.**
 - `dsp/tune.py` wrócił do stanu sprzed 01f28f2 (bez `KL_WYBITNY_*`,
