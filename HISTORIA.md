@@ -4706,6 +4706,28 @@ Gałąź I/Q nie nauczyła się, że stała, spójna nośna bez modulacji to nie
 kluczowanie (zbiór 8 dał nośną w treningu — zboczy_8 bez bramki 30,4, też
 za dużo). Skrypt: scratchpad sesji 05.12, `nosna_przes.py`.
 
+**Krok 0 pod zmianę wejścia I/Q: zboczy_8 na przesuniętej nośnej (05.12).**
+Zbiór 8 uczył nośnej DOKŁADNIE na tonie (`negatywy.nosna`, generator bez
+toru tonu), czyli zawsze w oknie I/Q. Ten sam pomiar, sieć zboczy_8:
+
+| nośna na | zwykły front | 740 | 750 | 754 | 758 | 762 | 770 |
+|---|---|---|---|---|---|---|---|
+| zboczy_8 | 0,00 (45,9) | 0,00 (26,5) | 0,24 (6,3) | 0,00 (5,6) | 0,00 (3,7) | 0,00 (25,3) | 2,54 (63,2) |
+| mediana P | 0,37 | 0,23 | 0,08 | 0,09 | 0,07 | 0,21 | 0,58 |
+
+- W oknie I/Q (750–758) zboczy_8 nośnej prawie nie czyta: 3,7–6,3 zn/min bez
+  bramki taktu (zboczy_7 tamże 28–40). Poza oknem 25–63, przy zwykłym froncie 46.
+  Hipoteza się trzyma: trening na nośnej działa, ale tylko tam, gdzie front
+  stawia ją w oknie — a prawdziwy front stawia ją na 721–786 Hz.
+- zboczy_8 z wyzerowanym I/Q daje P = 0 wszędzie (bez I/Q nie widzi niczego),
+  więc kontrola „bez I/Q” na tej sieci nic nie mówi.
+- 45,9 przy zwykłym froncie to więcej niż 30,4 z narzędzia halucynacje
+  (03.12) — inne cięcie na kawałki i odczyt okien jak w programie; porównywać
+  w obrębie jednej tabeli.
+
+Dalej: szukanie nośnej dwustopniowe w `ramki_iq` (±8 Hz, a gdy C małe —
+stała, spójna składowa w ±60 Hz), najpierw bez treningu na zboczy_8.
+
 **Gdzie mieszka.**
 - `dsp/tune.py` wrócił do stanu sprzed 01f28f2 (bez `KL_WYBITNY_*`,
   `_trzymaj`). `tools/wariant_toru.py` i `tools/bieg_toru.sh` usunięte —
