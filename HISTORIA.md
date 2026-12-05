@@ -4867,3 +4867,29 @@ Negatywy z `pomiar_standardowy`: znaki/min z bramką taktu (bez bramki).
 - z9 niczego nie zastępuje. Program dalej na zboczy_5 (bez I/Q).
 
 **Gdzie mieszka.** `runs/zbocza_9` (na `W:`, poza gitem), wyniki jak wyżej.
+
+### Powtórka z7 i 7b (06.12, przygotowanie)
+
+**Po co.** Cała gałąź konstelacji stoi na jednej parze treningów z nocy 7:
+7 (I/Q) nad 7b (bez I/Q) +182 słowa zgłoszeń, +45 zbioru testowego. A z8,
+ta sama architektura, inny negatyw: −267 słów zgłoszeń wobec 7 — rozrzut
+tego samego rzędu co zysk. Każda sieć trenowana raz, więc nie wiadomo, czy
+2717 to konstelacja, czy szczęśliwy trening.
+
+**Co.** Ten sam zbiór `out/zbocza/z7` (bez generowania), ta sama walidacja,
+inny start wag i kolejność wsadów (`trenuj --ziarno 2`). Noc:
+`wsl -u root -- bash tools/bieg_konstelacji.sh 80000 20 3 7 p2` —
+`runs/zbocza_7_p2`, `runs/zbocza_7b_p2`, log `out/zbocza/bieg_7_p2.log`,
+pomiar standardowy obu (`out/zbocza/pomiar_z7_p2.txt`, `pomiar_z7b_p2.txt`).
+Ocena już z drugim stopniem szukania nośnej — z7 dał z nim to samo co
+w nocy 7 (tester plik w plik, zgłoszenia 2717 → 2721).
+
+**Kryterium (ustalone przed nocą).** z7_p2 około 2650 słów zgłoszeń lub
+więcej i wyraźnie nad 7b_p2 — konstelacja działa, następny krok to program
+(trzecie wejście w SiecNumpy, I/Q na żywo, DPU). Różnica znika albo się
+odwraca — 2717 było szczęściem, gałąź do zamknięcia.
+
+Sprawdzone 06.12: składnia skryptu (`wsl bash -n`), nazwy i flagi sieci,
+trening z ziarnem na 1200 klipach (obie sieci, 1 101 281 i 1 060 929
+parametrów jak w nocy 7). Nie sprawdzone: cała noc. Szacunek z nocy 7:
+trening 5,5 + 6 h, ocena i pomiar ok. 2,5 h — razem ok. 14 h.

@@ -261,9 +261,16 @@ def model_konst():
     return keras.Model([wej, wej2, wej3], wyj, name="siec_konstelacji")
 
 
-def trenuj(zbior: Path, katalog: Path, epoki: int, batch: int, bez_iq: bool = False) -> None:
+def trenuj(zbior: Path, katalog: Path, epoki: int, batch: int, bez_iq: bool = False,
+           ziarno: int | None = None) -> None:
     import tensorflow as tf
     from tensorflow import keras
+    if ziarno is not None:
+        # Powtórka z7/7b (06.12): ten sam zbiór i ta sama walidacja (rng(0)
+        # niżej), inny start wag i kolejność wsadów — czy zysk z I/Q
+        # przetrwa inny trening. Bez ziarna start losowy jak dotąd.
+        keras.utils.set_random_seed(ziarno)
+        print(f"ziarno treningu {ziarno}")
     X, X2, X3, K, M = wczytaj(zbior)
     if bez_iq:
         X3 = None
@@ -400,6 +407,7 @@ def main() -> None:
     t.add_argument("--epoki", type=int, default=20)
     t.add_argument("--batch", type=int, default=64)
     t.add_argument("--bez-iq", action="store_true", help="zbiór 7 bez wejścia I/Q (kontrola)")
+    t.add_argument("--ziarno", type=int, default=None, help="ziarno wag i mieszania (powtórka)")
     o = sub.add_parser("ocen")
     o.add_argument("model", type=Path)
     o.add_argument("--n", type=int, default=150)
@@ -409,7 +417,7 @@ def main() -> None:
     if a.cmd == "generuj":
         generuj(a.wyj, a.n, a.seed, a.procesy, a.wersja)
     elif a.cmd == "trenuj":
-        trenuj(a.zbior, a.katalog, a.epoki, a.batch, a.bez_iq)
+        trenuj(a.zbior, a.katalog, a.epoki, a.batch, a.bez_iq, a.ziarno)
     else:
         ocen(a.model, a.n, a.seed, a.konst)
 

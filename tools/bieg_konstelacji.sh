@@ -13,6 +13,13 @@
 # Od 9 na końcu także pomiar standardowy (out/zbocza/pomiar_z9.txt) —
 # porównanie z z7/z8 liczonymi 05.12 z tym samym I/Q.
 #
+# Powtórka (06.12): piąta pozycja = przebieg, np. p2. Ten sam zbiór
+# (out/zbocza/z7 jest — bez generowania), sieci runs/zbocza_7_p2
+# i runs/zbocza_7b_p2 z ziarnem treningu z cyfr przebiegu, log bieg_7_p2.log,
+# pomiar standardowy obu. Pytanie: czy +182 słowa zgłoszeń 7 nad 7b
+# z nocy 7 przetrwają inny trening (z8 tą samą architekturą: -267).
+#   wsl -u root -- bash tools/bieg_konstelacji.sh 80000 20 3 7 p2
+#
 # Dwie sieci na TYCH SAMYCH danych (out/zbocza/z7): runs/zbocza_7 z wejściem
 # I/Q i runs/zbocza_7b bez niego (architektura zboczy_5). Różnica 7 - 7b to
 # zysk z konstelacji; 7b - zboczy_5 to zysk z samych danych (kanał fazy,
@@ -23,18 +30,22 @@ N=${1:-80000}
 EPOKI=${2:-20}
 CZESCI=${3:-3}
 WERSJA=${4:-7}
+PRZEBIEG=${5:-}
+SUF=${PRZEBIEG:+_$PRZEBIEG}
+ZIARNO=${PRZEBIEG//[!0-9]/}
 cd "$(dirname "$0")/.." || { echo "BŁĄD: brak katalogu projektu"; exit 1; }
-LOG=out/zbocza/bieg_$WERSJA.log
+LOG=out/zbocza/bieg_$WERSJA$SUF.log
 ZBIOR=out/zbocza/z$WERSJA
 if [ "$WERSJA" = 7 ]; then
-  SIECI="runs/zbocza_7 runs/zbocza_7b"; OCENA="runs/zbocza_5 runs/zbocza_7b runs/zbocza_7"
+  SIECI="runs/zbocza_7$SUF runs/zbocza_7b$SUF"; OCENA="runs/zbocza_5 runs/zbocza_7b runs/zbocza_7"
+  [ -n "$SUF" ] && OCENA="runs/zbocza_7b$SUF runs/zbocza_7$SUF"
 else
   SIECI="runs/zbocza_$WERSJA"; OCENA="runs/zbocza_$WERSJA"
 fi
 NEG=${CW_NEGATYWY:-/mnt/w/nagrania_cw/negatywy}
 mkdir -p out/zbocza "$ZBIOR"
 exec > >(tee -a "$LOG") 2>&1
-echo "start $(date)  konstelacja, zbiór $WERSJA, $N klipów x $CZESCI, $EPOKI epok, kod $(git rev-parse --short HEAD 2>/dev/null)$(git diff --quiet 2>/dev/null || echo ' + zmiany')"
+echo "start $(date)  konstelacja, zbiór $WERSJA${PRZEBIEG:+, przebieg $PRZEBIEG (ziarno ${ZIARNO:-losowe})}, $N klipów x $CZESCI, $EPOKI epok, kod $(git rev-parse --short HEAD 2>/dev/null)$(git diff --quiet 2>/dev/null || echo ' + zmiany')"
 
 source srodowisko/rtx3050_setenv.sh || { echo "BŁĄD: setenv.sh"; exit 1; }
 python -c "import tensorflow as tf; print('karty:', tf.config.list_physical_devices('GPU'))" 2>&1 | grep karty
@@ -57,7 +68,8 @@ for RUN in $SIECI; do
     echo "$RUN/best.keras jest — pomijam trening"
     continue
   fi
-  FLAGA=""; [ "$RUN" = runs/zbocza_7b ] && FLAGA="--bez-iq"
+  FLAGA=""; case "$RUN" in runs/zbocza_7b*) FLAGA="--bez-iq" ;; esac
+  [ -n "$ZIARNO" ] && FLAGA="$FLAGA --ziarno $ZIARNO"
   krok "trening $RUN $FLAGA"
   python -m tools.zbocza_trening trenuj "$ZBIOR" "$RUN" --epoki "$EPOKI" $FLAGA 2>&1 | filtr || true
   [ -f "$RUN/best.keras" ] || { echo "BŁĄD: brak $RUN/best.keras po treningu"; exit 1; }
@@ -75,11 +87,11 @@ for RUN in $OCENA; do
     --out "out/halucynacje_${N_}_test.txt" 2>&1 | filtr
 done
 
-if [ "$WERSJA" -ge 9 ]; then
+if [ "$WERSJA" -ge 9 ] || [ -n "$PRZEBIEG" ]; then
   for RUN in $SIECI; do
-    N_=$(basename "$RUN")
+    N_=$(basename "$RUN"); TAG="z${N_#zbocza_}"
     krok "$N_: pomiar standardowy"
-    python -m tools.pomiar_standardowy "$RUN/best.keras" "z${WERSJA}" 2>&1 | filtr | grep -av "^  20"       | tee "out/zbocza/pomiar_z${WERSJA}.txt"
+    python -m tools.pomiar_standardowy "$RUN/best.keras" "$TAG" 2>&1 | filtr | grep -av "^  20" | tee "out/zbocza/pomiar_$TAG.txt"
   done
 fi
 
@@ -90,5 +102,6 @@ for RUN in $OCENA; do
   grep -a "RAZEM" "out/viterbi_$N_.txt"
   tail -n 8 "out/halucynacje_${N_}_test.txt" 2>/dev/null
   grep -a "sieć" "out/zbocza/ocen_konst_$N_.txt"
+  T_="out/zbocza/pomiar_z${N_#zbocza_}.txt"; [ -f "$T_" ] && grep -a "zbiór testowy\|negatywy\|zgłoszenia" "$T_"
 done
 echo; echo "KONIEC $(date)"
