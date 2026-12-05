@@ -7,6 +7,12 @@
 # Wersja 8 (03.12): zbiór z negatywem „stała nośna na tonie”, jedna sieć
 # runs/zbocza_8 (bez kontroli — porównanie z zboczy_7 z biegu 7), log bieg_8.log.
 #
+# Wersja 9 (05.12): nośna bez stacji ±35 Hz od tonu i pływająca, I/Q
+# z drugim stopniem (dsp/konstelacja NOSNA_*); runs/zbocza_9, log bieg_9.log.
+#   wsl -u root -- bash tools/bieg_konstelacji.sh 80000 20 3 9
+# Od 9 na końcu także pomiar standardowy (out/zbocza/pomiar_z9.txt) —
+# porównanie z z7/z8 liczonymi 05.12 z tym samym I/Q.
+#
 # Dwie sieci na TYCH SAMYCH danych (out/zbocza/z7): runs/zbocza_7 z wejściem
 # I/Q i runs/zbocza_7b bez niego (architektura zboczy_5). Różnica 7 - 7b to
 # zysk z konstelacji; 7b - zboczy_5 to zysk z samych danych (kanał fazy,
@@ -68,6 +74,14 @@ for RUN in $OCENA; do
   python -m tools.halucynacje ocen --model "$RUN/best.keras" --bank "$NEG" \
     --out "out/halucynacje_${N_}_test.txt" 2>&1 | filtr
 done
+
+if [ "$WERSJA" -ge 9 ]; then
+  for RUN in $SIECI; do
+    N_=$(basename "$RUN")
+    krok "$N_: pomiar standardowy"
+    python -m tools.pomiar_standardowy "$RUN/best.keras" "z${WERSJA}" 2>&1 | filtr | grep -av "^  20"       | tee "out/zbocza/pomiar_z${WERSJA}.txt"
+  done
+fi
 
 krok "PODSUMOWANIE"
 for RUN in $OCENA; do

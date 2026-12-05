@@ -4728,6 +4728,80 @@ toru tonu), czyli zawsze w oknie I/Q. Ten sam pomiar, sieć zboczy_8:
 Dalej: szukanie nośnej dwustopniowe w `ramki_iq` (±8 Hz, a gdy C małe —
 stała, spójna składowa w ±60 Hz), najpierw bez treningu na zboczy_8.
 
+### Wejście I/Q: drugi stopień szukania nośnej i zbiór 9 (05.12)
+
+**Objaw.** Nośna IC-7300 bez stacji: zboczy_8 czyta ją 46 zn/min bez bramki
+taktu, choć uczyła się na niej (krok 0 wyżej: w oknie I/Q tylko 3,7–6,3).
+
+**Przyczyna.** Dwie, obie zmierzone:
+- Okno I/Q ±8 Hz. Prawdziwy front stawia nośną na 721–786 Hz, więc I/Q
+  wygląda jak szum (C 0,11–0,17).
+- Zbiór 8 uczył nośnej na ±6 Hz od tonu i bez pływania (fałszywe założenie
+  „odczyt sprowadza ją do 750”). Po zwykłym froncie nośna (114 odcinków 6 s,
+  `scratchpad/plyw.py`) ma |przesunięcie| od 750 Hz z medianą 20 Hz (p95 34)
+  i rozrzut w odcinku z medianą 20 Hz, |df/dt| p90 1–5 Hz/s.
+
+**Co — krok 1, I/Q bez treningu** (`dsp/konstelacja.py`, `NOSNA_*`):
+- Gdy w ±8 Hz nic spójnego (C < 0,5), a blok jest stały (R ≤ 12 dB),
+  szukanie składowej w ±60 Hz.
+- Kluczowana obca stacja ma R wysokie i zostaje szumem, jak dotąd.
+
+Progi z rozkładów bloków (`scratchpad/stat_iq.py`):
+- Stacje ze zbioru testowego: C w oknie mediana 0,88, R p25 13 dB.
+- Nośna: R 7,7–11,5 dB (p5–p95). Nie bliskie 0, jak zakładałem — w paśmie
+  ±80 Hz jest dużo szumu. Sam szum ma ~11 dB.
+- Drugi stopień zmienia 1% bloków stacji, 86% bloków nośnej, ≤ 0,6% AM/SSB
+  i 70% pokoju (stały ton w pokoju — pokazany jako nośna, czyli negatyw).
+
+Zboczy_8 bez treningu (pomiar standardowy, negatywy), zn/min z bramką taktu
+(bez bramki):
+
+| | z8 stare I/Q | z8 nowe I/Q | z7 nowe I/Q (stare: 0,00 (51,4), pokój 0,06 (1,7)) |
+|---|---|---|---|
+| nośna | 0,00 (45,9) | 0,00 (31,3) | 1,51 (41,6) |
+| AM | 0,44 (10,0) | 0,44 (10,1) | 0,54 (11,5) |
+| SSB | 0,00 (2,2) | 0,00 (2,2) | 0,00 (1,4) |
+| pokój | 0,18 (3,8) | 0,03 (1,8) | 0,00 (0,5) |
+
+Nośna przesunięta stałym retune, zboczy_8 z nowym I/Q (C 0,94 wszędzie):
+- 740 i 762 Hz: 2,7 i 2,3 zn/min bez bramki taktu (stare I/Q 26,5 i 25,3).
+  Drugi stopień działa.
+- 770 Hz: 19,6. Hipoteza: tu już obraz mel — zbiór 8 pokazywał nośną tylko
+  przy 750.
+- Front z cofniętą bramką wybitności (nośna stoi ostro na ~769 Hz): 14,0.
+- Zwykły front: C 0,73–0,76, bo nośna pływa za torem; zostaje 31.
+
+**Krok 2 — zbiór 9** (`ZAKRESY_KONST_9`, `negatywy.nosna(plyw_hz)`):
+- Nośna bez stacji ±35 Hz od tonu.
+- Pływa: gładki przebieg, węzły co 3–10 s, amplituda do 12 Hz. Pierwsza
+  wersja miała węzły co 2 s, co dawało do 12 Hz/s i C w I/Q z medianą 0,62.
+  Po poprawce mediana C klipów z nośną wynosi 0,71 (p10 0,34, p90 0,93);
+  prawdziwe pliki mają 0,73–0,76.
+- Waga nośnej 0,25, jak w 8 — jedna zmiana naraz.
+- I/Q z drugim stopniem: `NOSNA_SZEROKO_HZ = 60` domyślnie, bo trening
+  i odczyt muszą liczyć I/Q tak samo. Program (zboczy_5, bez I/Q) bez zmian.
+
+Test generatora (`scratchpad/test_z9.py`, 500 klipów, kod z HEAD obok):
+zbiór 8 bit w bit w X, X2, K i NEG; I/Q różni się w 5,8% klipów, to drugi
+stopień. Pierwsze porównanie wyszło „wszystko różne”, bo kopia HEAD nie
+miała `probki/szum` (prawdziwy szum, ścieżka względem ROOT) — przy
+porównaniu generatora kopia musi widzieć `probki`.
+
+Nie sprawdzone: trening na pliku zbioru 9. Format jest taki sam jak w zbiorze 8;
+karta była zajęta pomiarem.
+
+**Noc 05/06.12:** `wsl -u root -- bash tools/bieg_konstelacji.sh 80000 20 3 9`,
+czyli runs/zbocza_9, a na końcu pomiar standardowy (`out/zbocza/pomiar_z9.txt`).
+Pełny pomiar stacji z nowym I/Q dla z8 i z7 (zbiór testowy, zgłoszenia,
+tester, halucynacje) liczy się 05.12 po południu — porównanie rano.
+
+**Gdzie mieszka.**
+- `dsp/konstelacja.py`: `NOSNA_SZEROKO_HZ`, `NOSNA_C`, `NOSNA_R_DB`,
+  `ZAKRESY_KONST_9`.
+- `dsp/negatywy.py`: `nosna(plyw_hz)`, `nosna_obok_hz` i `nosna_plyw_hz`
+  w parametrach negatywów.
+- `tools/zbocza_trening.py` (`--wersja 9`), `tools/bieg_konstelacji.sh`.
+
 **Gdzie mieszka.**
 - `dsp/tune.py` wrócił do stanu sprzed 01f28f2 (bez `KL_WYBITNY_*`,
   `_trzymaj`). `tools/wariant_toru.py` i `tools/bieg_toru.sh` usunięte —

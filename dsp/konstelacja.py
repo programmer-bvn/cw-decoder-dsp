@@ -52,6 +52,15 @@ ZAKRESY_KONST_8 = {**ZAKRESY_KONST,
                    "NEGATYW": {**Z.ZAKRESY_ZBOCZY_6["NEGATYW"],
                                "wagi": {**Z.ZAKRESY_ZBOCZY_6["NEGATYW"]["wagi"], "nosna": 0.25}}}
 
+# Zbiór 9 (05.12): nośna bez stacji tam, gdzie stawia ją prawdziwy front —
+# ±35 Hz od tonu i pływająca do 12 Hz (HISTORIA „Nośna przesunięta stałym
+# retune”, krok 0-1) — oraz I/Q z drugim stopniem (NOSNA_SZEROKO_HZ).
+# zboczy_8 nie czytała nośnej w oknie I/Q (3,7-6,3 zn/min bez bramki taktu),
+# czytała ją obok (25-63) i pływającą (46 przy zwykłym froncie). Waga 0,25
+# jak w 8 — jedna zmiana naraz.
+ZAKRESY_KONST_9 = {**ZAKRESY_KONST_8,
+                   "NEGATYW": {**ZAKRESY_KONST_8["NEGATYW"], "nosna_obok_hz": 35.0, "nosna_plyw_hz": 12.0}}
+
 # Klip zbioru konstelacji: 6 s zamiast 4. Sieć bierze środkowe 512 ramek
 # (2,56 s), front-end liczy nośną z ±1,5 s — przy 4 s brzegi okna sieci
 # miałyby odniesienie tylko z jednej strony, a na długim nagraniu ma z obu.
@@ -68,6 +77,23 @@ BLOK = 50                # nośna liczona co 50 ramek (0,25 s)
 OKNO = 300               # ±300 ramek (±1,5 s) — jak odniesienie z kroku 1-2
 ODCHYLKA_HZ = 8.0        # szukanie nośnej ±8 Hz od 750 (retune trzyma stację)
 GORA, DOL = 0.30, 0.30   # stacja: RMS górnych 30% |u|, szum: dolnych 30%
+
+# NOŚNA OBOK TONU (05.12, HISTORIA „Nośna przesunięta stałym retune”). Zbiór 8
+# uczył stałej nośnej DOKŁADNIE na tonie, czyli w oknie ±8 Hz (C ≈ 0,9);
+# prawdziwy front stawia nośną IC-7300 na 721-786 Hz, I/Q wygląda wtedy jak
+# szum (C 0,11-0,17) i zboczy_8 czyta ją 46 zn/min bez bramki taktu, a na
+# 750-758 Hz tylko 3,7-6,3. Drugi stopień: gdy w ±8 Hz nic spójnego
+# (C < NOSNA_C), szukanie w ±NOSNA_SZEROKO_HZ — ale tylko STAŁEJ składowej
+# (R ≤ NOSNA_R_DB): kluczowana obca stacja obok przy milczącej naszej ma R
+# wysokie i zostaje szumem, jak dotąd. Stacje po retune (C w oknie wysokie)
+# bez zmian (1% bloków zbioru testowego zmienia drugi stopień przy C 0,5,
+# R 12 dB; nośna 86%, AM/SSB ≤ 0,6%, pokój 70% — stały ton z pokoju).
+# Na zboczy_8 bez treningu: nośna 45,9 -> 31,3 zn/min bez bramki taktu,
+# pokój 3,8 -> 1,8; stała nośna 740/762 Hz 26 -> 2,5. Włączone od zbioru 9
+# (trening i odczyt muszą liczyć I/Q tak samo). None = droga do 05.12.
+NOSNA_SZEROKO_HZ = 60.0
+NOSNA_C = 0.5           # C w oknie: stacje mediana 0,88; nośna poza oknem 0,11-0,17
+NOSNA_R_DB = 12.0       # R nośnej 7,7-11,5 dB (p5-p95), sam szum ~11 (Rayleigh), stacje p25 13
 
 
 def pasmo_podstawowe(audio: np.ndarray, sr: int = C.SR,
@@ -107,6 +133,7 @@ def ramki_iq(audio: np.ndarray, sr: int = C.SR, ton: float = C.TONE_CENTER
     srodki = np.arange(BLOK // 2, n + BLOK // 2, BLOK)
     srodki = np.minimum(srodki, n - 1)
     wyj = np.zeros((n, len(KANALY_IQ)), np.float32)
+    D2 = f2 = None
     for c0 in range(0, srodki.size, 256):
         sr_ = srodki[c0:c0 + 256]
         W = np.stack([up[c:c + k.size] for c in sr_])         # [b, okno]
@@ -121,6 +148,21 @@ def ramki_iq(audio: np.ndarray, sr: int = C.SR, ton: float = C.TONE_CENTER
         m = a.shape[1]
         A = np.sqrt(np.mean(aw[:, -int(GORA * m):] ** 2, axis=1))
         N = np.sqrt(np.mean(aw[:, :int(DOL * m)] ** 2, axis=1))
+        if NOSNA_SZEROKO_HZ is not None:
+            obok = (spoj < NOSNA_C) & (20 * np.log10(np.maximum(A, 1e-30) / np.maximum(N, 1e-30)) <= NOSNA_R_DB)
+            if obok.any():
+                if D2 is None:
+                    f2 = np.arange(-NOSNA_SZEROKO_HZ, NOSNA_SZEROKO_HZ + df / 2, df)
+                    D2 = np.exp(-2j * np.pi * np.outer(k, f2) / fr)
+                i2 = np.flatnonzero(obok)
+                X2 = (g * a[i2] * W[i2]) @ D2
+                j2 = np.argmax(np.abs(X2), axis=1)
+                s2 = np.abs(X2[np.arange(i2.size), j2]) / np.maximum(moc[i2], 1e-30)
+                ok = s2 >= NOSNA_C
+                i2, j2 = i2[ok], j2[ok]
+                fs_[i2] = f2[j2]
+                fi[i2] = np.angle(X2[ok][np.arange(i2.size), j2])
+                spoj[i2] = s2[ok]
         for b, c in enumerate(sr_):
             lo = max(0, c - BLOK // 2)
             hi = min(n, c + BLOK - BLOK // 2) if c0 + b < srodki.size - 1 else n

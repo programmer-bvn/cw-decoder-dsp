@@ -210,20 +210,31 @@ def muzyka(n: int, rng) -> np.ndarray:
     return x
 
 
-def nosna(n: int, rng, ton_hz: float) -> np.ndarray:
+def nosna(n: int, rng, ton_hz: float, plyw_hz: float = 0.0) -> np.ndarray:
     """Stała nośna NA tonie (zbiór 8, 03.12). Pomiar 08.11 (ic7300_nosna):
     nośna 766 Hz bez dryfu, ~18 dB nad szumem, zaniki do -10 dB. Zboczy_7
     bez bramki taktu: 50,6 zn/min na tej nośnej (HISTORIA 03.12) — generator
     znał stałą nośną tylko OBOK tonu (QRM 60-200 Hz dalej). Zaniki wolne
     (0,02-0,5 Hz, Rice K 3-20 dB) — gładkie, bez zboczy klucza; dryf do
-    ±0,5 Hz/s, faza ciągła. Zakresy to hipotezy, nie pomiar."""
+    ±0,5 Hz/s, faza ciągła. Zakresy to hipotezy, nie pomiar.
+
+    plyw_hz (zbiór 9, 05.12): nośna pływa tak, jak za prawdziwym torem tonu
+    — retune ciągnie ją za torem błądzącym po szumie. Zmierzone na
+    ic7300_nosna po odczyt.przygotuj (114 odcinków 6 s): rozrzut w odcinku
+    mediana 20 Hz, p90 |df/dt| 1-5 Hz/s. Tu: gładki przebieg, węzły co
+    3-10 s (co 2 s dawało do 12 Hz/s i C w I/Q mediana 0,62 przy 0,79
+    w prawdziwych), amplituda do plyw_hz. Losowane PO starych losowaniach — przy
+    plyw_hz = 0 zbiór 8 bit w bit."""
     t = np.arange(n) / SR
     f = ton_hz + _gladka(n, rng, 0.5, -1.0, 1.0) * rng.uniform(0.0, 0.5) * t[-1]
     fd = rng.uniform(0.02, 0.5)
     kr = 10 ** (rng.uniform(3.0, 20.0) / 10)
     g = (_gladka(n, rng, 4 * fd, -1, 1) + 1j * _gladka(n, rng, 4 * fd, -1, 1)) / np.sqrt(2 / 3)
     h = np.sqrt(kr / (kr + 1)) + np.sqrt(1 / (kr + 1)) * g
-    return (np.abs(h) * np.sin(_faza(f) + np.angle(h) + rng.uniform(0, 2 * np.pi))).astype(np.float32)
+    faza0 = rng.uniform(0, 2 * np.pi)
+    if plyw_hz > 0:
+        f = f + _gladka(n, rng, rng.uniform(0.1, 0.3), -1.0, 1.0) * rng.uniform(0.0, plyw_hz)
+    return (np.abs(h) * np.sin(_faza(f) + np.angle(h) + faza0)).astype(np.float32)
 
 
 # Kolejność ma znaczenie: losowanie rodzaju idzie po wagach > 0 w tej
@@ -256,9 +267,14 @@ def negatyw(n: int, rng: np.random.Generator, szum: np.ndarray, ton_hz: float,
     wagi = np.array([par["wagi"][k] for k in nazwy], float)
     rodzaj = str(rng.choice(nazwy, p=wagi / wagi.sum()))
     if rodzaj == "nosna":
+        # bez stacji: zbiór 8 ±6 Hz (założenie „odczyt sprowadza ją do 750” —
+        # FAŁSZYWE, HISTORIA 04.12); zbiór 9 ±nosna_obok_hz, bo prawdziwy
+        # front stawia nośną IC-7300 na 721-786 Hz (|przesunięcie| mediana 20, p95 34)
+        obok = par.get("nosna_obok_hz", 6.0)
         df = (rng.uniform(30, 200) * rng.choice([-1.0, 1.0]) if z_cw
-              else rng.uniform(-6, 6))     # odczyt sprowadza ją do 750; front-end szuka ±8 Hz
-        x = nosna(n, rng, float(np.clip(ton_hz + df, C.FMIN + 30, C.FMAX - 30)))
+              else rng.uniform(-obok, obok))
+        x = nosna(n, rng, float(np.clip(ton_hz + df, C.FMIN + 30, C.FMAX - 30)),
+                  0.0 if z_cw else par.get("nosna_plyw_hz", 0.0))
     else:
         x = z_banku(n, rng) if rodzaj == "bank" else RODZAJE[rodzaj](n, rng)
     x = x - x.mean()

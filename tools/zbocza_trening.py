@@ -9,6 +9,7 @@
     (zboczy_6, 06.11: jak 5 + negatywy — mowa, śpiew, gwizd, muzyka, pokój; dsp/negatywy)
     python -m tools.zbocza_trening generuj  out/zbocza/z7/czesc_0.npz 80000 --seed 1 --wersja 7
     python -m tools.zbocza_trening generuj  out/zbocza/z8/czesc_0.npz 80000 --seed 1 --wersja 8
+    python -m tools.zbocza_trening generuj  out/zbocza/z9/czesc_0.npz 80000 --seed 1 --wersja 9
     (03.12: jak 7 + negatyw „stała nośna na tonie” i klipy z rozmytą fazą)
     python -m tools.zbocza_trening trenuj   out/zbocza/z7 runs/zbocza_7 [--bez-iq]
     (konstelacja, 02.12: jak 6 + kanał fazy, klip 6 s ze słowami, trzecie
@@ -70,7 +71,7 @@ def _kawalek(arg):
     for j in range(n):
         if wersja >= 7:
             img, drob, iq, kl, m = KO.klip_konst(
-                rng, zakresy=KO.ZAKRESY_KONST_8 if wersja == 8 else None)
+                rng, zakresy={8: KO.ZAKRESY_KONST_8, 9: KO.ZAKRESY_KONST_9}.get(wersja))
             NEG[j] = NAZWY_NEG.index(m.get("negatyw", ""))
             X2[j] = np.round(np.clip(drob, 0, 1) * 255)
             X3[j] = KO.wejscie_iq(iq)
@@ -393,7 +394,7 @@ def main() -> None:
     g.add_argument("wyj", type=Path); g.add_argument("n", type=int)
     g.add_argument("--seed", type=int, default=1)
     g.add_argument("--procesy", type=int, default=None)
-    g.add_argument("--wersja", type=int, default=3, choices=[3, 5, 6, 7, 8])
+    g.add_argument("--wersja", type=int, default=3, choices=[3, 5, 6, 7, 8, 9])
     t = sub.add_parser("trenuj")
     t.add_argument("zbior", type=Path); t.add_argument("katalog", type=Path)
     t.add_argument("--epoki", type=int, default=20)
