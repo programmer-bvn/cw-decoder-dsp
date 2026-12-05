@@ -1,0 +1,59 @@
+# Krok 1 (05.12): pełny pomiar stacji, wejście I/Q bez i z drugim stopniem szukania nośnej (NOSNA_SZEROKO_HZ 60, C 0,5, R 12 dB).
+# Negatywy: znaki/min z bramką taktu (bez bramki).
+start Sat Dec  5 11:42:56 CET 2026
+=== z8_stary (11:42) ===
+[I/Q: NOSNA_SZEROKO_HZ=None C=0.5 R=12.0]
+MODEL runs/zbocza_8/best.keras  (z8_stary)
+negatywy ic7300_nosna      12.6 min: 0.00 zn/min (bez bramki 45.9)
+negatywy kiwi_am           57.0 min: 0.44 zn/min (bez bramki 10.0)
+negatywy kiwi_ssb          10.0 min: 0.00 zn/min (bez bramki 2.2)
+negatywy pokoj_mikrofon    34.0 min: 0.18 zn/min (bez bramki 3.8)
+=== z8_iq (11:53) ===
+[I/Q: NOSNA_SZEROKO_HZ=60.0 C=0.5 R=12.0]
+MODEL runs/zbocza_8/best.keras  (z8_iq)
+negatywy ic7300_nosna      12.6 min: 0.00 zn/min (bez bramki 31.3)
+negatywy kiwi_am           57.0 min: 0.44 zn/min (bez bramki 10.1)
+negatywy kiwi_ssb          10.0 min: 0.00 zn/min (bez bramki 2.2)
+negatywy pokoj_mikrofon    34.0 min: 0.03 zn/min (bez bramki 1.8)
+=== z7_iq (12:03) ===
+[I/Q: NOSNA_SZEROKO_HZ=60.0 C=0.5 R=12.0]
+MODEL runs/zbocza_7/best.keras  (z7_iq)
+negatywy ic7300_nosna      12.6 min: 1.51 zn/min (bez bramki 41.6)
+negatywy kiwi_am           57.0 min: 0.54 zn/min (bez bramki 11.5)
+negatywy kiwi_ssb          10.0 min: 0.00 zn/min (bez bramki 1.4)
+negatywy pokoj_mikrofon    34.0 min: 0.00 zn/min (bez bramki 0.5)
+KONIEC Sat Dec  5 12:12:54 CET 2026
+
+start Sat Dec  5 12:19:39 CET 2026
+=== z8_stary (12:19) ===
+[I/Q: NOSNA_SZEROKO_HZ=None C=0.5 R=12.0]
+MODEL runs/zbocza_8/best.keras  (z8_stary)
+zbiór testowy (106 plików): całe pliki 1379, okna 20 s 1283; plików bez taktu 0
+zgłoszenia SQ2MMX: znane słowa razem 2448
+RAZEM: tabela 1015/1659, viterbi 1507/1659
+  ic7300_nosna: 30.3 znaków/min (mediana 32.0, p90 35.8), 13 kawałków, 12.6 min
+  kiwi_am: 10.7 znaków/min (mediana 3.0, p90 32.4), 57 kawałków, 57.0 min
+  kiwi_ssb: 3.5 znaków/min (mediana 1.5, p90 6.4), 10 kawałków, 10.0 min
+  pokoj_mikrofon: 5.2 znaków/min (mediana 4.0, p90 13.0), 166 kawałków, 166.0 min
+start Sat Dec  5 22:23:18 CET 2026
+=== z8_iq (22:23) ===
+[I/Q: NOSNA_SZEROKO_HZ=60.0 C=0.5 R=12.0]
+MODEL runs/zbocza_8/best.keras  (z8_iq)
+zbiór testowy (106 plików): całe pliki 1379, okna 20 s 1283; plików bez taktu 0
+zgłoszenia SQ2MMX: znane słowa razem 2452
+RAZEM: tabela 1015/1659, viterbi 1507/1659
+  ic7300_nosna: 29.1 znaków/min (mediana 27.0, p90 40.8), 13 kawałków, 12.6 min
+  kiwi_am: 10.8 znaków/min (mediana 3.0, p90 33.4), 57 kawałków, 57.0 min
+  kiwi_ssb: 3.5 znaków/min (mediana 1.5, p90 6.4), 10 kawałków, 10.0 min
+  pokoj_mikrofon: 3.3 znaków/min (mediana 0.0, p90 9.0), 166 kawałków, 166.0 min
+=== z7_iq (23:15) ===
+[I/Q: NOSNA_SZEROKO_HZ=60.0 C=0.5 R=12.0]
+MODEL runs/zbocza_7/best.keras  (z7_iq)
+zbiór testowy (106 plików): całe pliki 1368, okna 20 s 1274; plików bez taktu 2
+zgłoszenia SQ2MMX: znane słowa razem 2721
+RAZEM: tabela 1006/1659, viterbi 1502/1659
+  ic7300_nosna: 43.6 znaków/min (mediana 40.0, p90 50.4), 13 kawałków, 12.6 min
+  kiwi_am: 12.6 znaków/min (mediana 7.0, p90 35.0), 57 kawałków, 57.0 min
+  kiwi_ssb: 2.2 znaków/min (mediana 0.0, p90 7.6), 10 kawałków, 10.0 min
+  pokoj_mikrofon: 1.1 znaków/min (mediana 0.0, p90 5.0), 166 kawałków, 166.0 min
+KONIEC Sun Dec  6 00:29:45 CET 2026

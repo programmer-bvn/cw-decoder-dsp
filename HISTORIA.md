@@ -4825,3 +4825,44 @@ sprawdzona `wsl -u root -- bash -n`. Pułapka dopisana w CLAUDE.md.
   w scratchpadzie sesji (z7: 1370/1276, 2717; z5: 1384/1289, 2602),
   ze znakami/min bez bramki taktu.
 - Wyniki: `out/tor/` (podsumowanie, pomiary, tester, halucynacje, log).
+
+### Zbiór 9: wynik nocy 05/06.12 i pełny pomiar kroku 1
+
+**Noc.** `bieg_konstelacji.sh 80000 20 3 9`, 14:00–22:21. Trening stanął
+sam po 19 epokach, najlepsza epoka 13 (val_loss 0,0916; z8 0,0888 na
+łatwiejszej walidacji). Pomiar kroku 1 dla z8 i z7 z nowym I/Q policzony
+po nocy (22:23–00:29). Wyniki: `out/zbocza/bieg_9.log`,
+`out/zbocza/pomiar_z9.txt`, `out/zbocza/pomiar_krok1_iq.txt`.
+
+Wszystkie kolumny z drugim stopniem szukania nośnej, poza „z8 stare I/Q”.
+Negatywy z `pomiar_standardowy`: znaki/min z bramką taktu (bez bramki).
+
+| | z7 | z8 stare I/Q | z8 | **z9** |
+|---|---|---|---|---|
+| nośna IC-7300 | 1,51 (41,6) | 0,00 (45,9) | 0,00 (31,3) | 0,24 (**18,3**) |
+| kiwi_am | 0,54 (11,5) | 0,44 (10,0) | 0,44 (10,1) | 0,33 (11,9) |
+| kiwi_ssb | 0,00 (1,4) | 0,00 (2,2) | 0,00 (2,2) | 0,00 (1,6) |
+| mikrofon w pokoju | 0,00 (0,5) | 0,18 (3,8) | 0,03 (1,8) | 0,00 (**8,4**) |
+| zbiór testowy, całe / okna 20 s | 1368/1274 | 1379/1283 | 1379/1283 | 1371/1276 |
+| zgłoszenia SQ2MMX, znane słowa | **2721** | 2448 | 2452 | 2559 |
+| tester, Viterbi | 1502 | 1507 | 1507 | 1503 |
+| `halucynacje`: nośna / pokój zn/min | 43,6 / 1,1 | 30,3 / 5,2 | 29,1 / 3,3 | 27,6 / 11,9 |
+
+**Wniosek.**
+- Zbiór 9 zmniejsza czytanie nośnej bez bramki taktu o 40% (31,3 → 18,3
+  przy tym samym I/Q), ale go nie usuwa. Z bramką taktu z8 trzymał zero,
+  z9 nie (0,24).
+- Za to z9 czyta szum pokoju bez bramki 4–5 razy częściej niż z8
+  (8,4 wobec 1,8). Hipoteza, niesprawdzona: negatyw z nośną daleko od
+  tonu i drugi stopień szukania uczą sieć ufać słabemu spójnemu
+  sygnałowi poza tonem, a w szumie pokoju drugi stopień zawsze coś znajduje
+  (69,7% bloków przełączonych, `stat_iq` 05.12).
+- Stacje: zbiór testowy i tester bez zmian, zgłoszenia 2559 — między z8
+  a z7. Drugi stopień nie szkodzi z8 (zgłoszenia 2448 → 2452, reszta bit
+  w bit). z7: zgłoszenia 2717 → 2721, zbiór testowy 1370 → 1368, ale
+  tester 1520 (noc 7) → 1502 — z8 dał w testerze to samo co w nocy 8,
+  więc spadek z7 jest prawdopodobnie od drugiego stopnia; niesprawdzone,
+  na których plikach.
+- z9 niczego nie zastępuje. Program dalej na zboczy_5 (bez I/Q).
+
+**Gdzie mieszka.** `runs/zbocza_9` (na `W:`, poza gitem), wyniki jak wyżej.

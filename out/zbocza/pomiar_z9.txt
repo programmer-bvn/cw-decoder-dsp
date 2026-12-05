@@ -1,0 +1,9 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+MODEL runs/zbocza_9/best.keras  (z9)
+zbiór testowy (106 plików): całe pliki 1371, okna 20 s 1276; plików bez taktu 0
+negatywy ic7300_nosna      12.6 min: 0.24 zn/min (bez bramki 18.3)
+negatywy kiwi_am           57.0 min: 0.33 zn/min (bez bramki 11.9)
+negatywy kiwi_ssb          10.0 min: 0.00 zn/min (bez bramki 1.6)
+negatywy pokoj_mikrofon    34.0 min: 0.00 zn/min (bez bramki 8.4)
+zgłoszenia SQ2MMX: znane słowa razem 2559
