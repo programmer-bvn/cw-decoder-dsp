@@ -4858,11 +4858,12 @@ Negatywy z `pomiar_standardowy`: znaki/min z bramką taktu (bez bramki).
   sygnałowi poza tonem, a w szumie pokoju drugi stopień zawsze coś znajduje
   (69,7% bloków przełączonych, `stat_iq` 05.12).
 - Stacje: zbiór testowy i tester bez zmian, zgłoszenia 2559 — między z8
-  a z7. Drugi stopień nie szkodzi z8 (zgłoszenia 2448 → 2452, reszta bit
-  w bit). z7: zgłoszenia 2717 → 2721, zbiór testowy 1370 → 1368, ale
-  tester 1520 (noc 7) → 1502 — z8 dał w testerze to samo co w nocy 8,
-  więc spadek z7 jest prawdopodobnie od drugiego stopnia; niesprawdzone,
-  na których plikach.
+  a z7. Drugi stopień nie szkodzi stacjom: z8 zgłoszenia 2448 → 2452,
+  reszta bez zmian; z7 zgłoszenia 2717 → 2721, zbiór testowy 1370 → 1368,
+  tester 1502 jak w nocy 7 — wszystkie 30 nagrań plik w plik
+  (`out/viterbi_zbocza_7.txt` kontra pomiar kroku 1). 06.12 najpierw
+  wpisane tu „1520 → 1502”: 1520 to zboczy_5 z tej samej nocy, pomyłka
+  przy przepisywaniu z `bieg_7.log`.
 - z9 niczego nie zastępuje. Program dalej na zboczy_5 (bez I/Q).
 
 **Gdzie mieszka.** `runs/zbocza_9` (na `W:`, poza gitem), wyniki jak wyżej.
