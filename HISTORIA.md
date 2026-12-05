@@ -4606,7 +4606,7 @@ generatorze przepuszczony przez `track_tone` + `retune` jak w odczycie.
 zostaje jako wersja (P pod kluczem i syntetyk lepsze — materiał do
 wariantu (b)); sieć 8 nie idzie do programu.
 
-### Tor tonu przy samej nośnej: bramka wybitności (04.12)
+### Tor tonu przy samej nośnej: bramka wybitności (04.12, cofnięta 05.12)
 
 **Objaw.** Sieci czytały znaki na stałej nośnej IC-7300 bez bramki taktu
 (zboczy_7 50,6 zn/min, zboczy_8 30,4) mimo nośnej w zbiorze 8 (wpis wyżej).
@@ -4648,22 +4648,42 @@ Wynik bez sieci (`scratchpad/wyb_proto.py`, `tor_stat.py`):
 - Bramka na liście kandydatów dawała w test_tonu 93,3% (zysk w „nic” i
   „nośna”), ale prawdziwe nagrania przeważyły.
 
-**Nie wiadomo jeszcze**, czy to pomaga sieci. Zmienia się ton w Nagrywanie
-(6–8), DP75HSC i OK1FPS. W Nagrywanie (6) tor trzyma teraz 712 Hz: tam F5OHS
-nadawał przez pierwsze 10 s (`przeciwsygnal.odejmij_oknami`), dotąd tor błądził
-749–816 Hz. Pomiar na noc 04/05.12 (`tools/bieg_toru.sh`):
-- warianty a0 (domyślny w kodzie) i a6 (chwila ze stacją obejmuje ±6 s);
-- sieci zboczy_7 i zboczy_5;
-- miary: pomiar standardowy, tester_viterbi, halucynacje bez bramki,
-  test_tonu, P pod kluczem w czystych stacjach.
+**Wynik nocy 04/05.12 — bramka COFNIĘTA.** Pomiar z `tools/bieg_toru.sh`
+(commit 01f28f2): warianty a0 (chwila ze stacją obejmuje tylko siebie) i a6
+(±6 s) kontra „stary” (P z 03–04.12). Całość: `out/tor/PODSUMOWANIE.txt`.
 
-Odniesienie „stary” (`KL_WYBITNY_DB = None`) to P z 03–04.12
-w `out/pomiar/p_z*_stary`. Sprawdzone: daje liczby z tabel wyżej.
+| | z7 stary | z7 a0 | z7 a6 | z5 stary | z5 a0 | z5 a6 |
+|---|---|---|---|---|---|---|
+| zbiór testowy: całe / okna | 1370/1276 | 1372/1278 | 1370/1276 | 1384/1289 | 1384/1289 | 1384/1289 |
+| nośna zn/min (bez bramki taktu) | 0,00 (51,4) | 5,71 (57,4) | 5,71 (57,4) | 0,71 (20,2) | 0,32 (35,2) | 0,32 (33,5) |
+| AM | 0,19 (11,3) | 0,23 (11,2) | 0,37 (11,1) | 4,75 (31,5) | 2,98 (29,2) | 3,75 (31,5) |
+| SSB | 0,00 (2,0) | 0,00 (1,7) | 0,00 (2,0) | 1,90 (25,5) | 4,40 (19,4) | 2,80 (19,0) |
+| pokój | 0,06 (1,7) | 0,76 (4,7) | 0,76 (2,7) | 0,94 (23,0) | 0,00 (12,3) | 0,00 (12,8) |
+| zgłoszenia SQ2MMX | 2717 | 2745 | 2720 | 2602 | 2606 | 2594 |
+| tester_viterbi (z 1659) | 1502 | 1503 | 1502 | 1520 | 1519 | 1520 |
+| halucynacje nośna (narzędzie) | 50,6 | 52,1 | 52,8 | 17,4 | 22,8 | 22,1 |
+
+test_tonu 92,2% we wszystkich wariantach; P pod kluczem w czystych stacjach
+IC-7300 bez zmian.
+
+- Cel chybiony: nośna bez bramki taktu na zboczy_7 51,4 → 57,4 zn/min, a z
+  bramką taktu 0,00 → 5,71 — na sieci, która idzie do programu, gorzej.
+- Stacje: różnice w granicach szumu pomiaru (zgłoszenia ±1%, tester ±1,
+  TESLA 114 → 107 przy a0). Nic, co by uzasadniało zmianę toru.
+- Na zboczy_5 nośna i pokój lepiej, SSB gorzej — sieć do wymiany, nie liczy się.
+
+**Wniosek.** Tor naprawdę trzyma nośną (moc w ±1 Hz 0,54–0,81), a sieć czyta
+ją dalej, więc hipoteza „rozmazanie przez retune = halucynacje” jest
+OBALONA. Rozmazanie było, ale nie ono karmi sieć. Hipoteza na dalej (bez
+pomiaru): ostra nośna stoi 16–20 Hz od 750 Hz, poza oknem I/Q ±8 Hz, i
+sieć bierze ją za kluczowanie — sprawdzić P na nośnej przesuniętej sztucznie
+na 750 Hz i na 770 Hz.
 
 **Gdzie mieszka.**
-- `dsp/tune.py` (`KL_WYBITNY_*`, `_trzymaj`, `_wybitnosc(obie=)`).
-- `tools/wariant_toru.py`: uruchamia narzędzie z wariantem stary/a0/a6.
-- `tools/pomiar_standardowy.py`: pomiar z tabel HISTORII, do 04.12
-  w scratchpadzie sesji. Te same liczby na tych samych P (z7: 1370/1276,
-  2717; z5: 1384/1289, 2602). Doszły znaki/min bez bramki.
-- `tools/bieg_toru.sh`, wyniki w `out/tor/`.
+- `dsp/tune.py` wrócił do stanu sprzed 01f28f2 (bez `KL_WYBITNY_*`,
+  `_trzymaj`). `tools/wariant_toru.py` i `tools/bieg_toru.sh` usunięte —
+  są w historii gita (01f28f2), gdyby trzeba było powtórzyć porównanie.
+- `tools/pomiar_standardowy.py` zostaje: pomiar z tabel HISTORII, do 04.12
+  w scratchpadzie sesji (z7: 1370/1276, 2717; z5: 1384/1289, 2602),
+  ze znakami/min bez bramki taktu.
+- Wyniki: `out/tor/` (podsumowanie, pomiary, tester, halucynacje, log).

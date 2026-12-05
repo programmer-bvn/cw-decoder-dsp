@@ -1,0 +1,53 @@
+{
+ "model": "runs/zbocza_5/best.keras",
+ "rodzaje": {
+  "ic7300_nosna": {
+   "kawalkow": 13,
+   "minut": 12.6,
+   "znakow_na_min": 22.1,
+   "mediana": 19.8,
+   "p90": 54.2,
+   "najgorsze": [
+    "60/min sesja_20261108_112359_0001.wav: E S IMT E ES EEDRE TIIIMTE ESE EE IEEE E EN EE E E E I E SIE",
+    "57/min sesja_20261108_112359_0004.wav: *I EE EIE I TEE II Q *EXE UEE 5I EEMNEEIE * D *N EE DETIE 9 ",
+    "43/min sesja_20261108_112359_0000.wav: E E U EE EAT R E* E NT S DE E TT S EIIAI EE E IE E T *ENEESA"
+   ]
+  },
+  "kiwi_am": {
+   "kawalkow": 57,
+   "minut": 57.0,
+   "znakow_na_min": 35.9,
+   "mediana": 33.0,
+   "p90": 56.4,
+   "najgorsze": [
+    "101/min kiwi_am_20261105_223052_594_176_02.wav: T* J I E FE T TE I I GIF E ETSENNI*NDIRKV*I *A *Y E H S E BC",
+    "67/min kiwi_am_20261105_220029_702_128_07.wav: IL E E EE I EE E I E E T EE T E E EE TT T M TTT TTT M O O M ",
+    "63/min kiwi_am_20261105_220029_702_128_01.wav: E T E E Z E E E EE E T E E E E E E E E E E E E E E E E E E E"
+   ]
+  },
+  "kiwi_ssb": {
+   "kawalkow": 10,
+   "minut": 10.0,
+   "znakow_na_min": 19.9,
+   "mediana": 26.5,
+   "p90": 34.7,
+   "najgorsze": [
+    "41/min kiwi_ssb_20261105_221032_3710_irelandnorth_05.wav: E E E E I E E M EE E E T E T E T EE E E T E T E T E UT Z T E",
+    "34/min kiwi_ssb_20261105_221032_3710_irelandnorth_01.wav: G E ME N E T EE E T T T E E T E E ETE E T T E TA E EE I E I ",
+    "31/min kiwi_ssb_20261105_221032_3710_irelandnorth_03.wav: E E M A I H T E E E E EE T T E N N E E T NET P E TE GE N"
+   ]
+  },
+  "pokoj_mikrofon": {
+   "kawalkow": 166,
+   "minut": 166.0,
+   "znakow_na_min": 23.2,
+   "mediana": 14.0,
+   "p90": 63.5,
+   "najgorsze": [
+    "139/min sesja_20261105_000631_0442.wav: TTS I TS* *E TN * TU* NEAENE T T Q *A REI KE TE7N I * IN E A",
+    "116/min sesja_20261105_000631_0429.wav: E O SEE 5 EV F PE K E I E I H H HMA 5 I T T G E TS T T EIE I",
+    "112/min sesja_20261105_000631_0306.wav: E EEI EEA AII E IE E E S EIT E EAT* E EA* E L EE E K P TE TU"
+   ]
+  }
+ }
+}

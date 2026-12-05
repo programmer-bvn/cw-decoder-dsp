@@ -1,0 +1,17 @@
+HALUCYNACJE — model runs/zbocza_7/best.keras
+  ic7300_nosna: 52.8 znaków/min (mediana 52.0, p90 62.6), 13 kawałków, 12.6 min
+      67/min sesja_20261108_112359_0000.wav: S N D A WEE EEEE A H ETX B*EVN*EEEEIEE IEEIS EDEIDH IIIE VI 
+      64/min sesja_20261108_112359_0005.wav: O I IS RTIINEL EE TIIIITE E TEEHKRVAEEN *DEET IIKEHE EEIUD T
+      57/min sesja_20261108_120414_0003.wav: TEEEEI TI EE EIHE EA TATA ET IET V EER EXN ENTH EEEHDIT I *I
+  kiwi_am: 11.5 znaków/min (mediana 7.0, p90 34.4), 57 kawałków, 57.0 min
+      55/min kiwi_am_20261105_220035_6070_31_00.wav: R E * T TT* MT *N TK 9* IT * E IT GTT TT EKT M ETTO * E *EE 
+      44/min kiwi_am_20261105_223052_594_176_03.wav: I 5* F G TR NTE * ETETNE N E IT MEL E E N TEIE I *E* II I T 
+      38/min kiwi_am_20261105_223052_594_176_00.wav: I IE R EE TT TTT ED F E I A I AEE EEA AIUTNIM* E S* E IE
+  kiwi_ssb: 2.5 znaków/min (mediana 0.0, p90 8.1), 10 kawałków, 10.0 min
+      18/min kiwi_ssb_20261105_221032_3710_irelandnorth_02.wav: M E T I TT E E E * ITEW EE E E
+      7/min kiwi_ssb_20261105_221032_3710_irelandnorth_01.wav: T EE E MI E
+      0/min kiwi_ssb_20261105_223104_3690_178_05.wav: 
+  pokoj_mikrofon: 3.4 znaków/min (mediana 0.0, p90 14.5), 166 kawałków, 166.0 min
+      42/min sesja_20261105_000631_0391.wav: T E EAT I OO KR E J TMIE E W EE P E AT T AEE EAREE G E SE E 
+      31/min sesja_20261105_000631_0389.wav: N E E EN E D E EEEEAE IE * T E* EN I E E M E E ERE
+      27/min sesja_20261105_000631_0434.wav: I E W E I I E E D E X RN T EWT E N E E TNE EEE

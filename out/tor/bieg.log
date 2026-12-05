@@ -1,0 +1,122 @@
+start Sat Dec  5 01:18:41 CET 2026  tor tonu: warianty a0, a6; kod 01f28f2
+kandydaci na venv (wygrywa pierwszy kompletny):
+    /root/venv_gpu: kompletny  <-- WYBRANY (natywny system plików WSL)
+    /mnt/w/PyCharmMiscProject/cw-decoder-dsp/venv_gpu: brak
+    /mnt/w/PyCharmMiscProject/cw-decoder-dsp/.venv: brak
+venv:   /root/venv_gpu
+python: /root/venv_gpu/bin/python  (Python 3.12.13)
+CUDA:   9 katalogów w LD_LIBRARY_PATH
+karty: [PhysicalDevice(name='/physical_device:GPU:0', device_type='GPU')]
+
+=== test_tonu, wariant a0 (01:19) ===
+tune.track_tone: na tonie (±10 Hz) przez nadanie: średnio 92.2%; przypadków >= 90%: 91%; całkiem obok (< 10%): 7%
+   wg przed_s: 0.0:  99.9%  1.0:  80.9%  2.0:  97.4%  3.0:  80.6%  5.0:  99.6%
+   wg obok   : nic:  98.7%  stacja:  77.1%  nosna:  99.3%
+   wg sn_db  : 6.0:  98.1%  10.0:  93.1%  20.0:  83.7%
+
+=== zboczy_7, a0: pomiar standardowy (01:20) ===
+[wariant toru KL_WYBITNY_DB=8.0, KL_WYBITNY_OKNO_S=0.0]
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+MODEL runs/zbocza_7/best.keras  (z7_a0)
+zbiór testowy (106 plików): całe pliki 1372, okna 20 s 1278; plików bez taktu 2
+negatywy ic7300_nosna      12.6 min: 5.71 zn/min (bez bramki 57.4)
+negatywy kiwi_am           57.0 min: 0.23 zn/min (bez bramki 11.2)
+negatywy kiwi_ssb          10.0 min: 0.00 zn/min (bez bramki 1.7)
+negatywy pokoj_mikrofon    34.0 min: 0.76 zn/min (bez bramki 4.7)
+zgłoszenia SQ2MMX: znane słowa razem 2745
+
+=== zboczy_7, a0: tester_viterbi (02:21) ===
+RAZEM: tabela 1007/1659, viterbi 1503/1659
+
+=== zboczy_7, a0: halucynacje bez bramki (02:35) ===
+  ic7300_nosna: 52.1 znaków/min (mediana 52.0, p90 57.0), 13 kawałków, 12.6 min
+  kiwi_am: 11.2 znaków/min (mediana 9.0, p90 30.2), 57 kawałków, 57.0 min
+  kiwi_ssb: 2.0 znaków/min (mediana 0.0, p90 8.4), 10 kawałków, 10.0 min
+  pokoj_mikrofon: 4.0 znaków/min (mediana 0.0, p90 17.5), 166 kawałków, 166.0 min
+
+=== zboczy_5, a0: pomiar standardowy (02:48) ===
+[wariant toru KL_WYBITNY_DB=8.0, KL_WYBITNY_OKNO_S=0.0]
+MODEL runs/zbocza_5/siec.npz  (z5_a0)
+zbiór testowy (106 plików): całe pliki 1384, okna 20 s 1289; plików bez taktu 0
+negatywy ic7300_nosna      12.6 min: 0.32 zn/min (bez bramki 35.2)
+negatywy kiwi_am           57.0 min: 2.98 zn/min (bez bramki 29.2)
+negatywy kiwi_ssb          10.0 min: 4.40 zn/min (bez bramki 19.4)
+negatywy pokoj_mikrofon    34.0 min: 0.00 zn/min (bez bramki 12.3)
+zgłoszenia SQ2MMX: znane słowa razem 2606
+
+=== zboczy_5, a0: tester_viterbi (04:24) ===
+RAZEM: tabela 1025/1659, viterbi 1519/1659
+
+=== zboczy_5, a0: halucynacje bez bramki (04:38) ===
+  ic7300_nosna: 22.8 znaków/min (mediana 19.8, p90 54.2), 13 kawałków, 12.6 min
+  kiwi_am: 32.0 znaków/min (mediana 29.0, p90 54.4), 57 kawałków, 57.0 min
+  kiwi_ssb: 22.9 znaków/min (mediana 24.0, p90 44.2), 10 kawałków, 10.0 min
+  pokoj_mikrofon: 21.1 znaków/min (mediana 13.0, p90 55.0), 166 kawałków, 166.0 min
+
+=== test_tonu, wariant a6 (04:50) ===
+tune.track_tone: na tonie (±10 Hz) przez nadanie: średnio 92.2%; przypadków >= 90%: 91%; całkiem obok (< 10%): 7%
+   wg przed_s: 0.0:  99.9%  1.0:  80.9%  2.0:  97.4%  3.0:  80.6%  5.0:  99.6%
+   wg obok   : nic:  98.7%  stacja:  77.1%  nosna:  99.3%
+   wg sn_db  : 6.0:  98.1%  10.0:  93.1%  20.0:  83.7%
+
+=== zboczy_7, a6: pomiar standardowy (04:51) ===
+[wariant toru KL_WYBITNY_DB=8.0, KL_WYBITNY_OKNO_S=6.0]
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+MODEL runs/zbocza_7/best.keras  (z7_a6)
+zbiór testowy (106 plików): całe pliki 1370, okna 20 s 1276; plików bez taktu 2
+negatywy ic7300_nosna      12.6 min: 5.71 zn/min (bez bramki 57.4)
+negatywy kiwi_am           57.0 min: 0.37 zn/min (bez bramki 11.1)
+negatywy kiwi_ssb          10.0 min: 0.00 zn/min (bez bramki 2.0)
+negatywy pokoj_mikrofon    34.0 min: 0.76 zn/min (bez bramki 2.7)
+zgłoszenia SQ2MMX: znane słowa razem 2720
+
+=== zboczy_7, a6: tester_viterbi (05:51) ===
+RAZEM: tabela 1006/1659, viterbi 1502/1659
+
+=== zboczy_7, a6: halucynacje bez bramki (06:05) ===
+  ic7300_nosna: 52.8 znaków/min (mediana 52.0, p90 62.6), 13 kawałków, 12.6 min
+  kiwi_am: 11.5 znaków/min (mediana 7.0, p90 34.4), 57 kawałków, 57.0 min
+  kiwi_ssb: 2.5 znaków/min (mediana 0.0, p90 8.1), 10 kawałków, 10.0 min
+  pokoj_mikrofon: 3.4 znaków/min (mediana 0.0, p90 14.5), 166 kawałków, 166.0 min
+
+=== zboczy_5, a6: pomiar standardowy (06:18) ===
+[wariant toru KL_WYBITNY_DB=8.0, KL_WYBITNY_OKNO_S=6.0]
+MODEL runs/zbocza_5/siec.npz  (z5_a6)
+zbiór testowy (106 plików): całe pliki 1384, okna 20 s 1289; plików bez taktu 0
+negatywy ic7300_nosna      12.6 min: 0.32 zn/min (bez bramki 33.5)
+negatywy kiwi_am           57.0 min: 3.75 zn/min (bez bramki 31.5)
+negatywy kiwi_ssb          10.0 min: 2.80 zn/min (bez bramki 19.0)
+negatywy pokoj_mikrofon    34.0 min: 0.00 zn/min (bez bramki 12.8)
+zgłoszenia SQ2MMX: znane słowa razem 2594
+
+=== zboczy_5, a6: tester_viterbi (07:54) ===
+RAZEM: tabela 1026/1659, viterbi 1520/1659
+
+=== zboczy_5, a6: halucynacje bez bramki (08:07) ===
+  ic7300_nosna: 22.1 znaków/min (mediana 19.8, p90 54.2), 13 kawałków, 12.6 min
+  kiwi_am: 35.9 znaków/min (mediana 33.0, p90 56.4), 57 kawałków, 57.0 min
+  kiwi_ssb: 19.9 znaków/min (mediana 26.5, p90 34.7), 10 kawałków, 10.0 min
+  pokoj_mikrofon: 23.2 znaków/min (mediana 14.0, p90 63.5), 166 kawałków, 166.0 min
+
+=== PODSUMOWANIE (08:20) ===
+TOR TONU: stary / a0 (bramka wybitności) / a6 (bramka ±6 s)
+
+                                                       z7_stary                      z7_a0                      z7_a6                   z5_stary                      z5_a0                      z5_a6
+zbiór testowy: całe / okna 20 s       1370 / 1276 (2 bez taktu)  1372 / 1278 (2 bez taktu)  1370 / 1276 (2 bez taktu)  1384 / 1289 (0 bez taktu)  1384 / 1289 (0 bez taktu)  1384 / 1289 (0 bez taktu)
+nośna IC-7300 zn/min (bez bramki)                   0.00 (51.4)                5.71 (57.4)                5.71 (57.4)                0.71 (20.2)                0.32 (35.2)                0.32 (33.5)
+AM (Kiwi)                                           0.19 (11.3)                0.23 (11.2)                0.37 (11.1)                4.75 (31.5)                2.98 (29.2)                3.75 (31.5)
+SSB (Kiwi)                                           0.00 (2.0)                 0.00 (1.7)                 0.00 (2.0)                1.90 (25.5)                4.40 (19.4)                2.80 (19.0)
+pokój, mikrofon                                      0.06 (1.7)                 0.76 (4.7)                 0.76 (2.7)                0.94 (23.0)                0.00 (12.3)                0.00 (12.8)
+zgłoszenia SQ2MMX, znane słowa                             2717                       2745                       2720                       2602                       2606                       2594
+— 9A170TESLA                                                114                        107                        112                         94                         87                         94
+— HS0ZRU (1)                                                 45                         42                         46                         31                         32                         25
+— HS0ZRU (2)                                                 19                         20                         17                          9                         12                         10
+tester_viterbi (z 1659)                               1502/1659                  1503/1659                  1502/1659                  1520/1659                  1519/1659                  1520/1659
+halucynacje bez bramki n/AM/SSB/pok     50.6 / 12.7 / 2.2 / 2.4    52.1 / 11.2 / 2.0 / 4.0    52.8 / 11.5 / 2.5 / 3.4  17.4 / 35.6 / 29.9 / 29.6  22.8 / 32.0 / 22.9 / 21.1  22.1 / 35.9 / 19.9 / 23.2
+P pod kluczem N(6)/OK1FPS/SN0FMT_c           0.56 / 0.31 / 0.28         0.56 / 0.31 / 0.28         0.57 / 0.31 / 0.28         1.00 / 1.00 / 1.00         1.00 / 1.00 / 1.00         1.00 / 1.00 / 1.00
+
+test_tonu a0 (stary: średnio 92.2%): tune.track_tone: na tonie (±10 Hz) przez nadanie: średnio 92.2%; przypadków >= 90%: 91%; całkiem obok (< 10%): 7%
+
+test_tonu a6 (stary: średnio 92.2%): tune.track_tone: na tonie (±10 Hz) przez nadanie: średnio 92.2%; przypadków >= 90%: 91%; całkiem obok (< 10%): 7%
+
+KONIEC Sat Dec  5 08:20:49 CET 2026

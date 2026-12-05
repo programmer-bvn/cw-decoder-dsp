@@ -1,0 +1,4 @@
+tune.track_tone: na tonie (±10 Hz) przez nadanie: średnio 92.2%; przypadków >= 90%: 91%; całkiem obok (< 10%): 7%
+   wg przed_s: 0.0:  99.9%  1.0:  80.9%  2.0:  97.4%  3.0:  80.6%  5.0:  99.6%
+   wg obok   : nic:  98.7%  stacja:  77.1%  nosna:  99.3%
+   wg sn_db  : 6.0:  98.1%  10.0:  93.1%  20.0:  83.7%

@@ -1,7 +1,7 @@
 """POMIAR STANDARDOWY sieci zboczy — liczby z tabel w HISTORIA (od krok 3c, 02.12).
 
 Do 04.12 żył w scratchpadzie sesji (ocena_modelu.py + okres_*.py); przeniesiony,
-żeby noc mogła go puścić sama (tools/bieg_toru.sh). Liczy jak program:
+żeby noc mogła go puścić sama (noc 04/05.12, tor tonu). Liczy jak program:
 odczyt.przygotuj -> sieć -> bramka taktu (analiza.bramka_taktu) -> Viterbi.
 
   t  zbiór testowy (out/p_cache/cw.npz: 106 plików, ton z opisu jak
@@ -14,7 +14,7 @@ odczyt.przygotuj -> sieć -> bramka taktu (analiza.bramka_taktu) -> Viterbi.
     python -m tools.pomiar_standardowy MODEL TAG [tnr]
 MODEL: runs/x/best.keras albo runs/zbocza_5/siec.npz. Surowe P (przed bramką)
 w out/pomiar/p_<TAG>/ — drugi przebieg z tym samym TAG liczy tylko Viterbiego.
-TAG musi się zmienić, gdy zmienia się front-end (np. wariant toru tonu).
+TAG musi się zmienić, gdy zmienia się front-end (inny tor tonu, inny retune).
 """
 
 from __future__ import annotations

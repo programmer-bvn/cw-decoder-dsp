@@ -1,0 +1,53 @@
+{
+ "model": "runs/zbocza_5/best.keras",
+ "rodzaje": {
+  "ic7300_nosna": {
+   "kawalkow": 13,
+   "minut": 12.6,
+   "znakow_na_min": 22.8,
+   "mediana": 19.8,
+   "p90": 54.2,
+   "najgorsze": [
+    "60/min sesja_20261108_112359_0001.wav: E S IMT E ES EEDRE TIIIMTE ESE EE IEEE E EN EE E E E I E SIE",
+    "57/min sesja_20261108_112359_0004.wav: *I EE EIE I TEE II Q *EXE UEE 5I EEMNEEIE * D *N EE DETIE 9 ",
+    "43/min sesja_20261108_112359_0000.wav: E E U EE EAT R E* E NT S DE E TT S EIIAI EE E IE E T *ENEESA"
+   ]
+  },
+  "kiwi_am": {
+   "kawalkow": 57,
+   "minut": 57.0,
+   "znakow_na_min": 32.0,
+   "mediana": 29.0,
+   "p90": 54.4,
+   "najgorsze": [
+    "101/min kiwi_am_20261105_223052_594_176_02.wav: T* J I E FE T TE I I GIF E ETSENNI*NDIRKV*I *A *Y E H S E BC",
+    "68/min kiwi_am_20261105_220029_702_128_07.wav: E M E E EE I E E E E E T EE T EE TT T M TTT TT T M O O M TAT",
+    "66/min kiwi_am_20261105_221038_693_kiwisdr_03.wav: E T E E T EE E ET A ETN E T E EE EE E T E E E T E E E T E T "
+   ]
+  },
+  "kiwi_ssb": {
+   "kawalkow": 10,
+   "minut": 10.0,
+   "znakow_na_min": 22.9,
+   "mediana": 24.0,
+   "p90": 44.2,
+   "najgorsze": [
+    "46/min kiwi_ssb_20261105_221032_3710_irelandnorth_01.wav: E E AE E T E EE E E TT E TE T EE E E E M E E E I AE E TE T E",
+    "44/min kiwi_ssb_20261105_221032_3710_irelandnorth_02.wav: E E EE T E E T I E G T ET E II E E E E E E M ME E EE I I IS ",
+    "31/min kiwi_ssb_20261105_221032_3710_irelandnorth_03.wav: E E M A I H T E E E E EE T T E N N E E T NET P E TE GE N"
+   ]
+  },
+  "pokoj_mikrofon": {
+   "kawalkow": 166,
+   "minut": 166.0,
+   "znakow_na_min": 21.1,
+   "mediana": 13.0,
+   "p90": 55.0,
+   "najgorsze": [
+    "139/min sesja_20261105_000631_0442.wav: TTS I TS* *E TN * TU* NEAENE T T Q *A REI KE TE7N I * IN E A",
+    "116/min sesja_20261105_000631_0429.wav: E O SEE 5 EV F PE K E I E I H H HMA 5 I T T G E TS T T EIE I",
+    "112/min sesja_20261105_000631_0306.wav: E EEI EEA AII E IE E E S EIT E EAT* E EA* E L EE E K P TE TU"
+   ]
+  }
+ }
+}

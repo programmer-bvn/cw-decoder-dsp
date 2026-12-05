@@ -1,0 +1,19 @@
+TOR TONU: stary / a0 (bramka wybitności) / a6 (bramka ±6 s)
+
+                                                       z7_stary                      z7_a0                      z7_a6                   z5_stary                      z5_a0                      z5_a6
+zbiór testowy: całe / okna 20 s       1370 / 1276 (2 bez taktu)  1372 / 1278 (2 bez taktu)  1370 / 1276 (2 bez taktu)  1384 / 1289 (0 bez taktu)  1384 / 1289 (0 bez taktu)  1384 / 1289 (0 bez taktu)
+nośna IC-7300 zn/min (bez bramki)                   0.00 (51.4)                5.71 (57.4)                5.71 (57.4)                0.71 (20.2)                0.32 (35.2)                0.32 (33.5)
+AM (Kiwi)                                           0.19 (11.3)                0.23 (11.2)                0.37 (11.1)                4.75 (31.5)                2.98 (29.2)                3.75 (31.5)
+SSB (Kiwi)                                           0.00 (2.0)                 0.00 (1.7)                 0.00 (2.0)                1.90 (25.5)                4.40 (19.4)                2.80 (19.0)
+pokój, mikrofon                                      0.06 (1.7)                 0.76 (4.7)                 0.76 (2.7)                0.94 (23.0)                0.00 (12.3)                0.00 (12.8)
+zgłoszenia SQ2MMX, znane słowa                             2717                       2745                       2720                       2602                       2606                       2594
+— 9A170TESLA                                                114                        107                        112                         94                         87                         94
+— HS0ZRU (1)                                                 45                         42                         46                         31                         32                         25
+— HS0ZRU (2)                                                 19                         20                         17                          9                         12                         10
+tester_viterbi (z 1659)                               1502/1659                  1503/1659                  1502/1659                  1520/1659                  1519/1659                  1520/1659
+halucynacje bez bramki n/AM/SSB/pok     50.6 / 12.7 / 2.2 / 2.4    52.1 / 11.2 / 2.0 / 4.0    52.8 / 11.5 / 2.5 / 3.4  17.4 / 35.6 / 29.9 / 29.6  22.8 / 32.0 / 22.9 / 21.1  22.1 / 35.9 / 19.9 / 23.2
+P pod kluczem N(6)/OK1FPS/SN0FMT_c           0.56 / 0.31 / 0.28         0.56 / 0.31 / 0.28         0.57 / 0.31 / 0.28         1.00 / 1.00 / 1.00         1.00 / 1.00 / 1.00         1.00 / 1.00 / 1.00
+
+test_tonu a0 (stary: średnio 92.2%): tune.track_tone: na tonie (±10 Hz) przez nadanie: średnio 92.2%; przypadków >= 90%: 91%; całkiem obok (< 10%): 7%
+
+test_tonu a6 (stary: średnio 92.2%): tune.track_tone: na tonie (±10 Hz) przez nadanie: średnio 92.2%; przypadków >= 90%: 91%; całkiem obok (< 10%): 7%
