@@ -4802,6 +4802,21 @@ tester, halucynacje) liczy się 05.12 po południu — porównanie rano.
   w parametrach negatywów.
 - `tools/zbocza_trening.py` (`--wersja 9`), `tools/bieg_konstelacji.sh`.
 
+### CRLF w skrypcie nocy (05.12)
+
+**Objaw.** `wsl -u root -- bash tools/bieg_konstelacji.sh 80000 20 3 9`:
+`line 21: $'': command not found`, `syntax error near unexpected token $'do'`.
+Noc nie ruszyła.
+
+**Przyczyna.** Skrypt dopisany Pythonem na Windows (`Path.write_text`):
+tryb tekstowy zamienia `
+` na CRLF. W gicie było LF (`.gitattributes`:
+`*.sh eol=lf`), w kopii roboczej CRLF. `bash -n` w Git Bash przeszedł, bo
+Git Bash znosi ``.
+
+**Co pomogło.** Plik przywrócony z gita (`rm` + `git checkout`), składnia
+sprawdzona `wsl -u root -- bash -n`. Pułapka dopisana w CLAUDE.md.
+
 **Gdzie mieszka.**
 - `dsp/tune.py` wrócił do stanu sprzed 01f28f2 (bez `KL_WYBITNY_*`,
   `_trzymaj`). `tools/wariant_toru.py` i `tools/bieg_toru.sh` usunięte —
