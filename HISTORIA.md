@@ -4947,3 +4947,47 @@ o filtrze tu nie pomoże (pomysł zostaje dla trzasków prawdziwych, tu
 niezbadanych). Pomóc może tylko nadmiarowość: ten znak pada w nagraniu
 kilkadziesiąt razy, a błędy w różnych powtórzeniach leżą w różnych
 miejscach — łączenie P powtórzeń przed Viterbim.
+
+### Łączenie powtórzeń znaku przed Viterbim — próba na 9A170TESLA (06.12)
+
+**Pomysł.** Przy S/N elementu 7–9 dB szum sam robi kropki (wpis wyżej) —
+w jednym wystąpieniu nie ma cechy, która je odróżni. Ale znak pada w QSO
+wiele razy, a szum w każdym jest inny: średnia P z kilku wyrównanych
+wystąpień, potem Viterbi (jak składanie pulsara / track-before-detect
+w radarze). Bez treningu.
+
+**Układ** (`powtorzenia.py`, `powt_kontrola.py` w scratchpadzie sesji):
+zgłoszenie SQ2MMX 01.12 17:46, P zboczy_5. Wystąpienia: słowa odczytu
+w odległości edycyjnej ≤ 5 od 9A170TESLA (29), wyrównane korelacją P ze
+wzorcem (średnia 6 poprawnych) w ±0,6 s; zostaje 27 z korelacją > 0,5.
+Łączone TYLKO z poprzednimi wystąpieniami (jak na żywo). Ocena: czy odczyt
+okna (znak ± 0,3 s) zawiera dokładnie 9A170TESLA.
+
+| | dokładnie | śr. odległość edycyjna |
+|---|---|---|
+| pojedynczo | 12/27 (44%) | 1,48 |
+| średnia P, 2 wystąpienia | 16/26 | 0,77 |
+| średnia logitów, 2 | 19/26 | 0,65 |
+| średnia logitów, 3 | **25/25** | 0,00 |
+| średnia P / logitów, 5 i 9 | 23/23, 19/19 | 0,00 |
+
+Wszystkie DSLA, TETLA, 9A17MWTE4, *170TESE po złączeniu z dwoma
+poprzednimi czytają się 9A170TESLA.
+
+**Kontrola.** 200 losowych miejsc bez tego znaku (po 480 s, inne stacje):
+korelacja ze wzorcem maks. 0,32 (p95 0,24) — prawdziwe wystąpienia 0,76–0,99,
+rozdział czysty. ALE połączenie obcego fragmentu z dwoma prawdziwymi
+TESLA czyta się „9A170TESLA” (5 z 5) — większość przegłosowuje treść.
+Bramka korelacji jest więc obowiązkowa: bez niej to generator halucynacji.
+
+**Ograniczenia (nie sprawdzone).**
+- Wystąpienia znalezione z odczytu, a znak znany z góry. Na żywo trzeba
+  samemu wykryć, że słowo się powtarza (kandydat = odczytane słowo, wzorzec
+  = jego wcześniejsze P).
+- Kluczownik o równym takcie — wyrównanie samym przesunięciem. Ręka:
+  potrzebne rozciąganie czasu (DTW), niesprawdzone.
+- Jedno nagranie, jeden znak, wzorzec wyrównania z poprawnych wystąpień.
+
+**Dalej.** Wykrywanie powtórzeń bez znajomości znaku i ta sama próba na
+innych zgłoszeniach (HS0ZRU, CR3DX), potem pomiar na całym zbiorze
+zgłoszeń SQ2MMX.
