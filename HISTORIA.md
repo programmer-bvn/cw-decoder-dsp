@@ -5143,3 +5143,24 @@ brak zysku — weryfikator działa na tym, czego generator nie robi.
 Dalej: wbudować w dekoder (`faza`, T = 0,5) za flagą, porównać z
 łączeniem powtórzeń (czy się sumują), sprawdzić T 0,7.
 Czas próby: 3733 s (Python na Windows, 106 plików + 38 zgłoszeń × 5 wariantów).
+
+## Weryfikator fazowy w dekoderze — za flagą (06.12)
+
+Reguła z próby (wpis wyżej) przeniesiona do `dsp/weryfikator.py`: T = 0,5,
+sąsiedzi ±0,6 s z tego samego bloku 20 s, faza spójna < 40°, usunięty
+element P = 0,02 i Viterbi jeszcze raz. Mediana przewag kropek liczona
+w blokach 20 s, więc na całym pliku działa tak samo jak w oknach pomiaru.
+
+Flagi: `python -m tools.odczyt plik --weryfikator` (wypisuje liczbę
+usuniętych elementów) i `python -m tools.pomiar_standardowy MODEL TAG [tnr]
+--weryfikator` (pasmo podstawowe liczone z ponownego przygotowania dźwięku).
+
+Pomiar z flagą (zboczy_5, `p_z5_stary`, `out/zbocza/pomiar_z5_weryfikator.txt`)
+odtwarza próbę bit w bit: zgłoszenia SQ2MMX (38) 2602 -> 2656, okna 20 s
+1289 -> 1288; całe pliki 1384 -> 1383. Trzy nowe zgłoszenia SQ2MMX z 4-5.12
+(0.9.8): 118 -> 120 (18 -> 15, 22 -> 25, 78 -> 80) — za mało, żeby coś
+rozstrzygać.
+
+Odbiór na żywo (`tools/na_zywo.py`, aplikacja) weryfikatora jeszcze nie ma:
+trzyma surowy dźwięk, a pasmo podstawowe potrzebuje dźwięku po przygotowaniu
+(retune, kasowanie obcych). To osobny krok z własnym pomiarem (symulacja).

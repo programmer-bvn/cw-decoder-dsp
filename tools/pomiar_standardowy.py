@@ -11,7 +11,9 @@ odczyt.przygotuj -> sieć -> bramka taktu (analiza.bramka_taktu) -> Viterbi.
      pokój co 5. plik): znaki/min w oknach 20 s — z bramką i BEZ niej;
   r  zgłoszenia SQ2MMX: znane słowa (≥ 2 znaki) w oknach 20 s.
 
-    python -m tools.pomiar_standardowy MODEL TAG [tnr]
+    python -m tools.pomiar_standardowy MODEL TAG [tnr] [--weryfikator]
+--weryfikator: elementy po Viterbim sprawdzone fazą stacji (dsp/weryfikator,
+06.12); potrzebuje dźwięku, więc przygotowanie liczy się jeszcze raz.
 MODEL: runs/x/best.keras albo runs/zbocza_5/siec.npz. Surowe P (przed bramką)
 w out/pomiar/p_<TAG>/ — drugi przebieg z tym samym TAG liczy tylko Viterbiego.
 TAG musi się zmienić, gdy zmienia się front-end (inny tor tonu, inny retune).
@@ -31,7 +33,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 os.chdir(REPO)
 
-from dsp import viterbi as V, slownik as SL, frontend, zbocza as Z  # noqa: E402
+from dsp import viterbi as V, slownik as SL, frontend, zbocza as Z, weryfikator as WE  # noqa: E402
 from dsp.grzebien import _ODWROTNY, NIEZNANY  # noqa: E402
 from tools import nagrania, odczyt  # noqa: E402
 from tools.gui import analiza as A  # noqa: E402
@@ -62,9 +64,15 @@ def _znaki(odc) -> list:
     return zn
 
 
-def znaki_cale(p: np.ndarray, kand: list[float]):
+def znaki_cale(p: np.ndarray, kand: list[float], ub: np.ndarray | None = None):
     _, u, _ = V.dekoduj_najlepiej(p, kand)
     _, odc = V.dekoduj(p, u)
+    if ub is not None:
+        usun = WE.do_usuniecia(p, odc, ub)
+        if usun:
+            p = WE.wyczysc(p, usun)
+            _, u, _ = V.dekoduj_najlepiej(p, kand)
+            _, odc = V.dekoduj(p, u)
     return _znaki(odc), u
 
 
@@ -79,22 +87,30 @@ def _najlepszy(p, kand, ko):
     return naj
 
 
-def czytaj_okna(p: np.ndarray) -> list:
-    """Okna 20 s jak w programie: cepstrum, grzebień i kandydatka okresu."""
+def czytaj_okna(p: np.ndarray, ub: np.ndarray | None = None) -> list:
+    """Okna 20 s jak w programie: cepstrum, grzebień i kandydatka okresu.
+    ub — pasmo podstawowe nagrania: włącza weryfikator elementów."""
     wsz, us = [], []
     for s in range(0, p.size, OKNO):
         q = p[s:s + OKNO]
-        r = _najlepszy(q, [V.jednostka_cepstrum(q)[0], odczyt.jednostka_grzebienia(q)], odczyt.jednostka_okresu(q))
+        kand, ko = [V.jednostka_cepstrum(q)[0], odczyt.jednostka_grzebienia(q)], odczyt.jednostka_okresu(q)
+        r = _najlepszy(q, kand, ko)
         if r is None:
             continue
+        if ub is not None:
+            usun = WE.do_usuniecia(q, r[1], ub, s)
+            if usun:
+                r = _najlepszy(WE.wyczysc(q, usun), kand, ko) or r
         us.append(r[0])
         wsz += [(z, a + s * V.DT, b + s * V.DT) for z, a, b in _znaki(r[1])] + [(" ", 0, 0)]
     return SL.koloruj(wsz, float(np.median(us)) if us else 0.06, {})
 
 
 def main() -> None:
-    model_p, tag = sys.argv[1], sys.argv[2]
-    co = sys.argv[3] if len(sys.argv) > 3 else "tnr"
+    arg = [x for x in sys.argv[1:] if x != "--weryfikator"]
+    wer = "--weryfikator" in sys.argv
+    model_p, tag = arg[0], arg[1]
+    co = arg[2] if len(arg) > 2 else "tnr"
     if model_p.endswith(".npz"):
         from dsp.siec_numpy import SiecNumpy
         model = SiecNumpy(Path(model_p))
@@ -117,7 +133,16 @@ def main() -> None:
         np.save(c, p)
         return p
 
-    print(f"MODEL {model_p}  ({tag})", flush=True)
+    def pasmo(f: Path, z_tonem: bool = False):
+        if not wer:
+            return None
+        ton = None
+        if z_tonem:
+            from tools.radio import civ
+            ton = civ.ton_z_opisu(f.with_suffix(".txt"))
+        return WE.pasmo(odczyt.przygotuj(frontend.load_audio(f), ton_cw=ton)[0])
+
+    print(f"MODEL {model_p}  ({tag}){'  + weryfikator' if wer else ''}", flush=True)
     if "t" in co:
         pliki = {Path(f).parent.name + "__" + Path(f).stem: Path(f)
                  for w in ("probki/*.wav", "probki/*/*.wav") for f in glob.glob(w)}
@@ -128,13 +153,14 @@ def main() -> None:
             chce = Counter(nagrania.oczekiwane(pliki[kl].with_suffix(".txt")))
             p = A.bramka_taktu(surowe(pliki[kl], kl, z_tonem=True))
             kand = [u for u in (V.jednostka_cepstrum(p)[0], odczyt.jednostka_grzebienia(p)) if np.isfinite(u)]
+            ub = pasmo(pliki[kl], z_tonem=True)
             if kand:
-                zn, u = znaki_cale(p, kand)
+                zn, u = znaki_cale(p, kand, ub)
                 jest = Counter(x for x, _ in SL.koloruj(zn, u))
                 cale += sum(min(n, jest[t]) for t, n in chce.items())
             else:       # bramka odrzuciła cały plik: P zerowe, jednostki brak, 0 słów
                 odrzucone += 1
-            jest2 = Counter(x for x, _ in czytaj_okna(p))
+            jest2 = Counter(x for x, _ in czytaj_okna(p, ub))
             okna += sum(min(n, jest2[t]) for t, n in chce.items())
         print(f"zbiór testowy ({len(klucze)} plików): całe pliki {cale}, okna 20 s {okna}; "
               f"plików bez taktu {odrzucone}", flush=True)
@@ -150,13 +176,13 @@ def main() -> None:
             for f in pl:
                 p = surowe(f, f"neg_{kat.name}__{f.stem}")
                 mi += p.size * V.DT / 60
-                s += sum(len(x) for x, _ in czytaj_okna(A.bramka_taktu(p)))
+                s += sum(len(x) for x, _ in czytaj_okna(A.bramka_taktu(p), pasmo(f)))
                 s0 += sum(len(x) for x, _ in czytaj_okna(p))
             print(f"negatywy {kat.name:16s} {mi:5.1f} min: {s / mi:.2f} zn/min (bez bramki {s0 / mi:.1f})", flush=True)
     if "r" in co:
         suma = 0
         for f in sorted(glob.glob("zgloszenia/*_SQ2MMX/nagranie.flac")):
-            r = czytaj_okna(A.bramka_taktu(surowe(Path(f), "zgl_" + Path(f).parent.name)))
+            r = czytaj_okna(A.bramka_taktu(surowe(Path(f), "zgl_" + Path(f).parent.name)), pasmo(Path(f)))
             zn = sum(1 for x, k in r if k and len(x) >= 2)
             suma += zn
             print(f"  {Path(f).parent.name}: znane {zn}  | {' '.join(x for x, _ in r)[:160]}", flush=True)

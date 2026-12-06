@@ -126,7 +126,7 @@ def przebieg_laczony(a: np.ndarray, mz, me, sposob: str = "kaskada") -> np.ndarr
 
 
 def odczytaj(sciezka: Path, model=None, ton_cw: float | None = None, model_elementow=None,
-             laczenie: str | None = None) -> dict:
+             laczenie: str | None = None, weryfikator: bool = False) -> dict:
     # TensorFlow tylko, gdy model trzeba wczytać z pliku — z gotową siecią
     # (dsp.siec_numpy) odczyt działa bez niego (KV260, 07.11: brak TF na ARM)
     if (model_elementow is None or laczenie) and model is None:
@@ -145,7 +145,15 @@ def odczytaj(sciezka: Path, model=None, ton_cw: float | None = None, model_eleme
     u_c, _ = V.jednostka_cepstrum(pz)
     u_g = jednostka_grzebienia(pz)
     tekst, u, wynik = V.dekoduj_najlepiej(pz, [u_c, u_g])
-    return dict(tekst=tekst, u=u, wpm=1.2 / u if np.isfinite(u) else float("nan"),
+    usuniete = 0
+    if weryfikator and np.isfinite(u):
+        from dsp import weryfikator as WE
+        usun = WE.do_usuniecia(pz, V.dekoduj(pz, u)[1], WE.pasmo(a))
+        if usun:
+            usuniete = len(usun)
+            pz = WE.wyczysc(pz, usun)
+            tekst, u, wynik = V.dekoduj_najlepiej(pz, [u_c, u_g])
+    return dict(usuniete=usuniete, tekst=tekst, u=u, wpm=1.2 / u if np.isfinite(u) else float("nan"),
                 ton=ton, u_cepstrum=u_c, u_grzebien=u_g, wynik=wynik, p=pz)
 
 
@@ -155,6 +163,7 @@ def main() -> None:
     ap.add_argument("--odcinki", action="store_true")
     ap.add_argument("--ton-cw", type=float, default=None, help="ton CW radia [Hz]")
     ap.add_argument("--civ", action="store_true", help="ton CW odczytany z IC-7300 (CI-V, tylko odczyt)")
+    ap.add_argument("--weryfikator", action="store_true", help="słabe elementy sprawdzone fazą stacji (dsp/weryfikator)")
     a = ap.parse_args()
     from tensorflow import keras
     model = keras.models.load_model(MODEL_ZBOCZY)
@@ -164,10 +173,11 @@ def main() -> None:
         ton_cw = civ.stan()["ton_cw"]
         print(f"ton CW z radia: {ton_cw} Hz")
     for p in a.pliki:
-        r = odczytaj(p, model, ton_cw)
+        r = odczytaj(p, model, ton_cw, weryfikator=a.weryfikator)
         print(f"{p.name}: ton {r['ton']:.0f} Hz, tempo {r['wpm']:.1f} WPM "
               f"(u: cepstrum {r['u_cepstrum'] * 1000:.0f} ms, grzebień {r['u_grzebien'] * 1000:.0f} ms, "
-              f"wybrane {r['u'] * 1000:.0f} ms), wynik {r['wynik']:.3f}")
+              f"wybrane {r['u'] * 1000:.0f} ms), wynik {r['wynik']:.3f}"
+              + (f", weryfikator usunął {r['usuniete']} el." if a.weryfikator else ""))
         print(f"  {r['tekst']}")
         if a.odcinki:
             _, odc = V.dekoduj(r["p"], r["u"])
