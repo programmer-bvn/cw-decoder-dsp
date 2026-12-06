@@ -5017,3 +5017,48 @@ znaków albo gramatykę, a nie fakt. Uwaga: progu nie wolno brać na sztywno
 elementów tej samej stacji w ostatnich sekundach. Kasowanie słabych
 elementów na ślepo już szkodziło (odrzucanie krótkich impulsów, 17.10).
 Jedno nagranie — do sprawdzenia na innych zgłoszeniach.
+
+### Powtórzenia i przewaga elementu na wszystkich zgłoszeniach SQ2MMX (06.12)
+
+**Układ** (`powt_zgl.py`, `powt_zgl2.py`, `powt_zgl3.py`, `powt_diag.py`
+w scratchpadzie sesji): 38 zgłoszeń, P zboczy_5 z `out/pomiar/p_z5_stary`,
+bramka taktu i okna 20 s jak w pomiarze standardowym. Treści nie znamy —
+prawda zastępcza: wzór znaku wywoławczego odczytany DOKŁADNIE ≥ 3 razy
+w tym samym nagraniu; pominięte niejednoznaczne (CQ/DE/73/QR/TU na
+początku, znaki zawierające inny częsty: LA8IG/DELA8IG, EW2A/EW2AR/EW2ARK).
+35 znaków w 25 nagraniach, 310 wystąpień. Łączenie: średnia logitów
+z 2 POPRZEDNIMI wystąpieniami (jak na żywo), wyrównanie przesunięciem.
+
+**Powtórzenia** (wystąpienia z ≥ 2 poprzednimi, 240):
+
+| | dobrze | naprawione | zepsute |
+|---|---|---|---|
+| pojedynczo | 184 (77%) | — | — |
+| łączone, korelacja > 0,5 | 218 | 47 | 13 |
+| **łączone, korelacja ≥ 0,7** | **223 (93%)** | 41 | **2** |
+| łączone, korelacja ≥ 0,8 | 216 | 33 | 1 |
+
+Zysk tam, gdzie pojedynczo słabo: 9A170TESLA 5 → 17 z 19, HS0ZRU 5 → 10
+z 10, TA6B (02.12) 5 → 10 z 11, TC29TC 7 → 13 z 13, SX200H 2 → 5 z 5.
+Gdzie pojedynczo dobrze (SV1ENG, PA4Y, HA5DDX, CR3DX) — bez zmian.
+
+Zepsute przy progu 0,5 (PA3CWN → PA3CWT, RA9MA → RA9MN): korelacja
+0,56–0,62 i zmieniona OSTATNIA litera — odstępy między literami różne
+w różnych powtórzeniach („PA 3CWN”, „P A 3 CWN” w odczycie), samo
+przesunięcie nie wyrówna. Próg 0,7 je odcina. Próg dobrany na tych samych
+danych — do potwierdzenia na innych.
+
+**Przewaga elementu** (najsłabszy element słowa / mediana przewag kropek
+tej stacji w jej poprawnych wystąpieniach; 205 słów poprawnych, 105 błędnych):
+- mediana: poprawne 0,89, błędne 0,60;
+- poniżej 0,2: poprawnych 1,0%, błędnych 22,9%; poniżej 0,3: 2,0% / 26,7%;
+  poniżej 0,5: 6,8% / 41,9%.
+Słaby element wskazuje co czwarte błędne słowo przy 1–2% fałszywych
+alarmów. Reszta błędów ma wszystkie elementy pewne — to błędy innego
+rodzaju (zgubiony element, zła granica liter), których ta miara nie widzi.
+
+**Wniosek.** Łączenie powtórzeń działa nie tylko na TESLA: 77% → 93%
+znaków, 41 naprawionych na 2 zepsute. Warunki: bramka korelacji ≥ 0,7
+i łączenie tylko wystąpień o tym samym takcie. Dalej: wykrywanie
+powtórzeń bez znajomości znaku (na żywo), wyrównanie elastyczne
+(rozciąganie odstępów), pomiar w programie.
