@@ -5062,3 +5062,27 @@ znaków, 41 naprawionych na 2 zepsute. Warunki: bramka korelacji ≥ 0,7
 i łączenie tylko wystąpień o tym samym takcie. Dalej: wykrywanie
 powtórzeń bez znajomości znaku (na żywo), wyrównanie elastyczne
 (rozciąganie odstępów), pomiar w programie.
+
+### Dudnienie z falą idealną: faza fałszywych kropek (06.12)
+
+**Pomysł operatora:** zdudnić falę idealną (odtworzoną z odczytu) z tym,
+co przyszło — gdzie odczyt dobry, reszta się zniesie. Odejmowanie samej
+obwiedni nie wnosi nic ponad przewagę elementu (Viterbi już minimalizuje
+tę resztę). Nowe jest dudnienie z FAZĄ: prawdziwa kropka pochodzi z tego
+samego oscylatora co sąsiednie elementy stacji, jej faza leży na prostej
+(dryf) wyznaczonej z sąsiadów; szpilka szumu ma fazę losową.
+
+**Zmierzone** (`dudnienie.py`, `dudnienie2.py` w scratchpadzie sesji;
+nagranie TESLA, mieszanie z 695 Hz, dolnoprzepustowy 40 Hz, faza
+elementu = średnia z jego środka, prosta z elementów w ±0,6 s):
+- prawdziwe kropki w poprawnych 9A170TESLA (168): błąd fazy p50 9°,
+  p75 17°, p90 41°, p95 57°;
+- fałszywe kropki „D” (5): **116°, 164°, 60°** (powyżej 95–99%
+  prawdziwych), 28° (83%, ale sąsiedzi rozrzuceni o 40°), **16°**.
+
+**Wniosek.** Faza to niezależny od przewagi dowód: 3 z 5 szpilek wyraźnie
+spoza fazy stacji. Ale jedna (100,14 s, najsilniejszy sygnał, 13 dB) jest
+z fazą stacji zgodna — to raczej NIE szum, tylko energia z tego samego
+nadajnika (hipoteza, niesprawdzona: odbicie / echo, niedomknięty klucz).
+Takiej szpilki nie odróżni ani faza, ani przewaga — tylko powtórzenia.
+Jedno nagranie, 5 przypadków.
