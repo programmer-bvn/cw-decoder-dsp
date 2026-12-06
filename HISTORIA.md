@@ -4991,3 +4991,29 @@ Bramka korelacji jest więc obowiązkowa: bez niej to generator halucynacji.
 **Dalej.** Wykrywanie powtórzeń bez znajomości znaku i ta sama próba na
 innych zgłoszeniach (HS0ZRU, CR3DX), potem pomiar na całym zbiorze
 zgłoszeń SQ2MMX.
+
+### Przewaga dopasowania elementu: fałszywe kropki wygrywają ledwo (06.12)
+
+**Pomysł operatora** („EGR przetwarzacza”): odczyt odtworzyć jako idealny
+przebieg i porównać z tym, co przyszło. Viterbi już wybiera najlepiej
+pasujący przebieg, ale nie mówi, O ILE wygrał. Miara: przewaga elementu =
+0,3 × Σ [log P − log(1 − P)] po jego ramkach, czyli o ile spada
+dopasowanie (log-wiarygodność jak w Viterbim, `WAGA_EMISJI`), gdy element
+zamienić na przerwę (`przewaga.py` w scratchpadzie sesji).
+
+**Zmierzone** (zgłoszenie SQ2MMX 01.12 17:46, P zboczy_5):
+- prawdziwe kropki w wystąpieniach TESLA (157): p1 5,4, p5 11,8, mediana 17,2;
+- prawdziwe kreski (349): p1 13,8, mediana 57,9;
+- fałszywe kropki w „D” zamiast „TE” (4): **2,0 / 3,1 / 3,4 / 4,8**.
+
+Poniżej najsilniejszej fałszywej (4,8) leży 1 ze 157 prawdziwych kropek
+(0,6%). Fałszywe kropki NIE różnią się od prawdziwych kształtem (wpis
+o szpilkach), ale różnią się tym, jak ledwo wygrywają.
+
+**Wniosek.** Przewaga elementu to dobra miara niepewności: element
+z przewagą < ~5 to kandydat do rozstrzygnięcia przez powtórzenia, listę
+znaków albo gramatykę, a nie fakt. Uwaga: progu nie wolno brać na sztywno
+— słabsza stacja ma słabsze prawdziwe kropki; odnosić do przewag
+elementów tej samej stacji w ostatnich sekundach. Kasowanie słabych
+elementów na ślepo już szkodziło (odrzucanie krótkich impulsów, 17.10).
+Jedno nagranie — do sprawdzenia na innych zgłoszeniach.
