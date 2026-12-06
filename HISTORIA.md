@@ -4920,3 +4920,30 @@ sieci na tych samych danych: zgłoszenia 2717 / 2604 (113 słów), tester
 
 **Decyzja do podjęcia przez operatora:** gałąź konstelacji (wejście I/Q
 w sieci) nie poprawia odczytu stacji. Program zostaje na zboczy_5.
+
+### Szpilki z „9A170DSLA” to szum, nie trzaski (06.12)
+
+**Pytanie operatora.** Czy szpilki, które robią „DSLA” z „TESLA”, to trzaski
+okaleczone filtrem radia — wtedy sieć mogłaby je rozpoznać, gdyby znała
+filtr.
+
+**Zmierzone** (zgłoszenie SQ2MMX 01.12 17:46, P zboczy_5, wszystkie 5 „D”
+zamiast „TE”, okno 8 ms co 2 ms; skrypty `szpilki.py`, `szpilki2.py`
+w scratchpadzie sesji):
+- filtr radia z widma szumu: −6 dB 656–750 Hz (94 Hz), ton 695 Hz — poza
+  pasem 150–400 Hz od tonu nic, więc śladu szerokopasmowego tam nie ma
+  z czego zmierzyć: w szpilce i w prawdziwym elemencie jednakowo (maks.
+  2–8 dB nad medianą);
+- szpilka 28–58 ms powyżej szczyt−6 dB, prawdziwe kropki obok 40–64 ms —
+  długość kropki, nie dzwonienie filtra (przy 94 Hz rzędu 10 ms);
+- szczyt szpilki 6–12 dB nad szumem, elementy tej stacji 6–13 dB;
+- obwiednia przerw T–E w 8 POPRAWNIE przeczytanych „TESLA” ma takie same
+  garby 4–6 dB jak przerwy w błędnych. Szpilka zawsze „1 u po kreszce”
+  to siatka Viterbiego, nie fizyka: dekoder kładzie każdy element w takcie.
+
+**Wniosek.** To fluktuacje szumu przy S/N elementu ok. 7–9 dB, a nie trzaski.
+Nie ma w nich cechy, która odróżnia je od słabej kropki — informacja
+o filtrze tu nie pomoże (pomysł zostaje dla trzasków prawdziwych, tu
+niezbadanych). Pomóc może tylko nadmiarowość: ten znak pada w nagraniu
+kilkadziesiąt razy, a błędy w różnych powtórzeniach leżą w różnych
+miejscach — łączenie P powtórzeń przed Viterbim.
