@@ -5086,3 +5086,25 @@ z fazą stacji zgodna — to raczej NIE szum, tylko energia z tego samego
 nadajnika (hipoteza, niesprawdzona: odbicie / echo, niedomknięty klucz).
 Takiej szpilki nie odróżni ani faza, ani przewaga — tylko powtórzenia.
 Jedno nagranie, 5 przypadków.
+
+### Różnica widm: odebrane minus idealne z odczytu (06.12)
+
+**Pomysł operatora:** „zdudnić” obrazy — widmo idealne z odczytu (ton
+stacji kluczowany odczytem, amplituda stacji z elementów okna, + poziom
+szumu) odjąć od odebranego (dB) i zobaczyć resztę. `roznica_widm.py`
+w scratchpadzie sesji, rysunek `out/roznica_widm_tesla.png`.
+
+**Zmierzone** — średnia |reszta| w miejscu fałszywej kropki (±40 Hz od
+tonu), odczyt „DSLA” kontra ten sam bez szpilki („TESLA”):
+165,52 s 4,2 → 3,1 dB; 215,47 s 7,5 → 6,2; 458,26 s 6,9 → 5,1;
+100,00 s 5,9 → 5,6. W całym pasie tonu bez zmian (4,0–4,5).
+
+**Wniosek.** W 4 z 4 widmo idealne BEZ szpilki pasuje lepiej — szpilka
+jest za słaba jak na element tej stacji. Viterbi na P wybrał kropkę, bo
+sieć ocenia ramkę bez wiedzy o amplitudzie stacji (P 0,5–0,8). To ta sama
+fizyka co w kroku 1–2 konstelacji (szpilki 8–13 dB pod amplitudą
+stacji, w chmurze przerw), ale jako SPRAWDZIAN po Viterbim, nie wejście
+sieci — tak jeszcze nie próbowane. Najmniejsza różnica (5,9 → 5,6)
+w przypadku 100,00 s, tym samym, w którym faza szpilki zgadza się ze
+stacją. Dalej: weryfikator elementów z małą przewagą (z amplitudą i fazą
+stacji) i pomiar na 38 zgłoszeniach.
