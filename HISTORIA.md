@@ -4893,3 +4893,30 @@ Sprawdzone 06.12: składnia skryptu (`wsl bash -n`), nazwy i flagi sieci,
 trening z ziarnem na 1200 klipach (obie sieci, 1 101 281 i 1 060 929
 parametrów jak w nocy 7). Nie sprawdzone: cała noc. Szacunek z nocy 7:
 trening 5,5 + 6 h, ocena i pomiar ok. 2,5 h — razem ok. 14 h.
+
+**Wynik powtórki (06.12, noc 00:50–15:38).** Ziarno 2, ten sam zbiór
+i walidacja. Kolumny z nocy 7 z HISTORII wyżej (z7 z nowym I/Q 05.12:
+zgłoszenia 2721, reszta jak w nocy 7). Negatywy z bramką taktu
+(bez bramki), `pomiar_standardowy`.
+
+| | 7 (noc 7) | 7b (noc 7) | **7_p2** | **7b_p2** | zboczy_5 |
+|---|---|---|---|---|---|
+| najlepszy val_loss | 0,0957 | 0,1042 | 0,0975 | 0,1030 | — |
+| zgłoszenia SQ2MMX, znane słowa | 2717 | 2535 | **2604** | **2604** | 2602 |
+| zbiór testowy, całe / okna 20 s | 1370/1276 | 1325/1233 | 1357/1261 | 1370/1274 | 1384/1289 |
+| tester, Viterbi | 1502 | 1465 | 1481 | 1501 | 1520 |
+| nośna IC-7300 | 0,00 | 3,33 | 0,00 (50,8) | 3,49 (62,0) | 0,71 |
+| AM (Kiwi) | 0,19 | 1,19 | 0,16 (8,5) | 0,68 (14,1) | 4,75 |
+| SSB (Kiwi) | 0,00 | 0,00 | 0,70 (0,7) | 0,00 (6,2) | 1,90 |
+
+**Wniosek.** Kryterium nie spełnione: 7_p2 ma 2604 słowa zgłoszeń, tyle
+samo co 7b_p2 i zboczy_5 — zysk +182 z nocy 7 się nie powtórzył, 2717
+było szczęśliwym treningiem. Na zbiorze testowym i w testerze 7_p2 jest
+nawet niżej od 7b_p2 (−13 / −20). Powtarza się tylko to, co nie jest
+słowami: niższy val_loss z I/Q (o 0,006–0,008 w obu parach) i nośna
+z bramką taktu 0,00 zamiast ~3,4. Rozrzut między treningami tej samej
+sieci na tych samych danych: zgłoszenia 2717 / 2604 (113 słów), tester
+1502 / 1481 — tego rzędu są wszystkie różnice z gałęzi konstelacji.
+
+**Decyzja do podjęcia przez operatora:** gałąź konstelacji (wejście I/Q
+w sieci) nie poprawia odczytu stacji. Program zostaje na zboczy_5.
