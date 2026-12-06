@@ -5108,3 +5108,38 @@ sieci — tak jeszcze nie próbowane. Najmniejsza różnica (5,9 → 5,6)
 w przypadku 100,00 s, tym samym, w którym faza szpilki zgadza się ze
 stacją. Dalej: weryfikator elementów z małą przewagą (z amplitudą i fazą
 stacji) i pomiar na 38 zgłoszeniach.
+
+## Weryfikator elementów po Viterbim — amplituda i faza stacji (06.12)
+
+Objaw: po różnicy widm, przewadze i dudnieniu wiadomo było, że słabe
+elementy z Viterbiego da się sprawdzić w samym audio. Pytanie: czy
+usunięcie ich i ponowne dekodowanie daje słowa.
+
+Co zrobiono (próba w scratchpadzie, `weryf.py`, sieć zboczy_5, P z
+`out/pomiar/p_z5_stary`): okno 20 s, słaby element = przewaga < T × mediana
+przewag kropek. Sąsiedzi = nie-słabe elementy w ±0,6 s (min. 3). Pasmo
+podstawowe: mieszanie na tonie, dolnoprzepustowy 40 Hz. Wariant `amp`:
+usuń, gdy |środek elementu| < połowa mediany amplitudy sąsiadów. Wariant
+`faza`: gdy faza sąsiadów leży na prostej (rms < 40°), usuń, gdy rzut na
+fazę przewidzianą < połowa amplitudy; inaczej jak `amp`. Usunięty element:
+P = 0,02 i Viterbi jeszcze raz.
+
+| wariant | zbiór testowy (okna 20 s) | 38 zgłoszeń SQ2MMX (znane słowa) | znaki z powtórzeń | usuniętych |
+|---|---|---|---|---|
+| brak | 1289 | 2602 | 379 | 0 |
+| amp 0,3 | 1289 | 2615 | 387 | 224 |
+| amp 0,5 | 1287 | 2626 | 386 | 308 |
+| faza 0,3 | 1289 | 2637 | 388 | 419 |
+| faza 0,5 | 1288 | 2656 | 390 | 611 |
+
+Wynik: faza 0,5 daje +54 słowa na zgłoszeniach (+2,1%) i +11 znaków,
+na zbiorze testowym −1 (bez zmian). To ta sama sieć i te same P —
+rozrzut treningu (~113 słów) tu nie wchodzi, różnica jest deterministyczna.
+Zysk rośnie równo w każdym zgłoszeniu, nie z jednego pliku. Faza bije
+amplitudę: sprawdza element tam, gdzie amplituda waha się od QSB.
+Na zbiorze syntetycznym fałszywych kropek z szumu prawie nie ma, stąd
+brak zysku — weryfikator działa na tym, czego generator nie robi.
+
+Dalej: wbudować w dekoder (`faza`, T = 0,5) za flagą, porównać z
+łączeniem powtórzeń (czy się sumują), sprawdzić T 0,7.
+Czas próby: 3733 s (Python na Windows, 106 plików + 38 zgłoszeń × 5 wariantów).
