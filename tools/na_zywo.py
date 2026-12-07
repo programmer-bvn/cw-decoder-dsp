@@ -138,8 +138,13 @@ TAKT_CO_S = 2.0             # okno taktu (8 s) co tyle dźwięku; znaki zatwierd
 class OdczytNaZywo:
     def __init__(self, model, ton_cw: float | None = None, krok_s: float = KROK_S,
                  opoznienie_s: float = OPOZNIENIE_S, sr: int = C.SR, watek: bool = True,
-                 takt: bool = False):
+                 takt: bool = False, weryfikator: bool = False):
         self.model, self.ton_cw, self.sr = model, ton_cw, sr
+        # Weryfikator fazowy (dsp/weryfikator, 06.12): słabe elementy po Viterbim
+        # sprawdzane fazą i siłą stacji; potrzebuje pasma podstawowego dźwięku
+        # po przygotowaniu — hist_ub, ta sama siatka ramek co hist.
+        self.weryfikator = weryfikator
+        self.usuniete = 0                      # odrzuceń weryfikatora w krokach (element liczy się w każdym kroku, który go widzi)
         # Bramka taktu (dsp/takt, 08.11): na stałej nośnej z IC-7300 dekoder
         # pisał „E E E" przy 33 WPM — taktu tam nie ma, cepstrum P to szum.
         # Ramki P przechodzą do Viterbiego tylko pod oknem 8 s z wyraźnym
@@ -175,6 +180,7 @@ class OdczytNaZywo:
             self._watek = self._nowy_proces()
         self.hist = np.zeros(0, np.float32)    # P; hist[0] to ramka h0 (co V.DT od początku)
         self.hist_poz = np.zeros(0, np.float32)  # poziom tonu naszej [dB], ta sama siatka (blokada)
+        self.hist_ub = np.zeros(0, np.complex64)  # pasmo podstawowe na ramkę (weryfikator), ta sama siatka
         self.h0 = 0
         self.szczyt_stacji: float | None = None   # szczyt obrazu ostatniej analizy ze stacją [dB]
         self.prog_db = PROG_BLOKADY_DB         # blokada szumów: dB nad podłogą, 0 = wyłączona
@@ -340,30 +346,48 @@ class OdczytNaZywo:
             return True
         return bool(self.okna_taktu) and self.okna_taktu[-1][4]
 
-    def _do_historii(self, p: np.ndarray, a0: int, poz: np.ndarray) -> None:
+    def _do_historii(self, p: np.ndarray, a0: int, poz: np.ndarray, ub: np.ndarray | None = None) -> None:
         """P okna od ramki a0. Starsze od środka okna zostają zamrożone."""
-        self._wpisz(p, a0, a0 + Z.RAMKI_ZBOCZA // 2, poz)
+        self._wpisz(p, a0, a0 + Z.RAMKI_ZBOCZA // 2, poz, ub)
 
-    def _wpisz(self, p: np.ndarray, a0: int, od: int, poz: np.ndarray) -> None:
-        """P (i poziom tonu do blokady, ta sama siatka) od ramki a0; w historii
-        zastępuje ramki od `od` (nie wcześniej niż a0)."""
+    def _wpisz(self, p: np.ndarray, a0: int, od: int, poz: np.ndarray, ub: np.ndarray | None = None) -> None:
+        """P (i poziom tonu do blokady, i pasmo podstawowe do weryfikatora — ta
+        sama siatka) od ramki a0; w historii zastępuje ramki od `od` (nie
+        wcześniej niż a0)."""
         p, poz = p.astype(np.float32), poz.astype(np.float32)
+        ub = np.zeros(p.size, np.complex64) if ub is None else ub.astype(np.complex64)
         if not self.hist.size:
-            self.hist, self.hist_poz, self.h0 = p, poz, a0
+            self.hist, self.hist_poz, self.hist_ub, self.h0 = p, poz, ub, a0
         else:
             koniec_h = self.h0 + self.hist.size
             if a0 > koniec_h:                              # luka (nie powinna się zdarzyć)
                 self.hist = np.concatenate([self.hist, np.zeros(a0 - koniec_h, np.float32)])
                 self.hist_poz = np.concatenate([self.hist_poz, np.full(a0 - koniec_h, -120, np.float32)])
+                self.hist_ub = np.concatenate([self.hist_ub, np.zeros(a0 - koniec_h, np.complex64)])
                 koniec_h = a0
             w = max(a0, self.h0, min(od, koniec_h))
             self.hist = np.concatenate([self.hist[:w - self.h0], p[w - a0:]])
             self.hist_poz = np.concatenate([self.hist_poz[:w - self.h0], poz[w - a0:]])
+            self.hist_ub = np.concatenate([self.hist_ub[:w - self.h0], ub[w - a0:]])
         nadmiar = self.hist.size - int(HISTORIA_S / V.DT)
         if nadmiar > 0:
             self.hist = self.hist[nadmiar:]
             self.hist_poz = self.hist_poz[nadmiar:]
+            self.hist_ub = self.hist_ub[nadmiar:]
             self.h0 += nadmiar
+
+    def _pasmo(self, y: np.ndarray, s0: int, a0: int, n: int, wzm: float) -> np.ndarray | None:
+        """Pasmo podstawowe y (od próbki s0) na ramki a0..a0+n, bez wzmocnienia
+        (zmienia się co analiza — skok amplitudy udawałby słaby element)."""
+        if not self.weryfikator:
+            return None
+        from dsp import weryfikator as WE
+        r = WE.ramki(WE.zmieszaj(y, s0)) / 10 ** (wzm / 20)
+        i = a0 - s0 // Z.HOP_ZBOCZA
+        out = np.zeros(n, np.complex64)
+        kaw = r[max(0, i):i + n]
+        out[max(0, -i):max(0, -i) + kaw.size] = kaw
+        return out
 
     # ------------------------------------------------------------------ krok
     def _krok(self, koniec: bool) -> str:
@@ -390,12 +414,14 @@ class OdczytNaZywo:
                 p = Z.przebieg_sieci(y, self.model)
                 od = s0 // hop + (Z.RAMKI_ZBOCZA // 2 if s0 > self.raw0 else 0)
                 # poziom bez wzmocnienia: wzmocnienie zmienia się co analiza, podłoga nie może skakać
-                self._wpisz(p, s0 // hop, od, B.poziom_tonu(y)[:p.size] - wzm)
+                self._wpisz(p, s0 // hop, od, B.poziom_tonu(y)[:p.size] - wzm,
+                            self._pasmo(y, s0, s0 // hop, p.size, wzm))
             else:
                 y = _przygotuj(self.raw[s0 - self.raw0:], s0, f_n, obce, wzm, self.sr)
                 p = self._siec(y)
                 n_ramek = (self.n - s0) // hop + 1
-                self._do_historii(p, s0 // hop + n_ramek - p.size, B.poziom_tonu(y)[-p.size:] - wzm)
+                a0 = s0 // hop + n_ramek - p.size
+                self._do_historii(p, a0, B.poziom_tonu(y)[-p.size:] - wzm, self._pasmo(y, s0, a0, p.size, wzm))
             self.ost_y, self.ost_y0 = y, s0           # do wodospadu „do sieci” (okno)
             self._bramka()
             kand, self.kand = self.kand + [(self.u, self.ciezkie)], []
@@ -412,11 +438,20 @@ class OdczytNaZywo:
             kand = sorted({(round(float(k), 4), c) for k, c in kand if np.isfinite(k) and k > 0})
             # jak V.dekoduj_najlepiej (wygrywa najlepszy wynik na ramkę), ale
             # odcinki zwycięzcy od razu — bez drugiego przebiegu Viterbiego
-            naj = None
-            for k, c in kand:
-                _, odc_k, wynik = V.dekoduj(pv, k, z_wynikiem=True, odcinki=V.ODCINKI_CIEZKIE if c else None)
-                if naj is None or wynik > naj[2]:
-                    naj = (k, odc_k, wynik, c)
+            def najlepszy(pv):
+                naj = None
+                for k, c in kand:
+                    _, odc_k, wynik = V.dekoduj(pv, k, z_wynikiem=True, odcinki=V.ODCINKI_CIEZKIE if c else None)
+                    if naj is None or wynik > naj[2]:
+                        naj = (k, odc_k, wynik, c)
+                return naj
+            naj = najlepszy(pv)
+            if naj is not None and self.weryfikator:
+                from dsp import weryfikator as WE
+                usun = WE.do_usuniecia(pv, naj[1], self.hist_ub[-n_v:])
+                if usun:
+                    naj = najlepszy(WE.wyczysc(pv, usun)) or naj
+                    self.usuniete += len(usun)
             if naj is not None:
                 u, odc, _, self.ciezkie = naj
                 self.u = u

@@ -30,20 +30,35 @@ BLOK = int(20 / V.DT)           # mediana przewag kropek liczona w blokach 20 s,
 _SOS = butter(4, 40, fs=C.SR, output="sos")
 
 
-def pasmo(a: np.ndarray, ton: float = C.TONE_CENTER) -> np.ndarray:
-    """Dźwięk po przygotowaniu (ton na 750 Hz) -> pasmo podstawowe 40 Hz."""
-    a = np.asarray(a, np.float64)
-    t = np.arange(a.size) / C.SR
-    return sosfiltfilt(_SOS, a * np.exp(-2j * np.pi * ton * t))
+def ramki(z: np.ndarray) -> np.ndarray:
+    """Zespolone pasmo próbek (od początku ramki) -> średnia na ramkę 5 ms
+    (ramka k = próbki k*HOP..(k+1)*HOP, jak P sieci)."""
+    h = Z.HOP_ZBOCZA
+    n = -(-z.size // h)
+    zz = np.zeros(n * h, complex)
+    zz[:z.size] = z
+    return zz.reshape(n, h).mean(1)
 
 
-def _srodek(ub: np.ndarray, a: int, b: int) -> complex:
-    # bez 10 ms z każdej strony: narastanie i opadanie zbocza psuje fazę
-    i0, i1 = a * Z.HOP_ZBOCZA + 80, b * Z.HOP_ZBOCZA - 80
-    if i1 - i0 < 40:
-        i0, i1 = a * Z.HOP_ZBOCZA, b * Z.HOP_ZBOCZA
-    i1 = min(i1, ub.size)
-    return complex(ub[i0:i1].mean()) if i1 > i0 else 0j
+def zmieszaj(a: np.ndarray, n0: int = 0, ton: float = C.TONE_CENTER) -> np.ndarray:
+    """Dźwięk po przygotowaniu (ton na 750 Hz) -> pasmo podstawowe bez filtra.
+    Faza od próbki n0 — kawałki z odbioru na żywo sklejają się."""
+    return np.asarray(a, np.float64) * np.exp(-2j * np.pi * ton * (n0 + np.arange(np.size(a))) / C.SR)
+
+
+def pasmo(a: np.ndarray, ton: float = C.TONE_CENTER, filtr: bool = True) -> np.ndarray:
+    """Całe nagranie -> pasmo podstawowe na ramkę 5 ms. filtr: dolnoprzepustowy
+    40 Hz w obie strony (próba 06.12); bez niego tylko średnia w ramce —
+    tak liczy odbiór na żywo, który całego nagrania nie ma."""
+    z = zmieszaj(a, 0, ton)
+    return ramki(sosfiltfilt(_SOS, z) if filtr else z)
+
+
+def _srodek(zr: np.ndarray, a: int, b: int) -> complex:
+    # bez 10 ms (2 ramek) z każdej strony: narastanie i opadanie zbocza psuje fazę
+    i0, i1 = (a + 2, b - 2) if b - a > 4 else (a, b)
+    i1 = min(i1, zr.size)
+    return complex(zr[i0:i1].mean()) if i1 > i0 else 0j
 
 
 def _przewaga(p: np.ndarray, a: int, b: int) -> float:
@@ -54,7 +69,7 @@ def _przewaga(p: np.ndarray, a: int, b: int) -> float:
 def do_usuniecia(p: np.ndarray, odc: list, ub: np.ndarray, start: int = 0,
                  prog: float = PROG) -> list[tuple[int, int]]:
     """p, odc — przebieg i odcinki Viterbiego (ramki od początku p);
-    ub — pasmo podstawowe całego nagrania, start — ramka p[0] w nagraniu.
+    ub — pasmo podstawowe na ramkę (pasmo()), start — ramka p[0] w ub.
     -> [(od, do)] elementów, które dźwięk odrzuca."""
     el = [(a, b, n) for n, a, b in odc if n in ("K1", "K3")]
     if len(el) < 4:

@@ -5164,3 +5164,39 @@ rozstrzygać.
 Odbiór na żywo (`tools/na_zywo.py`, aplikacja) weryfikatora jeszcze nie ma:
 trzyma surowy dźwięk, a pasmo podstawowe potrzebuje dźwięku po przygotowaniu
 (retune, kasowanie obcych). To osobny krok z własnym pomiarem (symulacja).
+
+## Weryfikator fazowy w odbiorze na żywo (06-07.12)
+
+Odbiór na żywo nie ma całego nagrania, więc filtru 40 Hz w obie strony
+nie da się policzyć. `dsp/weryfikator` liczy teraz pasmo podstawowe jako
+średnią zespoloną w ramce 5 ms (ta sama siatka co P). Offline, 38 zgłoszeń
+SQ2MMX (`out/zbocza/weryfikator_ramki.txt`): bez weryfikatora 2602, z filtrem
+2656, sama średnia w ramce 2653; zbiór testowy 1289 / 1288 / 1290 —
+filtr nie jest potrzebny.
+
+`tools/na_zywo.py`: `OdczytNaZywo(..., weryfikator=True)` trzyma `hist_ub`
+(pasmo bez wzmocnienia — zmienia się co analiza) na siatce `hist`; po
+Viterbim słabe elementy sprawdzane, okno czytane jeszcze raz. Domyślnie
+WYŁĄCZONY; w oknie aplikacji przełącznika jeszcze nie ma.
+
+Pomiar: symulacja na żywo bez tempa, analiza w tym samym procesie, zboczy_5
+npz + bramka taktu, 41 zgłoszeń SQ2MMX (`tools/zywo_weryfikator.py`, 6 procesów,
+3,3 h; `out/zbocza/zywo_weryfikator.txt`):
+
+| | bez | z weryfikatorem | lepiej / gorzej (plików) |
+|---|---|---|---|
+| krok co 0,25 s dźwięku | 2832 | 2868 (+1,3%) | 25 / 10 |
+| krok czeka na czas liczenia (jak aplikacja) | 2661 | 2809 | 25 / 14 |
+
+Pierwszy przebieg (jak aplikacja: krok nie wcześniej niż czas liczenia
+poprzedniego) nie jest powtarzalny przy 6 procesach naraz — ten sam plik
+raz 18, raz 17 słów, wahania 67 -> 33 i 28 -> 97. Liczy się wiersz pierwszy.
+Zysk na żywo mniejszy niż offline (+2,1%), ale po tej samej stronie.
+
+Przy okazji — HIPOTEZA do sprawdzenia: bez weryfikatora krok zależny od
+czasu liczenia dał 2661, a stały 2832 (+171). Przy obciążonym procesorze
+kroki się wydłużają i odczyt traci słowa. 27.10 (wolny krok SQ2MMX)
+spowolnienie 2,5x/5x nie zmieniało tekstu — ale to był jeden plik. Trzeba
+zmierzyć na zgłoszeniach przy kroku sztucznie wydłużonym, jednym procesem.
+
+Dalej: przełącznik w oknie aplikacji, potem wydanie.
