@@ -5238,3 +5238,34 @@ przerwach słów 3–5 u jak liter rozstrzygnąć to może dopiero rytm stacji
 
 **Gdzie mieszka.** `dsp/slownik.py`: `SZUM`, `LITERY_SZUMU`, stany `NIEZN`..`JAK_SZUM`
 w `podziel()`; pomiar `out/zbocza/slownik_szum_et.txt`.
+
+### Rytm stacji nie rozdzieli sklejonych słów — pomiar (08.12)
+
+**Pytanie.** Po odcinaniu E/T (wpis wyżej) zostały sklejenia z nieznanymi
+słowami: „OPSTOJAN”, „QTHIS”, „QSODUPURHBVSORRY”. Hipoteza: przerwa słów danej
+stacji (z jej własnego rytmu, okno ±20 s) odróżni się od jej przerw liter
+lepiej niż jeden próg dla wszystkich.
+
+**Pomiar.** Zgłoszenia SQ2MMX (49 nagrań, okna 20 s, zboczy_5 + bramka). Etykiety
+ze słownika: przerwa wewnątrz znanego słowa = litera (8100), między dwoma znanymi
+= słowo (1574). Viterbi stawia spację w 4,5% przerw liter i w 72% przerw słów.
+Przerwy słów, które Viterbi przegapił (434): mediana 3,75 u, P90 4,9 u — tyle co
+przerwy liter (mediana 3,1, P90 4,4). Stacja po prostu nie robi tam przerwy.
+Odzyskanie ich progiem kosztuje rozbijanie słów:
+
+| reguła | przerw liter rozbitych | przerw słów odzyskanych |
+|---|---|---|
+| globalnie >= 4,0 u | 1190 (14,7%) | 167 |
+| globalnie >= 5,0 u | 324 (4,0%) | 31 |
+| lokalnie >= 1,3 x mediana liter stacji | 600 (7,6%) | 134 |
+| lokalnie >= 1,1 x P90 liter stacji | 400 (5,1%) | 103 |
+| lokalnie >= 1,5 x mediana | 268 (3,4%) | 45 |
+
+Za każde odzyskane słowo 4–6 rozbitych. Rytm lokalny jest lepszy od progu
+globalnego (trafność zrównoważona 0,86 wobec 0,82; w przedziale 3,5–6,5 u
+0,74 wobec 0,73), ale za mało, żeby ciąć nieznane ciągi. Nie wdrożone; skrypty
+zostały w scratchpadzie.
+
+**Wniosek.** Słowa sklejone przy przerwie liter rozdzieli tylko wiedza, jakie to
+słowa: słownik (imiona operatorów, DUP, SORRY, CIAO — te trzy dały +6) albo
+model języka łączności. Czas tu już nic nie powie.
