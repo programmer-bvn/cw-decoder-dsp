@@ -151,6 +151,23 @@ SK KN BK CU DR GD 73 88 55 99 IN AT TO SO NW AB AS AR
 QSET = set(QKODY.split())
 # Kod Q wolno skleić przy dłuższej przerwie: „QS B”, „QR Z”, „QS L” (okno 24.10)
 SKLEJ_Q_U = 9.0
+# Szum w przerwach jako E/T przyklejone do znanych słów (08.12, zgłoszenia
+# SQ2MMX z 0.9.9): „73TUEE”, „TCQCQDXDE”, „DL8LAST”, „UA9ATAT” — rozdzielać
+# wolno było tylko między dwoma znanymi, a E/T znane nie są, więc całe słowo
+# zostawało sklejone. Teraz pojedyncze E/T wolno oddzielić od znanego słowa
+# (2+ litery), ale do nieznanych liter przylegają tylko tam, gdzie odczyt miał
+# spację — bez tego „TAMPERE” -> „T AMP E R E”, „ANTENNA”, „STOJAN” rozbite.
+# AT, IN, IT tak nie odcinają: „MW0BFY ATT” (CR3DX) robiło zielone „AT T”.
+# Okna 20 s, zboczy_5 + bramka: zgłoszenia SQ2MMX (50 nagrań) 3020 -> 3088 znanych
+# słów, 27 lepiej, 0 gorzej; zbiór testowy 1384 / 1289 bez zmian. Wersja bez
+# warunku spacji: 3165, ale z rozbitymi słowami; z warunkiem przerwy >= 3,5 u:
+# 3056 — przerwa przed szumem bywa krótka („TU E E” po 3 u).
+# Zostaje: „TOM” -> „T OM” (imię z samego E/T + znanego — z liter nie do odróżnienia).
+SZUM = {"E", "T"}
+LITERY_SZUMU = set("ETIANM")
+NIEZN, KROTKIE, DLUGIE_Z, SZUM_Z, POJ, JAK_SZUM = range(6)
+_STANOW = 6
+_JAK = {NIEZN: 0, KROTKIE: 1, DLUGIE_Z: 2, SZUM_Z: 0, POJ: 1, JAK_SZUM: 1}
 
 
 def znane(w: str) -> bool:
@@ -190,22 +207,28 @@ def podziel(litery: list[str], spacja: list[bool], przerwa_u: list[float],
         return None
 
     NEG = float("-inf")
-    # f[i][z]: najlepszy wynik dla liter [0, i); z — ostatni kawałek: 0 nieznany,
-    # 1 znane słowo krótkie (< DLUGIE liter), 2 znane długie.
-    f = [[NEG] * 3 for _ in range(n + 1)]
-    skad: list[list[tuple | None]] = [[None] * 3 for _ in range(n + 1)]
-    f[0][0] = 0.0
+    # f[i][z]: najlepszy wynik dla liter [0, i); z — ostatni kawałek: NIEZN nieznany,
+    # KROTKIE znane słowo krótkie (< DLUGIE liter), DLUGIE_Z znane długie,
+    # SZUM_Z pojedyncze E/T, POJ znana pojedyncza (K, R), JAK_SZUM AT/IN/IT.
+    f = [[NEG] * _STANOW for _ in range(n + 1)]
+    skad: list[list[tuple | None]] = [[None] * _STANOW for _ in range(n + 1)]
+    f[0][NIEZN] = 0.0
 
     def rozdzielenie_wolno(zp: int, zc: int) -> bool:
+        if {zp, zc} in ({SZUM_Z, KROTKIE}, {SZUM_Z, DLUGIE_Z}):
+            return True
         # „MAR IUS” -> „M AR IUS” (AR w słowniku, 24.10): rozdzielić ciąg z odczytu
         # wolno tylko między dwoma znanymi albo obok długiego znanego (znak wywoławczy)
+        zp, zc = _JAK[zp], _JAK[zc]
         return (zp > 0 and zc > 0) or zp == 2 or zc == 2
 
     def przed(i: int, zp: int, zc: int) -> float | None:
         """Koszt granicy przed kawałkiem zaczynającym się w i (poprzedni zp, ten zc)."""
         if i == 0:
             return 0.0
-        if zp == 0 and zc == 0:
+        if SZUM_Z in (zp, zc) and zp != zc and not spacja[i] and {zp, zc} & {NIEZN, POJ, JAK_SZUM}:
+            return None                               # E/T z szumu przyklejone do nieznanych liter
+        if zp in (NIEZN, SZUM_Z) and zc in (NIEZN, SZUM_Z):
             return 0.0                                # jak w odczycie
         k = granica(i, True)
         # obok „=”, „?”, „+” granica naturalna („OM=” -> „OM =”, okno 24.10)
@@ -215,14 +238,15 @@ def podziel(litery: list[str], spacja: list[bool], przerwa_u: list[float],
         return k
 
     for i in range(n):
-        for zp in (0, 1, 2):
+        for zp in range(_STANOW):
             if f[i][zp] == NEG:
                 continue
-            # 1) pojedyncza litera, nieznana
-            k = przed(i, zp, 0)
-            if k is not None and f[i][zp] - k > f[i + 1][0]:
-                f[i + 1][0] = f[i][zp] - k
-                skad[i + 1][0] = (i, zp, False)
+            # 1) pojedyncza litera, nieznana (E/T także jako możliwy szum)
+            for zs in ((NIEZN, SZUM_Z) if litery[i] in SZUM else (NIEZN,)):
+                k = przed(i, zp, zs)
+                if k is not None and f[i][zp] - k > f[i + 1][zs]:
+                    f[i + 1][zs] = f[i][zp] - k
+                    skad[i + 1][zs] = (i, zp, False)
             # 2) słowo znane litery[i:j]: w środku bez spacji
             if not LITERA.match(litery[i]):
                 continue
@@ -247,7 +271,8 @@ def podziel(litery: list[str], spacja: list[bool], przerwa_u: list[float],
                 if gmax > 0 and not ((je and gmax <= sklej_echo_u)
                                      or (w in QSET and litery[i] == "Q" and gmax <= sklej_q_u)):
                     continue
-                zc = 2 if len(w) >= DLUGIE else 1
+                zc = (DLUGIE_Z if len(w) >= DLUGIE else POJ if len(w) == 1
+                      else JAK_SZUM if set(w) <= LITERY_SZUMU else KROTKIE)
                 k = przed(i, zp, zc)
                 if k is None:
                     continue
@@ -261,7 +286,7 @@ def podziel(litery: list[str], spacja: list[bool], przerwa_u: list[float],
                     f[j][zc] = wyn
                     skad[j][zc] = (i, zp, True)
     # odtworzenie
-    z = max(range(3), key=lambda q: f[n][q])
+    z = max(range(_STANOW), key=lambda q: f[n][q])
     j, kaw = n, []
     while j > 0:
         i, zp, zn = skad[j][z]

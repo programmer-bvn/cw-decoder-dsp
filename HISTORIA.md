@@ -5200,3 +5200,41 @@ spowolnienie 2,5x/5x nie zmieniało tekstu — ale to był jeden plik. Trzeba
 zmierzyć na zgłoszeniach przy kroku sztucznie wydłużonym, jednym procesem.
 
 Dalej: przełącznik w oknie aplikacji, potem wydanie.
+
+### „73TUEE”, „TCQCQDXDE” — E/T z szumu odcinane od znanych słów (zgłoszenia SQ2MMX, 08.12)
+
+**Wersja:** po 0.9.9 (nie wydane)
+
+**Objaw.** Sześć zgłoszeń SQ2MMX z 08.12 (0.9.9, FTDX10): słowa sklejone bez
+odstępów — w surowym odczycie „CQCQDEYT7AB”, „QSODUPURHBVSORRY”, w oknie ze
+słownikiem nadal „ACQCQDE”, „73TUEE”, „DSWTUEE”, „ENNOPSTOJAN”.
+
+**Przyczyna — zmierzona.** Przerwy w sklejonych słowach (okna 20 s, zboczy_5):
+YT7AB „ACQCQDE” 2,5–3,6 u, II2ZME „73TUEE” 3,8 / 3,6 / 4,6 / 5,5 u, „QSO|DUP” 4,5,
+„HBV|SORRY” 4,9 u — przy przerwach liter tych stacji do 4 u (histogramy
+w `out/zbocza/slownik_szum_et.txt`). Z czasu się tego nie rozstrzygnie; to robi
+słownik. Ale słownik rozdzielał tylko między dwoma znanymi albo obok długiego
+znanego, a pojedyncze E/T (szum w przerwie albo „E E” na końcu łączności)
+znane nie są — jedno „E” przy „TU” trzymało całe „73TUEE” w kupie.
+Drugi powód: słów spoza słownika (DUP, SORRY, CIAO, imiona) — dopisanie DUP,
+SORRY, CIAO dało tylko +6 słów, nie dopisane.
+
+**Co pomogło.** Pojedyncze E/T wolno oddzielić od znanego słowa (2+ litery),
+ale do nieznanych liter przylegają tylko tam, gdzie odczyt miał spację, a AT,
+IN, IT (same litery szumu) tak nie odcinają. Okna 20 s, zgłoszenia SQ2MMX
+(50 nagrań): znane słowa 3020 -> 3088, 27 nagrań lepiej, 0 gorzej; zbiór testowy
+1384 / 1289 bez zmian. „73 TU EE”, „T CQ CQ DX DE”, „DL8LAS T”, „UA9AT AT”.
+Warianty po drodze: bez warunku spacji 3165 — ale „TAMPERE” -> „T AMP E R E”,
+„ANTENNA”, „STOJAN”, „JACEK” rozbite na kawałki; z warunkiem spacji 3104, w tym
+13 fałszywych „AT” z „MW0BFY ATT” (pile-up CR3DX); próg przerwy przed szumem
+3,5 u: 3056, 4,0 u: 3037 — „TU E E” bywa po 3 u, próg zabiera dobre podziały.
+`koloruj`: 3,4 -> 4,2 ms na 120 znaków (krok odbioru 250 ms).
+
+**Zostaje.** „TOM” -> „T OM” (imię złożone z E/T i znanego słowa — z liter nie
+do odróżnienia). Sklejenia z nieznanymi słowami: „OPSTOJAN”, „QTHIS”,
+„QSODUPURHBVSORRY” — słownik rozdziela tylko przy znanych z obu stron; przy
+przerwach słów 3–5 u jak liter rozstrzygnąć to może dopiero rytm stacji
+(przerwa słów tej stacji, nie u ogólne).
+
+**Gdzie mieszka.** `dsp/slownik.py`: `SZUM`, `LITERY_SZUMU`, stany `NIEZN`..`JAK_SZUM`
+w `podziel()`; pomiar `out/zbocza/slownik_szum_et.txt`.
