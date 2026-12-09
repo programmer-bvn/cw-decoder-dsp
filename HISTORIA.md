@@ -5269,3 +5269,28 @@ zostały w scratchpadzie.
 **Wniosek.** Słowa sklejone przy przerwie liter rozdzieli tylko wiedza, jakie to
 słowa: słownik (imiona operatorów, DUP, SORRY, CIAO — te trzy dały +6) albo
 model języka łączności. Czas tu już nic nie powie.
+
+### Biblioteka próbek — jeden format dla syntetyków i nagrań (10.12)
+
+**Decyzja (z operatorem, 10.12).** Odczyt to sieć zboczy + Viterbi, nie sieć
+liter — więc wspólną prawdą próbki jest przebieg klucza: sieć zboczy uczy się
+z niego (dźwięk -> klucz co 5 ms), Viterbi bierze z niego statystykę długości.
+Dotąd syntetyki istniały tylko jako tensory w częściach zbioru, a nagrań
+z pewną treścią nie było wcale. Teraz jeden format: dźwięk 8 kHz + klucz
+i granice znaków w sekundach + skąd wiadomo, że treść jest prawdziwa
+(generator / log / ciąg numerów / ręcznie). NIE tensory: front-end zmieniał się
+kilka razy (tor tonu, retune), biblioteka tensorów szłaby do kosza — tensor
+liczy się z próbki w locie.
+
+**Sprawdzone.** Klucz odtworzony z zapisanych czasów kontra miękki klucz
+generatora (30 nadań, 15–35 WPM): średnia różnica w ramce 0,0024, żadna ramka
+po złej stronie 0,5 — format nie gubi etykiety. 200 syntetyków (zakresy
+zboczy_5, 32 min), mediany długości: kropka 1,08 u, kreska 3,08, przerwa
+w znaku 0,92, między literami 4,16 (P95 7,55), między słowami 9,98 u — rozjazd
+ręki generatora; do porównania z nagraniami, gdy będą.
+
+**Gdzie mieszka.** `dsp/biblioteka.py` (format, czytaj, tensory_sieci,
+dlugosci), `tools/biblioteka.py` (syntetyczne, opis), `tools/przegladarka.py`
+(widmo + klucz + znaki + P sieci, odsłuch, oznaczanie wątpliwych). Korzeń
+biblioteki poza repozytorium: `W:\cw_probki`. Dalej: wymuszone dopasowanie
+Viterbiego do znanej treści -> pierwsza paczka rzeczywista (SN0HQ, nadania SN2B).
