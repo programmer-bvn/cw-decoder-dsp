@@ -21,7 +21,9 @@ Pola próbki: id, od, n (próbki w dzwiek.npy), sr; klucz [[wciśnięcie, puszcz
 i znaki [[znak, od, do]] w sekundach od początku próbki; tekst; u (jednostka, s),
 wpm, ton, snr_db; zrodlo, czas_utc; pewnosc — skąd wiadomo, że treść jest
 prawdziwa: "generator", "log" (log zawodów), "ciag" (ciąg numerów / stała
-formuła stacji), "reka" (przejrzane ręcznie); kanal — parametry generatora.
+formuła stacji), "reka" (przejrzane ręcznie); klucz_z — skąd CZASY klucza
+(generator / wyrownanie / reka); format — numer formatu; kanal — parametry
+generatora. Opis dla ludzi: docs/BIBLIOTEKA.md.
 Próbka ma dowolną długość (jedno nadanie, kilka sekund); okna sieci tnie
 tensory_sieci.
 """
@@ -39,6 +41,13 @@ from dsp import config as C, zbocza as Z
 
 SR = C.SR
 PEWNOSC = ("generator", "log", "ciag", "reka")
+# Skąd czasy klucza — osobno od pewności TREŚCI: w nagraniu treść może być pewna
+# (log), a czasy tylko dopasowane Viterbim do tej treści. Do statystyki długości
+# liczy się to inaczej niż klucz z generatora.
+KLUCZ_Z = ("generator", "wyrownanie", "reka")
+# Numer formatu w każdym wierszu (opis: docs/BIBLIOTEKA.md). Zmiana znaczenia pola =
+# nowy numer i czytanie obu; brak pola = 1 (paczki z 10.12, sprzed numeru).
+FORMAT = 1
 _SKALA = 32767.0
 
 
@@ -75,16 +84,20 @@ class Paczka:
                                         encoding="utf-8", newline="\n")
         self.ile = 0
 
-    def dodaj(self, audio: np.ndarray, klucz, znaki, tekst: str, pewnosc: str, **opis) -> None:
+    def dodaj(self, audio: np.ndarray, klucz, znaki, tekst: str, pewnosc: str,
+              klucz_z: str, **opis) -> None:
         if pewnosc not in PEWNOSC:
             raise ValueError(f"pewnosc {pewnosc!r} spoza {PEWNOSC}")
+        if klucz_z not in KLUCZ_Z:
+            raise ValueError(f"klucz_z {klucz_z!r} spoza {KLUCZ_Z}")
         a = np.asarray(audio, np.float32)
         szczyt = float(np.max(np.abs(a))) if a.size else 0.0
         if szczyt > 1.0:                   # int16 obcina; skala w opisie, żeby nic nie zginęło
             opis["skala"] = szczyt
             a = a / szczyt
         self._audio.append(np.round(a * _SKALA).astype(np.int16))
-        w = {"id": f"{self.k.name}/{self.ile:06d}", "od": self._od, "n": int(a.size), "sr": SR,
+        w = {"format": FORMAT, "id": f"{self.k.name}/{self.ile:06d}", "od": self._od,
+             "n": int(a.size), "sr": SR, "klucz_z": klucz_z,
              "klucz": [[round(float(x), 4), round(float(y), 4)] for x, y in klucz],
              "znaki": [[z, round(float(x), 4), round(float(y), 4)] for z, x, y in znaki],
              "tekst": tekst, "pewnosc": pewnosc, **opis}
@@ -121,6 +134,8 @@ def czytaj(katalog: Path):
         d = np.load(k / "dzwiek.npy", mmap_mode="r")
         for linia in open(k / "probki.jsonl", encoding="utf-8"):
             w = json.loads(linia)
+            if w.get("format", 1) > FORMAT:
+                raise ValueError(f"{k}: format {w['format']} nowszy niż ten kod ({FORMAT})")
             a = d[w["od"]:w["od"] + w["n"]].astype(np.float32) / _SKALA * float(w.get("skala", 1.0))
             yield Probka(w.pop("id"), a, w.pop("klucz"), w.pop("znaki"), w.pop("tekst"),
                          w.pop("pewnosc"), w)

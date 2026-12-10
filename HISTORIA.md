@@ -5294,3 +5294,33 @@ dlugosci), `tools/biblioteka.py` (syntetyczne, opis), `tools/przegladarka.py`
 (widmo + klucz + znaki + P sieci, odsłuch, oznaczanie wątpliwych). Korzeń
 biblioteki poza repozytorium: `W:\cw_probki`. Dalej: wymuszone dopasowanie
 Viterbiego do znanej treści -> pierwsza paczka rzeczywista (SN0HQ, nadania SN2B).
+
+
+## Log SN2B kontra nagranie — pierwszy prawdziwy Cabrillo (10.12)
+
+**Wersja:** —
+
+Objaw. Log SN2B z WAE DX CW (N1MM, 1417 QSO, 2288 wierszy QTC) przeczytany bez
+zmian w czytniku, ale pierwszy przebieg tools/log_zawodow: 397 QSO „brak numeru
+wysłanego w nagraniu” i 107 „ZNAK INNY” — za dużo, żeby to był sam dekoder.
+
+Przyczyna — sprawdzone na przykładach. (1) Nagranie to jeden odbiornik na jednym
+paśmie, a SN2B (multi-op, jeden nadajnik) robiła QSO na kilku: PY5IQ na 14012
+w minucie, gdy nagranie słyszy 7016. (2) Numer rozbity albo sklejony przez
+dekoder: „K2LNS 5NN 7 42”, „HNN210”. (3) „ZNAK INNY” to prawie zawsze samo
+„5NN 565” bez znaku albo niesłyszalny korespondent — znaku nie odczytano,
+a nie inny znak.
+
+Co pomogło. Pasmo z kolumny częstotliwości; QSO bez kotwicy na innym paśmie niż
+dopasowane QSO w +/-10 min = „inne pasmo” (196). Numery także z 2–3 sąsiednich
+słów razem i z ciągu cyfr na końcu słowa: kotwic 1050 -> 1096. Wynik:
+1221 QSO na paśmie nagrania, 1096 znalezionych (90%): 381 zgodne, 443 znak
+zgodny bez numeru odebranego, 129 znak podobny, 115 znaku nie odczytano;
+153 numeru nie odczytano. Zegar nagrania −20 s wobec logu (IQR 30 s — log ma
+pełne minuty). Wyniki jako CSV ze średnikiem i BOM (Excel dwuklikiem).
+
+Zostaje. QTC nieporównane. QSO z numerem dokładnie 599 bez kotwicy (RST).
+
+Gdzie mieszka. tools/log_zawodow.py: pasmo, pasmo_nagrania, numery. Wyniki
+poza repozytorium: W:\nagrania_cw\SN0HQ\porownanie (nagrania cudze, tylko do
+użytku wewnętrznego).

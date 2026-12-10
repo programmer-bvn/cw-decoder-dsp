@@ -52,7 +52,7 @@ def syntetyczne(katalog: Path, ile: int, seed: int, zakresy: str) -> None:
             znaki = [(bez[t], a / C.SR, b / C.SR) for t, a, b in meta.pop("znaki", [])]
             kanal = {x: y for x, y in meta.items()
                      if not isinstance(y, (np.ndarray, list, tuple)) and x not in ("spans",)}
-            p.dodaj(audio, klucz, znaki, tekst, "generator", u=u, wpm=meta.get("wpm", wpm),
+            p.dodaj(audio, klucz, znaki, tekst, "generator", "generator", u=u, wpm=meta.get("wpm", wpm),
                     ton=meta.get("tone"), snr_db=meta.get("snr_db"), zrodlo="generator",
                     czas_utc=None, kanal=kanal)
     print(f"{katalog}: {ile} próbek")
