@@ -40,7 +40,9 @@ import numpy as np
 from dsp import config as C, zbocza as Z
 
 SR = C.SR
-PEWNOSC = ("generator", "log", "ciag", "reka")
+# "odczyt" (10.12): treść z odczytu dekodera, nieprzesłuchana — do statystyki
+# rytmu, gdy słowa potwierdza słownik (pole "znane"); nie jako prawda o treści
+PEWNOSC = ("generator", "log", "ciag", "reka", "odczyt")
 # Skąd czasy klucza — osobno od pewności TREŚCI: w nagraniu treść może być pewna
 # (log), a czasy tylko dopasowane Viterbim do tej treści. Do statystyki długości
 # liczy się to inaczej niż klucz z generatora.
