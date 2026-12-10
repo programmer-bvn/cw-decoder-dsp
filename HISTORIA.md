@@ -5324,3 +5324,55 @@ Zostaje. QTC nieporównane. QSO z numerem dokładnie 599 bez kotwicy (RST).
 Gdzie mieszka. tools/log_zawodow.py: pasmo, pasmo_nagrania, numery. Wyniki
 poza repozytorium: W:\nagrania_cw\SN0HQ\porownanie (nagrania cudze, tylko do
 użytku wewnętrznego).
+
+
+## Pierwsze paczki rzeczywiste: SN2B i korespondenci, wyrównanie do logu (10.12)
+
+**Wersja:** —
+
+Cel. Biblioteka próbek (docs/BIBLIOTEKA.md) potrzebuje nagrań z pewną treścią
+i czasami klucza. Treść daje log Cabrillo SN2B (WAE DX CW 08–09.08.2026),
+czasy — wyrównanie: Viterbi ze znaną treścią (dsp/wyrownanie.py), granice
+długości szersze niż w odczycie, wynik porównany z odczytem swobodnym.
+
+Sprawdzenie na syntetykach (40 próbek, 10.12): 40/40 wyrównane, błąd czasu
+klucza mediana 2,5 ms, p95 5,6 ms (ramka 5 ms). Treść odwrócona: wynik gorszy
+od swobodnego o 0,06–0,80 na ramkę, dobra treść −0,06..+0,05 — próg −0,05.
+Bramka taktu (analiza.bramka_taktu) psuje wyrównanie (błędy do sekund) —
+wyrównanie bierze surowe P sieci.
+
+Co wyszło (tools/paczka_zawodow, 4+4 procesy, ok. 65 min):
+- stacja (SN2B): 964 próbki z 1068 QSO znalezionych w nagraniu (90%), 92 min.
+  Pierwszy przebieg 786 — 169 ze 192 słabych dopasowań to „5NN1189”: między
+  raportem a numerem przerwa liter, nie słów; dodany wariant sklejony.
+- korespondenci (odpowiedź po numerze stacji, osobne okno i przygotowanie):
+  312 próbek (29%), 20 min. Reszta niesłyszalna — SN2B od razu daje
+  „TU SN2B”, odpowiedź pod spodem słaba (zgodne z 443 QSO „numer nie słychać”).
+
+Rozkłady długości [u], mediana (p5–p95) — out/biblioteka/rozklady_sn2b.txt:
+
+    |               | kropka          | kreska         | przerwa liter  | przerwa słów    |
+    | SN2B          | 1,00 (0,87–1,12)| 3,00 (2,62–3,25)| 2,95 (2,55–3,12)| 6,98 (6,50–11,0)|
+    | korespondenci | 1,00 (0,81–1,16)| 3,00 (2,71–3,33)| 3,00 (2,50–4,00)| 6,10 (5,00–8,58)|
+    | syntetyki     | 1,09 (0,82–1,39)| 3,09 (2,81–3,38)| 4,25 (2,90–7,69)| 9,97 (6,98–18,2)|
+    | Viterbi       | 1 (0,4–2)       | 3 (2–5)        | 3,5 (2–6)      | 7 (5–12)        |
+
+Wnioski (pomiar, nie wdrożone). (1) Syntetyki mają przerwy liter i słów dużo
+dłuższe niż operatorzy z zawodów: litery mediana 4,25 u wobec 3,0, słowa
+10 u wobec 6–7. (2) U korespondentów przerwa słów schodzi do 5,0 u (p5),
+czyli na dolną granicę PS w Viterbim — część przerw słów odczyt bierze za
+przerwy liter. To ten sam kierunek co sklejanie słów w zgłoszeniach
+(„IK8JAH5NN”, HISTORIA 08.12). Hipoteza: tablica Viterbiego i generator
+dostrojone do bazy dałyby mniej sklejeń — do sprawdzenia na zbiorze testowym
+i zgłoszeniach, nie na tych samych próbkach. (3) Zawody to głównie klucze
+komputerowe (SN2B równo 30 WPM); ręki i bugów tu mało — na nie potrzebne
+inne źródła (zgłoszenia, nagrania własne).
+
+Decyzja operatora (10.12): w próbce dźwięk PO przygotowaniu (ton na środek,
+obce skasowane, wzmocnienie) — tak jak widzi go sieć; oryginał przez pole
+zrodlo (plik i sekunda).
+
+Gdzie mieszka. dsp/wyrownanie.py, tools/paczka_zawodow.py (--kto stacja |
+korespondent, --scal). Paczki poza repozytorium (nagrania cudze, tylko do
+użytku wewnętrznego): W:\cw_probki\rzeczywiste\sn2b_wae_2026,
+sn2b_wae_2026_korespondenci.

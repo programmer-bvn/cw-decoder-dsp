@@ -144,11 +144,27 @@ ją przesunąć. U nas:
 Nagrania cudze (SN0HQ, KiwiSDR) zostają w `W:\cw_probki`, poza repozytorium —
 tylko do użytku wewnętrznego.
 
+## Stan (10.12)
+
+| paczka | próbek | czas | skąd |
+|---|---|---|---|
+| `syntetyczne/nazwa` | 1000 | 166 min | generator, seed 1 |
+| `rzeczywiste/sn2b_wae_2026` | 964 | 92 min | nadania SN2B, treść z logu, 90% QSO |
+| `rzeczywiste/sn2b_wae_2026_korespondenci` | 312 | 20 min | odpowiedzi korespondentów, 29% QSO (reszta niesłyszalna) |
+
+Wyrównanie (`dsp/wyrownanie.py`) sprawdzone na syntetykach: błąd czasu
+klucza mediana 2,5 ms, p95 5,6 ms.
+
+Pierwsze porównanie długości (HISTORIA, 10.12; `out/biblioteka/rozklady_sn2b.txt`):
+syntetyki mają przerwy między literami i słowami dużo dłuższe niż operatorzy
+z zawodów (litery 4,25 u wobec 3,0; słowa 10 u wobec 6–7), a u korespondentów
+przerwa słów schodzi do 5 u — na dolną granicę Viterbiego.
+
 ## Co dalej
 
-1. **Wyrównanie** — Viterbi ze znaną treścią i szerokimi granicami długości
-   wyznacza czasy klucza w nagraniu (`klucz_z = wyrownanie`).
-2. **Pierwsza paczka rzeczywista** z SN2B: 1096 QSO z logu znalezionych
-   w nagraniu; najpierw nadania samej SN2B („5NN 115” — numer z logu).
-3. **Porównanie rozkładów**: długości kropek, kresek i przerw — syntetyki,
-   prawdziwi operatorzy z zawodów i tablica obecnego Viterbiego.
+1. Strojenie tablicy Viterbiego i generatora do bazy — sprawdzane na zbiorze
+   testowym i zgłoszeniach, nie na tych samych próbkach.
+2. Ręka i bugi: zawody to głównie klucze komputerowe. Potrzebne paczki ze
+   zgłoszeń i nagrań własnych (`pewnosc = reka`).
+3. Trening sieci zboczy na mieszance syntetyków i paczek rzeczywistych
+   (`tensory_sieci`).
