@@ -1,8 +1,11 @@
 """PACZKA Z ZAWODÓW — próbki do biblioteki z nagrania i logu Cabrillo (10.12).
 
-Pierwsza paczka rzeczywista (docs/BIBLIOTEKA.md): nadania stacji nagrywającej
-(SN2B, WAE DX CW 08–09.08.2026). Treść z logu — znak korespondenta i numer
-wysłany („K1LZ 5NN 115”) — czasy klucza z wyrównania (dsp/wyrownanie.py).
+Paczki rzeczywiste (docs/BIBLIOTEKA.md) z WAE DX CW 08–09.08.2026 (SN2B):
+--kto stacja: nadania stacji nagrywającej — znak korespondenta i numer wysłany
+(„K1LZ 5NN 115”); SN2B kluczuje komputer, równo 30 WPM.
+--kto korespondent: odpowiedzi korespondentów — numer odebrany z logu
+(„5NN 0050”); tu są prawdziwe ręce, bugi, różne tempa i siły sygnału.
+Czasy klucza z wyrównania (dsp/wyrownanie.py).
 
 Dla każdego QSO, które tools/log_zawodow znalazł w nagraniu (kotwica: numer
 wysłany w stenogramie):
@@ -46,15 +49,20 @@ PRZED_S, PO_S = 3.0, 30.0       # okno wokół początku wiersza stenogramu
 PRZERWA_NADANIA = 12.0          # u — dłuższa przerwa kończy nadanie (przerwa słów ~7 u)
 MARGINES_S = 0.4                # cisza dookoła nadania w próbce
 PROG_JAKOSCI = -0.05            # em(wyrównane) - em(swobodne) na ramkę
+KOR_PO_STACJI_S = 0.15          # okno korespondenta: od końca numeru stacji
+KOR_OKNO_S = 8.0                # „5NN 0050” przy 20 WPM ~3 s + zwłoka odpowiedzi
 
 
-def warianty(znak: str, nr: int) -> list[str]:
+def warianty(przed: list[str], nr: int) -> list[str]:
+    """Treści do wyrównania: [słowo przed] [5NN|599] numer [numer]. Numer
+    pełny, z zerami z przodu (3 i 4 cyfry — korespondenci dają „0012”),
+    skrócony (T=0, N=9, zera z przodu jako T)."""
     nry = set()
-    for s in {str(nr), f"{nr:03d}"}:
+    for s in {str(nr), f"{nr:03d}", f"{nr:04d}"}:
         nry |= {s, s.replace("0", "T"), s.replace("9", "N"), s.replace("0", "T").replace("9", "N"),
                 "T" * (len(s) - len(s.lstrip("0"))) + s.lstrip("0")}
     wyn = []
-    for n, r, z, dwa in itertools.product(sorted(nry), ("5NN", "599", ""), (znak, ""), (False, True)):
+    for n, r, z, dwa in itertools.product(sorted(nry), ("5NN", "599", ""), przed, (False, True)):
         wyn.append(" ".join(x for x in (z, r, n, n if dwa else "") if x))
     return sorted(set(wyn))
 
@@ -105,24 +113,20 @@ def slowa_nadania(znaki: list, nr: int, u: float):
     return None
 
 
-def probka(a: np.ndarray, sr: int, t_wiersza: float, q, model):
-    """Okno nagrania (od t_wiersza - PRZED_S) -> słownik próbki albo (None, powód)."""
-    s0 = max(0, int((t_wiersza - PRZED_S) * sr))
-    okno = a[s0:s0 + int((PRZED_S + PO_S) * sr)]
-    if okno.size < sr * 5:
-        return None, "okno poza plikiem"
+def _odczyt(okno: np.ndarray, model):
+    """Okno dźwięku -> (przygotowany dźwięk, ton, P, u, odcinki swobodne) albo None."""
     przyg, ton = odczyt.przygotuj(okno)
     p = Z.przebieg_sieci(przyg, model)
     kand = [V.jednostka_cepstrum(p)[0], odczyt.jednostka_grzebienia(p)]
     r = PS._najlepszy(p, kand, odczyt.jednostka_okresu(p))
     if r is None:
-        return None, "brak jednostki"
-    u, odc = r[0], r[1]
-    nr = int(q.nr_w)
-    g = slowa_nadania(PS._znaki(odc), nr, u)
-    if g is None:
-        return None, "numeru nie ma w odczycie okna"
-    slowa, j = g
+        return None
+    return przyg, ton, p, r[0], r[1]
+
+
+def _dopasuj(p: np.ndarray, u: float, slowa: list, j: int, nr: int, przed: list[str]):
+    """Słowa nadania z numerem na pozycji j -> najlepsze wyrównanie treści
+    (od, do, tekst, klucz, znaki, jakość, odczyt swobodny) albo powód odrzucenia."""
     koniec_p = p.size * V.DT
     # SN2B 10.12: w nadaniu bywa więcej niż treść z logu („KC1XX E E KC1XX 5NN 013”,
     # „E” z szumu na brzegu) — próby od każdego z 4 słów przed numerem, koniec na
@@ -130,17 +134,16 @@ def probka(a: np.ndarray, sr: int, t_wiersza: float, q, model):
     konce = [j] + ([j + 1] if j + 1 < len(slowa) and L.liczba(slowa[j + 1][0]) == nr else [])
     naj = None
     for i0, i1 in itertools.product(range(max(0, j - 3), j + 1), konce):
-        przed = slowa[i0 - 1][2] if i0 else 0.0
+        przerwa_przed = slowa[i0 - 1][2] if i0 else 0.0
         po = slowa[i1 + 1][1] if i1 + 1 < len(slowa) else koniec_p
-        od = max(0.0, slowa[i0][1] - min(MARGINES_S, (slowa[i0][1] - przed) / 2))
+        od = max(0.0, slowa[i0][1] - min(MARGINES_S, (slowa[i0][1] - przerwa_przed) / 2))
         do = min(koniec_p, slowa[i1][2] + min(MARGINES_S, (po - slowa[i1][2]) / 2))
-        pa, pb = int(round(od / V.DT)), int(round(do / V.DT))
-        pp = p[pa:pb]
+        pp = p[int(round(od / V.DT)):int(round(do / V.DT))]
         _, odc_sw = V.dekoduj(pp, u)
         em_sw = _em(pp, [(a0 * V.DT, b0 * V.DT) for n, a0, b0 in odc_sw if n in ("K1", "K3")])
         swob = "".join(z for z, *_ in PS._znaki(odc_sw)).strip()
         lepszy = None
-        for t in warianty(q.znak, nr):
+        for t in warianty(przed, nr):
             w = W.wyrownaj(pp, u, t)
             if w is not None and (lepszy is None or w[0] > lepszy[1][0]):
                 lepszy = (t, w)
@@ -153,14 +156,61 @@ def probka(a: np.ndarray, sr: int, t_wiersza: float, q, model):
         if naj is None or klucz_wyb > naj[0]:
             naj = (klucz_wyb, od, do, tekst, klucz, znaki, jak, swob)
     if naj is None:
-        return None, "żaden wariant się nie mieści"
+        return "żaden wariant się nie mieści"
     _, od, do, tekst, klucz, znaki, jakosc, swob = naj
     if jakosc < PROG_JAKOSCI:
-        return None, f"słabe dopasowanie {jakosc:+.3f} ({tekst} / {swob})"
-    audio = przyg[int(round(od * sr)):int(round(do * sr))]
-    return dict(audio=audio, klucz=klucz, znaki=znaki, tekst=tekst, u=u, wpm=1.2 / u,
-                ton=ton, jakosc=round(jakosc, 4), swobodny=swob,
-                od_s=round(s0 / sr + od, 3)), "ok"
+        return f"słabe dopasowanie {jakosc:+.3f} ({tekst} / {swob})"
+    return od, do, tekst, klucz, znaki, jakosc, swob
+
+
+def _wynik(przyg, ton, u, s0, sr, d):
+    od, do, tekst, klucz, znaki, jakosc, swob = d
+    return dict(audio=przyg[int(round(od * sr)):int(round(do * sr))], klucz=klucz, znaki=znaki,
+                tekst=tekst, u=u, wpm=1.2 / u, ton=ton, jakosc=round(jakosc, 4), swobodny=swob,
+                od_s=round(s0 / sr + od, 3))
+
+
+def probka(a: np.ndarray, sr: int, t_wiersza: float, q, model, kto: str = "stacja"):
+    """Okno nagrania (od t_wiersza - PRZED_S) -> (słownik próbki | None, powód).
+    kto="stacja": nadanie stacji nagrywającej („K1LZ 5NN 115”, numer wysłany);
+    kto="korespondent": odpowiedź korespondenta po numerze stacji („5NN 0050”,
+    numer odebrany)."""
+    s0 = max(0, int((t_wiersza - PRZED_S) * sr))
+    okno = a[s0:s0 + int((PRZED_S + PO_S) * sr)]
+    if okno.size < sr * 5:
+        return None, "okno poza plikiem"
+    r = _odczyt(okno, model)
+    if r is None:
+        return None, "brak jednostki"
+    przyg, ton, p, u, odc = r
+    g = slowa_nadania(PS._znaki(odc), int(q.nr_w), u)
+    if g is None:
+        return None, "numeru stacji nie ma w odczycie okna"
+    slowa, j = g
+    if kto == "stacja":
+        d = _dopasuj(p, u, slowa, j, int(q.nr_w), [q.znak, ""])
+        return (None, d) if isinstance(d, str) else (_wynik(przyg, ton, u, s0, sr, d), "ok")
+    # Korespondent: osobne okno od końca numeru stacji, przygotowanie od nowa —
+    # w oknie stacji ton i kasowanie obcych ustawiają się na stację nagrywającą
+    # (głośną), a korespondent jest dla nich „obcy”
+    s1 = s0 + int((slowa[j][2] + KOR_PO_STACJI_S) * sr)
+    okno = a[s1:s1 + int(KOR_OKNO_S * sr)]
+    if okno.size < sr * 3:
+        return None, "okno korespondenta poza plikiem"
+    r = _odczyt(okno, model)
+    if r is None:
+        return None, "brak jednostki korespondenta"
+    przyg, ton, p, u, odc = r
+    try:
+        nr_o = int(q.nr_o)
+    except ValueError:
+        return None, f"numer odebrany nie jest liczbą ({q.nr_o})"
+    g = slowa_nadania(PS._znaki(odc), nr_o, u)
+    if g is None:
+        return None, "numeru korespondenta nie ma w odczycie"
+    slowa, j = g
+    d = _dopasuj(p, u, slowa, j, nr_o, ["", "TU", "R"])
+    return (None, d) if isinstance(d, str) else (_wynik(przyg, ton, u, s1, sr, d), "ok")
 
 
 def main() -> None:
@@ -172,6 +222,8 @@ def main() -> None:
     ap.add_argument("--czesc", default="1/1")
     ap.add_argument("--ile", type=int, default=0, help="tylko tyle QSO (próba)")
     ap.add_argument("--scal", action="store_true", help="sklej paczki części w --wyjscie")
+    ap.add_argument("--kto", choices=("stacja", "korespondent"), default="stacja",
+                    help="nadania stacji nagrywającej albo odpowiedzi korespondentów")
     arg = ap.parse_args()
     if arg.scal:
         return scal(arg.wyjscie)
@@ -188,7 +240,8 @@ def main() -> None:
     from dsp.siec_numpy import SiecNumpy
     model = SiecNumpy(MODEL)
     znak_st = nagl.get("CALLSIGN", "?")
-    opis = (f"rzeczywiste: nadania {znak_st}, {nagl.get('CONTEST', '?')}, log {arg.log.name}, "
+    kogo = znak_st if arg.kto == "stacja" else f"korespondentów {znak_st} (odpowiedź po numerze stacji)"
+    opis = (f"rzeczywiste: nadania {kogo}, {nagl.get('CONTEST', '?')}, log {arg.log.name}, "
             f"nagranie {arg.mp3}; treść z logu (pewnosc=log), czasy klucza z wyrównania "
             f"(dsp/wyrownanie.py, klucz_z=wyrownanie); dźwięk po odczyt.przygotuj (ton -> "
             f"{V.C.TONE_CENTER:.0f} Hz, obce skasowane, wzmocnienie) — jak go widzi sieć; "
@@ -210,7 +263,7 @@ def main() -> None:
             else:
                 t = kw.czas.minute * 60 + kw.czas.second
                 try:
-                    w, powod = probka(a, 8000, t, q, model)
+                    w, powod = probka(a, 8000, t, q, model, arg.kto)
                 except Exception as e:            # jedno QSO nie zatrzymuje całości
                     w, powod = None, f"BŁĄD {type(e).__name__}: {e}"
             klucz_powodu = powod.split(" (")[0].split(" +")[0].split(" -")[0]
@@ -223,7 +276,7 @@ def main() -> None:
                 pacz.dodaj(w["audio"], w["klucz"], w["znaki"], w["tekst"], "log", "wyrownanie",
                            u=w["u"], wpm=round(w["wpm"], 2), ton=w["ton"], snr_db=None,
                            zrodlo=f"{plik} {w['od_s'] // 60:02.0f}:{w['od_s'] % 60:04.1f}",
-                           czas_utc=czas.strftime("%Y-%m-%dT%H:%M:%S"), stacja=znak_st,
+                           czas_utc=czas.strftime("%Y-%m-%dT%H:%M:%S"), stacja=znak_st if arg.kto == "stacja" else q.znak,
                            qso_log=q.nr_wiersza, jakosc=w["jakosc"], swobodny=w["swobodny"])
             if (i + 1) % 25 == 0:
                 print(f"{i + 1}/{len(znal)}  próbek {pacz.ile}  {time.time() - t_start:.0f} s", flush=True)
@@ -235,7 +288,9 @@ def main() -> None:
 
 
 def scal(cel: Path) -> None:
-    czesci = sorted(p for p in cel.parent.glob(f"{cel.name}_*") if (p / "probki.jsonl").exists())
+    # tylko <nazwa>_<liczba>: „sn2b_wae_2026_*” łapało też „sn2b_wae_2026_korespondenci_1”
+    czesci = sorted(p for p in cel.parent.glob(f"{cel.name}_*")
+                    if p.name[len(cel.name) + 1:].isdigit() and (p / "probki.jsonl").exists())
     opis = (czesci[0] / "OPIS.txt").read_text(encoding="utf-8").split("\n", 1)[1].replace(
         ", część ", ", scalone z części; było: część ") if czesci else ""
     wsz = []
