@@ -138,7 +138,7 @@ ją przesunąć. U nas:
 | syntetyczne | `tools/biblioteka.py syntetyczne` (radio.receive) | generator | generator |
 | zawody SN2B | nagrania SN0HQ + log Cabrillo; nadania SN2B (numer wysłany) i korespondentów | log | wyrownanie |
 | beacony NCDXF | KiwiSDR, znak z rozkładu nadawania | ciag | wyrownanie |
-| zgłoszenia | nagrania od użytkowników, przesłuchane | reka | wyrownanie |
+| zgłoszenia | nagrania od użytkowników; odczyt ze słownikiem, po przesłuchaniu `reka` | odczyt / reka | wyrownanie |
 | własne (`probki/`) | IC-7300, IC-746, TS-520 | reka | wyrownanie |
 
 Nagrania cudze (SN0HQ, KiwiSDR) zostają w `W:\cw_probki`, poza repozytorium —
@@ -151,6 +151,7 @@ tylko do użytku wewnętrznego.
 | `syntetyczne/nazwa` | 1000 | 166 min | generator, seed 1 |
 | `rzeczywiste/sn2b_wae_2026` | 964 | 92 min | nadania SN2B, treść z logu, 90% QSO |
 | `rzeczywiste/sn2b_wae_2026_korespondenci` | 312 | 20 min | odpowiedzi korespondentów, 29% QSO (reszta niesłyszalna) |
+| `rzeczywiste/zgloszenia_2026` | 1228 | 106 min | zgłoszenia (ręka, pile-upy), treść z odczytu (`pewnosc = odczyt`); 1036 z wszystkimi słowami znanymi |
 
 Wyrównanie (`dsp/wyrownanie.py`) sprawdzone na syntetykach: błąd czasu
 klucza mediana 2,5 ms, p95 5,6 ms.
@@ -164,7 +165,7 @@ przerwa słów schodzi do 5 u — na dolną granicę Viterbiego.
 
 1. Strojenie tablicy Viterbiego i generatora do bazy — sprawdzane na zbiorze
    testowym i zgłoszeniach, nie na tych samych próbkach.
-2. Ręka i bugi: zawody to głównie klucze komputerowe. Potrzebne paczki ze
-   zgłoszeń i nagrań własnych (`pewnosc = reka`).
+2. Przesłuch próbek ze zgłoszeń (przeglądarka) — `odczyt` -> `reka`;
+   odłożenie części zgłoszeń do oceny, zanim cokolwiek się na nich uczy.
 3. Trening sieci zboczy na mieszance syntetyków i paczek rzeczywistych
    (`tensory_sieci`).

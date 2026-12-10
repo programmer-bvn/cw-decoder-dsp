@@ -5376,3 +5376,37 @@ Gdzie mieszka. dsp/wyrownanie.py, tools/paczka_zawodow.py (--kto stacja |
 korespondent, --scal). Paczki poza repozytorium (nagrania cudze, tylko do
 użytku wewnętrznego): W:\cw_probki\rzeczywiste\sn2b_wae_2026,
 sn2b_wae_2026_korespondenci.
+
+
+## Paczka ze zgłoszeń: rytm prawdziwych rąk, treść z odczytu (10.12)
+
+**Wersja:** —
+
+Cel. Paczki z zawodów (SN2B, korespondenci) to klucze komputerowe — ręki
+i bugów w nich prawie nie ma. Zgłoszenia (56 nagrań, ok. 9 h, prawie wszystko
+SQ2MMX) mają pile-upy, słabe stacje i QSO ręczne, ale nikt nie spisał treści.
+
+Co zrobione. tools/paczka_zgloszen: odczyt jak w programie (bramka taktu,
+okna 20 s, słownik z echem znaku zgłaszającego), nadanie = słowa z przerwami
+< 2 s (najwyżej 15 s), nieznane słowa z brzegów odcinane (szum „N9 O T”,
+„T G ( I”), czasy klucza z wyrównania na surowym P. Nowa pewność treści
+„odczyt” (dsp/biblioteka.PEWNOSC) — treść nieprzesłuchana; pole „znane”
+(ile słów potwierdza słownik) i „w_ocenie” (te same nagrania są w ocenie
+słownika — trening na nich wymaga osobnego zbioru do oceny).
+
+Wynik: 1228 próbek (106 min) z 2271 nadań; odrzucone: 1043 sam szum E/T bez
+znanego słowa, 143 słabe dopasowanie, 99 znaki nieznane. Wszystkie słowa
+znane: 1036 próbek (76 min). Treść ma błędy odczytu, których słownik nie
+łapie — słowo w kształcie znaku jest „znane” („EQ2MMX”, „EM35UAE”).
+
+Rozkłady [u], mediana (p5–p95), próbki z wszystkimi słowami znanymi:
+kropka 1,02 (0,83–1,18), kreska 3,00 (2,69–3,46), przerwa liter 3,02
+(2,40–4,69), przerwa słów 6,72 (3,98–13,6). Przerwa słów schodzi do 4 u
+— to dolna granica PS w wyrównaniu, więc prawdziwy dół może być niżej;
+Viterbi odczytu zaczyna PS od 5 u. Uwaga, krąg: spacje w treści dał słownik,
+więc krótkie przerwy słów to także słowa przez niego rozdzielone — pomiar
+mówi, jakie przerwy słów występują, nie ile ich odczyt gubi.
+
+Gdzie mieszka. tools/paczka_zgloszen.py; paczka poza repozytorium
+(W:\cw_probki\rzeczywiste\zgloszenia_2026); rozkłady wszystkich paczek:
+out/biblioteka/rozklady_sn2b.txt.
