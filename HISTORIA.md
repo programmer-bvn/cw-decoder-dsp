@@ -5203,7 +5203,7 @@ Dalej: przełącznik w oknie aplikacji, potem wydanie.
 
 ### „73TUEE”, „TCQCQDXDE” — E/T z szumu odcinane od znanych słów (zgłoszenia SQ2MMX, 08.12)
 
-**Wersja:** po 0.9.9 (nie wydane)
+**Wersja:** — (po 0.9.9)
 
 **Objaw.** Sześć zgłoszeń SQ2MMX z 08.12 (0.9.9, FTDX10): słowa sklejone bez
 odstępów — w surowym odczycie „CQCQDEYT7AB”, „QSODUPURHBVSORRY”, w oknie ze
