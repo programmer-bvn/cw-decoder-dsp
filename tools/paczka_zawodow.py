@@ -64,6 +64,10 @@ def warianty(przed: list[str], nr: int) -> list[str]:
     wyn = []
     for n, r, z, dwa in itertools.product(sorted(nry), ("5NN", "599", ""), przed, (False, True)):
         wyn.append(" ".join(x for x in (z, r, n, n if dwa else "") if x))
+        # SN2B 10.12: 211 z 1068 nadań odrzuconych, bo odczyt swobodny widział
+        # „5NN1189” — między raportem a numerem przerwa liter, nie słów
+        if r:
+            wyn.append(" ".join(x for x in (z, r + n, n if dwa else "") if x))
     return sorted(set(wyn))
 
 
