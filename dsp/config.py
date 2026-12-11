@@ -282,6 +282,15 @@ WAGA_ZAKRES = (-0.1, 0.5)
 # 1,56 t, a okno FFT 64 ms skraca przerwę w obrazie o ~0,7 t przy 14 WPM:
 # znaki się sklejały (operator, „JVD" w partii 2, 13.10).
 GAP_MIN_T = 3.0
+# RYTM Z PASMA (11.12, decyzja operatora: mieszanka) — dla klipów z rytm_pasma
+# (zakresy RYTM_PASMA, udział klipów): przerwa = wzorzec x exp(N(mu, sigma)).
+# Z biblioteki próbek (HISTORIA 10.12; SN2B, korespondenci, zgłoszenia):
+# litery 3,0 u (p5 2,4, p95 4,7), słowa 6,1-6,7 u (p5 4,0, p95 ~13).
+# Generator do 11.12: litery 4,25 u, słowa 10 u — rytm „klawiatury” zostaje
+# w pozostałych klipach (GAP_JITTER).
+RYTM_LITERY = (0.0, 0.15)            # ln(x/3): mediana 3,0, p5 2,35, p95 3,8
+RYTM_SLOWA = (-0.07, 0.25)           # ln(x/7): mediana 6,5, p5 4,3, p95 9,8
+RYTM_GAP_MIN_T = 2.4                 # krócej — klejenie (13.10: „JVD” przy 1,8 t)
 
 # --- Zapadanie zasilania nadajnika: CHIRP i spadek amplitudy --------------
 # Naduszenie klucza obciąża zasilacz, kondensator się rozładowuje, napięcie

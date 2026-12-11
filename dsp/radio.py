@@ -554,6 +554,13 @@ def receive(text: str, rng: np.random.Generator,
         # bez dryfu; antena 68%). Skalowanie bez dodatkowego losowania.
         if "DRYF_SKALA" in zak_:
             nad["drift_hz"] *= float(zak_["DRYF_SKALA"])
+        # RYTM_PASMA (11.12): udział klipów z rytmem przerw jak na pasmie
+        # (morse.keying_envelope, config.RYTM_*); w pozostałych GAP_JITTER jak było.
+        # Losowanie tylko z kluczem — stare wersje zbioru losują jak dotąd.
+        if realism and "RYTM_PASMA" in zak_ and rng.random() < zak_["RYTM_PASMA"]:
+            nad["gap_jitter"] = 0.0
+            nad["rytm_pasma"] = True
+            meta["rytm_pasma"] = 1.0
         fist, fist_drift, gap_jit = (nad["fist"], nad["fist_drift"],
                                      nad["gap_jitter"])
         drift, chirp, sag, hum = (nad["drift_hz"], nad["chirp_hz"],

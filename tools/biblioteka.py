@@ -33,10 +33,13 @@ def tekst_losowy(rng: np.random.Generator) -> str:
     return " ".join(slowa)
 
 
-def syntetyczne(katalog: Path, ile: int, seed: int, zakresy: str) -> None:
+def syntetyczne(katalog: Path, ile: int, seed: int, zakresy: str, rytm: float = 0.0) -> None:
     rng = np.random.default_rng(seed)
     zak = ZAKRESY[zakresy]
-    with B.Paczka(katalog, f"syntetyczne: generator radio.receive, zakresy {zakresy}, seed {seed}, {ile} próbek") as p:
+    if rytm > 0:                         # 11.12: udział próbek z rytmem przerw z pasma
+        zak = {**zak, "RYTM_PASMA": rytm}
+    with B.Paczka(katalog, f"syntetyczne: generator radio.receive, zakresy {zakresy}, rytm {rytm}, "
+                           f"seed {seed}, {ile} próbek") as p:
         for _ in range(ile):
             tekst = tekst_losowy(rng)
             wpm = float(rng.uniform(*C.TEMPO_ZAKRES))
@@ -84,11 +87,12 @@ def main() -> None:
     s.add_argument("--ile", type=int, default=1000)
     s.add_argument("--seed", type=int, default=1)
     s.add_argument("--zakresy", default="5", choices=sorted(ZAKRESY))
+    s.add_argument("--rytm", type=float, default=0.0, help="udział próbek z rytmem przerw z pasma")
     o = sp.add_parser("opis")
     o.add_argument("katalog", type=Path)
     a = ap.parse_args()
     if a.co == "syntetyczne":
-        syntetyczne(a.katalog, a.ile, a.seed, a.zakresy)
+        syntetyczne(a.katalog, a.ile, a.seed, a.zakresy, a.rytm)
     else:
         opis(a.katalog)
 

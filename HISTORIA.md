@@ -5444,3 +5444,42 @@ E/T w szumie jako osobne słowa (bez bramki szum daje 20 -> 26 zn/min na
 nośnej — z bramką bez zmian).
 
 Gdzie mieszka. dsp/viterbi.ODCINKI (PL, PS); ODCINKI_CIEZKIE pochodzi z niej.
+
+
+## Rytm przerw z pasma w generatorze — mieszanka (11.12)
+
+**Wersja:** —
+
+Objaw. Biblioteka próbek (HISTORIA 10.12): generator robi przerwy liter
+mediana 4,25 u (p95 8,0), słów 10 u (p95 18), a na pasmie litery 3,0 u
+(p5 2,4), słowa 6,1–6,7 u (p5 4,0). Sieć zboczy uczyła się luźniejszego
+nadawania niż to, które czyta.
+
+Skąd tak było. Decyzje operatora: 13.10 przerwa międzyznakowa od 3 t w górę
+(„jak ktoś klei, to źle nadaje”), 17.10 do 10 t (klawiatura) — GAP_JITTER
+0…2,33 na klip, w klipie 0…tyle na przerwę, tylko w górę.
+
+Decyzja operatora 11.12: mieszanka. Część klipów (RYTM_PASMA, w nocy 0,75)
+z rytmem z pasma: przerwa = wzorzec × exp(N(mu, sigma)) — litery (0; 0,15),
+słowa (−0,07; 0,25), nie krócej niż 2,4 t (RYTM_GAP_MIN_T; 1,8 t z „JVD”
+dalej wykluczone). Reszta klipów jak dotąd (klawiatura).
+
+Pomiar (300 próbek, seed 7, tools/biblioteka syntetyczne, p5/p25/mediana/p75/p95):
+
+    |                    | przerwa liter                | przerwa słów                  |
+    | dotąd              | 2,91 3,34 4,22 5,57 8,00     | 6,99 8,13 10,2 13,8 18,3      |
+    | mieszanka 0,75     | 2,25 2,70 3,06 3,56 5,61     | 4,32 5,58 7,02 8,54 12,9      |
+    | zgłoszenia (pasmo) | 2,40 2,89 3,02 3,38 4,69     | 3,98 5,47 6,72 7,50 13,6      |
+
+Stare wersje zbioru losują jak dotąd (klucz RYTM_PASMA tylko w zakresach
+podanych wprost; bez niego żadnego dodatkowego losowania). train_rtx.py ma
+własną kopię generatora — nie zmieniana (sieć zboczy idzie przez dsp/zbocza).
+
+Sprawdzian: bieg zboczy „5r75” — jak zboczy_5 (wersja 5, 2 × 80 000 klipów,
+20 epok), tylko rytm; tools/bieg_zboczy.sh kończy pomiarem standardowym
+nowego modelu i zboczy_5 (zgłoszenia z podziałem ocena/trening).
+Wynik — do dopisania.
+
+Gdzie mieszka. dsp/config.RYTM_*, dsp/morse.keying_envelope (rytm_pasma),
+dsp/radio.receive (zakresy RYTM_PASMA), tools/zbocza_trening --rytm,
+tools/biblioteka syntetyczne --rytm, tools/bieg_zboczy.sh (6. pozycja).

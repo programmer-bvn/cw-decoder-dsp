@@ -100,7 +100,8 @@ def keying_envelope(text: str, wpm: float = C.WPM, sr: int = C.SR,
                     gap_jitter: float = 0.0,
                     rng: np.random.Generator | None = None,
                     return_spans: bool = False,
-                    waga: float = 0.0):
+                    waga: float = 0.0,
+                    rytm_pasma: bool = False):
     """Obwiednia kluczowania w zakresie [0, 1], próbkowana z sr.
 
     Timing: pozycje granic elementów liczone są w jednostkach, a na próbki
@@ -124,7 +125,7 @@ def keying_envelope(text: str, wpm: float = C.WPM, sr: int = C.SR,
         empty = np.zeros(0, dtype=np.float32)
         return (empty, []) if return_spans else empty
 
-    if fist > 0.0 or drift > 0.0 or gap_jitter > 0.0:
+    if fist > 0.0 or drift > 0.0 or gap_jitter > 0.0 or rytm_pasma:
         r = rng if rng is not None else np.random.default_rng()
 
         # WOLNE błądzenie tempa — proces skorelowany, nie szum niezależny.
@@ -159,10 +160,18 @@ def keying_envelope(text: str, wpm: float = C.WPM, sr: int = C.SR,
             if gap_jitter > 0.0 and not is_m and tag < 0:
                 scale *= 1.0 + r.uniform(0.0, gap_jitter)    # tylko dłuższe (13.10)
             u = max(0.35, n * scale)
+            if rytm_pasma and not is_m and tag < 0:
+                # RYTM Z PASMA (11.12, decyzja operatora: mieszanka). Biblioteka
+                # próbek (HISTORIA 10.12): przerwa liter mediana 3,0 u (p5 2,4),
+                # słów 6,1-6,7 u (p5 4,0). Log-normalnie wokół tego, przerwy liter
+                # wolno skrócić do RYTM_GAP_MIN_T (lekkie klejenie, nie 1,8 t z „JVD").
+                mu, sig = C.RYTM_SLOWA if n >= C.GAP_WORD_UNITS else C.RYTM_LITERY
+                u = max(C.RYTM_GAP_MIN_T * (1.0 + slow[i]),
+                        n * (1.0 + slow[i]) * float(np.exp(r.normal(mu, sig))))
             # Przerwa MIĘDZY znakami nie krótsza niż GAP_MIN_T (w lokalnym
             # tempie). 13.10 operator wskazał „JVD" ze sklejonym J i V:
             # przerwa 1,8 t, a okno FFT 64 ms skraca ją w obrazie do ~1 t.
-            if not is_m and tag < 0:
+            elif not is_m and tag < 0:
                 u = max(u, C.GAP_MIN_T * (1.0 + slow[i]))
             out.append((is_m, u, tag))
         seq = out
@@ -266,7 +275,8 @@ def synth_cw(text: str, wpm: float = C.WPM, tone: float = C.TONE_CENTER,
              rng: np.random.Generator | None = None,
              return_spans: bool = False,
              waga: float = 0.0,
-             return_env: bool = False):
+             return_env: bool = False,
+             rytm_pasma: bool = False):
     """Tekst -> nadanie CW jako float32. Bez szumu — szum dodaje generator.
 
     DWA RÓŻNE ZJAWISKA CZĘSTOTLIWOŚCIOWE, których nie wolno mieszać:
@@ -288,7 +298,7 @@ def synth_cw(text: str, wpm: float = C.WPM, tone: float = C.TONE_CENTER,
     """
     out = keying_envelope(text, wpm, sr, ramp_ms, fist=fist,
                           drift=fist_drift, gap_jitter=gap_jitter, rng=rng,
-                          return_spans=return_spans, waga=waga)
+                          return_spans=return_spans, waga=waga, rytm_pasma=rytm_pasma)
     env, spans = out if return_spans else (out, [])
     klucz = env.copy() if return_env else None
     if env.size == 0:
