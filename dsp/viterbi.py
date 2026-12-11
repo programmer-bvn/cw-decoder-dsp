@@ -44,8 +44,15 @@ ODCINKI = [
     ("K1", True, 1.0, 0.30, 0.4, 2.0),
     ("K3", True, 3.0, 0.25, 2.0, 5.0),
     ("PZ", False, 1.0, 0.35, 0.4, 2.0),
-    ("PL", False, 3.5, 0.35, 2.0, 6.0),
-    ("PS", False, 7.0, 0.30, 5.0, 12.0),
+    # 11.12: PL 3,5 -> 3,0 (max 6 -> 5), PS 7,0/0,30/5 -> 6,0/0,35/4. Biblioteka próbek
+    # (wyrównanie do logu SN2B i do odczytu zgłoszeń, HISTORIA 10.12): przerwa liter
+    # mediana 3,0 u, przerwa słów 6,1-6,7 u, u prawdziwych rąk od 4 u — przy PS od 5 u
+    # i wzorcu 7 sklejało „SQ2MMXGM”, „5NNTU”. Sama granica 4 u nic nie zmienia (decyduje
+    # kara długości). Zgłoszenia SQ2MMX 3497 -> 3692 znanych słów (43 nagrania lepiej,
+    # 7 gorzej), w tym 11.12 spoza pomiaru 236 -> 245; zbiór testowy 1384/1289 ->
+    # 1387/1295; negatywy z bramką bez zmian (kiwi_am 4,75 -> 4,88 zn/min).
+    ("PL", False, 3.0, 0.35, 2.0, 5.0),
+    ("PS", False, 6.0, 0.35, 4.0, 12.0),
     ("CI", False, 15.0, 0.80, 10.0, 40.0),
 ]
 NAZWY = [o[0] for o in ODCINKI]

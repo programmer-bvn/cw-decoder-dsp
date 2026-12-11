@@ -5410,3 +5410,37 @@ mówi, jakie przerwy słów występują, nie ile ich odczyt gubi.
 Gdzie mieszka. tools/paczka_zgloszen.py; paczka poza repozytorium
 (W:\cw_probki\rzeczywiste\zgloszenia_2026); rozkłady wszystkich paczek:
 out/biblioteka/rozklady_sn2b.txt.
+
+
+## Przerwy liter i słów w Viterbim z biblioteki próbek (11.12)
+
+**Wersja:** — (po 0.9.9)
+
+Objaw. Słowa sklejone w szybkich wymianach: „SQ2MMXGM 5NN”, „5NNTU”, „73QRZ”,
+„4X8NERK” (zgłoszenia SQ2MMX 10–11.12), wcześniej „IK8JAH5NN”, „GM5NNFB”.
+
+Przyczyna — zmierzona na bibliotece próbek (HISTORIA 10.12). Wyrównanie do
+logu SN2B i do odczytu zgłoszeń: przerwa liter mediana 3,0 u (Viterbi zakładał
+3,5), przerwa słów 6,1–6,7 u (zakładał 7), u prawdziwych rąk od 4 u (granica
+PS była 5 u). Przerwy 4–5 u szły jako przerwy liter.
+
+Co sprawdzone (tools/pomiar_standardowy, model zboczy_5, odczyt jak w programie):
+
+    | wariant                                | test cale/okna | zgłoszenia | 11.12 (spoza pomiaru) |
+    | A0 obecny                              | 1384 / 1289    | 3497       | 236                   |
+    | A1 tylko PS min 4 u                    | 1384 / 1289    | 3497       | 236                   |
+    | A2 PS 6,0/0,35/4                       | 1387 / 1295    | 3601       | 242                   |
+    | A3 PS 6,0/0,35/4 + PL 3,0/0,35/2–5     | 1387 / 1295    | 3692       | 245                   |
+    | A4 PS 5,5/0,35/4 + PL 3,0/0,35/2–5     | 1385 / 1294    | 3752       | 244                   |
+
+Sama granica (A1) nie zmienia nic — o wyborze decyduje kara długości wokół
+wzorca, nie min. Negatywy z bramką taktu bez zmian (A3: nośna 0,71, kiwi_am
+4,88 wobec 4,75, kiwi_ssb 1,90, pokój 0,91 wobec 0,94 zn/min). Wdrożone A3:
+na nagraniach spoza pomiaru i zbiorze testowym tak samo dobre jak A4,
+mniej agresywne. Zgłoszenia: 43 nagrania lepiej, 7 gorzej. Rozdzielone m.in.
+„4X8NER K”, „EN ABT SAME SAME BK”, „BUT AS”, „QSO ES HNY HNY HPE”,
+„73 MURTADA”. Gorzej: „DIFF” -> „D IFF”, „RZ” -> „R Z”, więcej pojedynczych
+E/T w szumie jako osobne słowa (bez bramki szum daje 20 -> 26 zn/min na
+nośnej — z bramką bez zmian).
+
+Gdzie mieszka. dsp/viterbi.ODCINKI (PL, PS); ODCINKI_CIEZKIE pochodzi z niej.
