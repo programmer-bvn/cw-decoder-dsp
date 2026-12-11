@@ -9,7 +9,8 @@ odczyt.przygotuj -> sieć -> bramka taktu (analiza.bramka_taktu) -> Viterbi.
      grzebień) i okna 20 s (z kandydatką okresu, jak gamma_zbior);
   n  negatywy spoza treningu (bank W:\\nagrania_cw\\negatywy, bez TRENING.txt,
      pokój co 5. plik): znaki/min w oknach 20 s — z bramką i BEZ niej;
-  r  zgłoszenia SQ2MMX: znane słowa (≥ 2 znaki) w oknach 20 s.
+  r  zgłoszenia SQ2MMX: znane słowa (≥ 2 znaki) w oknach 20 s; osobno część
+     do oceny (tools/podzial_zgloszen, od 11.12) i treningowa.
 
     python -m tools.pomiar_standardowy MODEL TAG [tnr] [--weryfikator]
 --weryfikator: elementy po Viterbim sprawdzone fazą stacji (dsp/weryfikator,
@@ -180,13 +181,18 @@ def main() -> None:
                 s0 += sum(len(x) for x, _ in czytaj_okna(p))
             print(f"negatywy {kat.name:16s} {mi:5.1f} min: {s / mi:.2f} zn/min (bez bramki {s0 / mi:.1f})", flush=True)
     if "r" in co:
-        suma = 0
+        from tools.podzial_zgloszen import do_oceny
+        suma = {True: 0, False: 0}
         for f in sorted(glob.glob("zgloszenia/*_SQ2MMX/nagranie.flac")):
             r = czytaj_okna(A.bramka_taktu(surowe(Path(f), "zgl_" + Path(f).parent.name)), pasmo(Path(f)))
             zn = sum(1 for x, k in r if k and len(x) >= 2)
-            suma += zn
-            print(f"  {Path(f).parent.name}: znane {zn}  | {' '.join(x for x, _ in r)[:160]}", flush=True)
-        print(f"zgłoszenia SQ2MMX: znane słowa razem {suma}", flush=True)
+            oc = do_oceny(Path(f).parent.name)
+            suma[oc] += zn
+            print(f"  {Path(f).parent.name}{' [ocena]' if oc else ''}: znane {zn}  | {' '.join(x for x, _ in r)[:160]}", flush=True)
+        # 11.12: osobno ocena (tools/podzial_zgloszen) — tylko ta liczba jest niezależna
+        # od strojenia; „razem” zostaje dla porównania z liczbami sprzed podziału
+        print(f"zgłoszenia SQ2MMX: znane słowa razem {suma[True] + suma[False]} "
+              f"(ocena {suma[True]}, trening {suma[False]})", flush=True)
 
 
 if __name__ == "__main__":

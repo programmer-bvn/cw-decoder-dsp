@@ -13,9 +13,9 @@ wyrównanie — HISTORIA 10.12). Pole "znane": ile słów potwierdza słownik;
 "wszystkie_znane" = każde słowo znane — treść z takich nadań jest pewniejsza
 (znak z echem, RST, kody Q), reszta tylko do statystyki rytmu.
 
-UWAGA: te same nagrania służą do oceny słownika i odczytu (HISTORIA 08.12,
-„zgłoszenia SQ2MMX, 50 nagrań”). Pole "w_ocenie": trening na nich wymaga
-osobnego zbioru do oceny.
+Od 11.12 tylko część treningowa zgłoszeń (tools/podzial_zgloszen); część do
+oceny zostaje poza biblioteką. Pole "w_ocenie" (False) mówi, że próbki
+pochodzą spoza zbioru oceny.
 
     python -m tools.paczka_zgloszen --wyjscie PACZKA [--czesc k/n] [--scal]
 """
@@ -133,7 +133,9 @@ def main() -> None:
     if arg.scal:
         return scal(arg.wyjscie)
     k, n = (int(x) for x in arg.czesc.split("/"))
-    zgl = sorted(p.parent for p in KATALOG.glob("*/nagranie.*"))[k - 1::n]
+    from tools.podzial_zgloszen import do_oceny
+    # 11.12: zgłoszenia do oceny nie wchodzą do biblioteki (tools/podzial_zgloszen)
+    zgl = sorted(p.parent for p in KATALOG.glob("*/nagranie.*") if not do_oceny(p.parent.name))[k - 1::n]
     if arg.ile:
         zgl = zgl[:arg.ile]
     cel = arg.wyjscie if n == 1 else arg.wyjscie.with_name(f"{arg.wyjscie.name}_{k}")
@@ -142,7 +144,7 @@ def main() -> None:
     opis = ("rzeczywiste: zgłoszenia użytkowników (zgloszenia/*/nagranie), treść z odczytu "
             "dekodera ze słownikiem (pewnosc=odczyt; znane / wszystkie_znane), czasy klucza "
             "z wyrównania na surowym P (klucz_z=wyrownanie); dźwięk po odczyt.przygotuj. "
-            f"Te nagrania są też w ocenie (w_ocenie). Część {arg.czesc}.")
+            f"Tylko zgłoszenia treningowe (tools/podzial_zgloszen). Część {arg.czesc}.")
     powody: dict[str, int] = {}
     t0 = time.time()
     with B.Paczka(cel, opis) as pacz, open(cel / "przebieg.log", "w", encoding="utf-8") as log:
@@ -185,7 +187,7 @@ def main() -> None:
                                czas_utc=None, zgloszenie=kat.name, zglaszajacy=znak,
                                radio=meta.get("radio"), nadane=meta.get("nadane") or "",
                                znane=w["znane"], wszystkie_znane=w["wszystkie_znane"],
-                               jakosc=w["jakosc"], w_ocenie=True)
+                               jakosc=w["jakosc"], w_ocenie=False)
             log.flush()
             print(f"{kat.name}: +{pacz.ile - ile_przed} próbek ({time.time() - t0:.0f} s)", flush=True)
         ile = pacz.ile
