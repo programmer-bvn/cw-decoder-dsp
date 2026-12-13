@@ -19,6 +19,29 @@
     <property name="leftMargin"><number>4</number></property><property name="topMargin"><number>4</number></property>
     <property name="rightMargin"><number>4</number></property><property name="bottomMargin"><number>0</number></property>
     <item>
+     <!-- nowa wersja (operator 13.12): czerwone pole nad zakładkami, widoczne od razu po starcie;
+          ukryte, dopóki sprawdzanie nie znajdzie nowszego wydania -->
+     <widget class="QFrame" name="ramkaNowaWersja">
+      <property name="visible"><bool>false</bool></property>
+      <property name="styleSheet"><string notr="true">QFrame#ramkaNowaWersja { background: #c62828; border-radius: 8px; }
+QLabel { color: white; font-size: 11pt; background: transparent; }
+QPushButton#btnPobierz { background: white; color: #b71c1c; font-weight: bold; font-size: 11pt; border: none; border-radius: 15px; padding: 6px 22px; }
+QPushButton#btnPobierz:hover { background: #ffebee; }
+QPushButton#btnPobierz:pressed { background: #ffcdd2; }
+QPushButton#btnNowaWersjaPozniej { background: transparent; color: white; font-size: 10pt; border: 1px solid rgba(255,255,255,150); border-radius: 15px; padding: 6px 16px; }
+QPushButton#btnNowaWersjaPozniej:hover { background: rgba(255,255,255,40); }</string></property>
+      <layout class="QHBoxLayout" name="ukladNowaWersja">
+       <property name="leftMargin"><number>16</number></property><property name="topMargin"><number>10</number></property>
+       <property name="rightMargin"><number>12</number></property><property name="bottomMargin"><number>10</number></property>
+       <property name="spacing"><number>12</number></property>
+       <item><widget class="QLabel" name="lblNowaWersja"><property name="text"><string>Jest nowa wersja programu</string></property><property name="textFormat"><enum>Qt::RichText</enum></property></widget></item>
+       <item><spacer name="odstepNowaWersja"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+       <item><widget class="QPushButton" name="btnPobierz"><property name="text"><string>Pobierz nową wersję</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+       <item><widget class="QPushButton" name="btnNowaWersjaPozniej"><property name="text"><string>Później</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+      </layout>
+     </widget>
+    </item>
+    <item>
      <!-- zakładki (operator 08.11): „Odbiór" — praca, „Ustawienia" — zamiast okienka startowego -->
      <widget class="QTabWidget" name="zakladki">
       <widget class="QWidget" name="zakOdbior">
@@ -31,7 +54,7 @@
      <layout class="QHBoxLayout" name="ukladGora">
       <item><widget class="QLabel" name="lblStan"><property name="text"><string>Start…</string></property></widget></item>
       <item><spacer name="odstepGora"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
-      <item><widget class="QLabel" name="lblWersja"><property name="text"><string>nowa wersja</string></property></widget></item>
+      <item><widget class="QLabel" name="lblWersja"><property name="text"><string notr="true">0.9.x</string></property><property name="styleSheet"><string notr="true">color: #8a9099;</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property><property name="toolTip"><string>Wydania programu na GitHubie</string></property></widget></item>
       <item><widget class="QPushButton" name="btnOtworz"><property name="text"><string>Otwórz plik…</string></property></widget></item>
       <item><widget class="QPushButton" name="btnRadio"><property name="text"><string>Słuchaj</string></property><property name="checkable"><bool>true</bool></property><property name="toolTip"><string>Odbiór na żywo ze źródła wybranego w zakładce „Źródło”</string></property></widget></item>
       <item><widget class="QLabel" name="lblTempo"><property name="text"><string>tempo</string></property></widget></item>
@@ -190,6 +213,18 @@
        <attribute name="title"><string>Ustawienia</string></attribute>
        <layout class="QVBoxLayout" name="ukladUstawienia">
         <item>
+         <widget class="QGroupBox" name="grpOperator">
+          <property name="title"><string>Operator</string></property>
+          <layout class="QGridLayout" name="ukladOperator">
+           <item row="0" column="0"><widget class="QLabel" name="lblZnak"><property name="text"><string>Twój znak</string></property></widget></item>
+           <item row="0" column="1"><widget class="QLineEdit" name="edtZnak"><property name="maximumWidth"><number>160</number></property><property name="placeholderText"><string>np. SQ2BVN</string></property><property name="toolTip"><string>Twój znak — dekoder łatwiej składa go w całość (echo słownika), wpisuje się też do zgłoszeń problemów</string></property></widget></item>
+           <item row="0" column="2"><widget class="QLabel" name="lblJezyk"><property name="text"><string>Język / Language</string></property></widget></item>
+           <item row="0" column="3"><widget class="QComboBox" name="cmbJezyk"><property name="toolTip"><string>Zmiana działa po ponownym uruchomieniu programu</string></property></widget></item>
+           <item row="0" column="4"><spacer name="odstepOperator"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+          </layout>
+         </widget>
+        </item>
+        <item>
          <widget class="QGroupBox" name="grpKatalog">
           <property name="title"><string>Folder nagrań i ustawień</string></property>
           <layout class="QHBoxLayout" name="ukladKatalog">
@@ -219,7 +254,7 @@
             </layout>
            </item>
            <item row="1" column="0"><widget class="QLabel" name="lblTon"><property name="text"><string>Ton CW ręcznie [Hz]</string></property></widget></item>
-           <item row="1" column="1"><widget class="QLineEdit" name="edtTon"><property name="placeholderText"><string>puste = szukaj sam (albo z CI-V)</string></property><property name="maximumSize"><size><width>220</width><height>16777215</height></size></property></widget></item>
+           <item row="1" column="1"><widget class="QLineEdit" name="edtTon"><property name="placeholderText"><string>puste = szukaj sam (albo z CI-V)</string></property><property name="minimumSize"><size><width>300</width><height>0</height></size></property></widget></item>
           </layout>
          </widget>
         </item>
@@ -230,7 +265,12 @@
            <item><widget class="QCheckBox" name="chkTakt"><property name="text"><string>Tłumienie fałszywych znaków (bramka taktu: znaki tylko tam, gdzie jest rytm telegrafii)</string></property><property name="toolTip"><string>Włączone: dekoder pisze tylko tam, gdzie cepstrum pokazuje takt (dołki przy u i 3u) — stała nośna, szum, mowa, AM nie mają taktu (nośna z IC-7300: 0,2 zamiast 17 znaków/min, AM: 2 zamiast 36). Cena: ok. 2 % słów, najsłabsze stacje. Wyłączone: jak w wersji 0.9.x.</string></property></widget></item>
            <item><widget class="QCheckBox" name="chkZapis"><property name="text"><string>Zapisuj sesje (WAV i tekst) w podfolderze „sesje”</string></property></widget></item>
            <item><widget class="QCheckBox" name="chkAktualizacje"><property name="text"><string>Przy starcie sprawdzaj, czy jest nowsza wersja</string></property></widget></item>
-           <item><widget class="QLabel" name="lblSlownik"><property name="text"><string>Słownik osobisty: slownik_osobisty.txt w folderze nagrań</string></property></widget></item>
+           <item>
+            <layout class="QHBoxLayout" name="ukladSlownik">
+             <item><widget class="QLabel" name="lblSlownik"><property name="text"><string>Słownik osobisty: slownik_osobisty.txt w folderze nagrań — znaki i słowa, które dekoder ma rozpoznawać w całości</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+             <item><widget class="QPushButton" name="btnSlownik"><property name="text"><string>Edytuj słownik</string></property><property name="sizePolicy"><sizepolicy hsizetype="Fixed" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property></widget></item>
+            </layout>
+           </item>
           </layout>
          </widget>
         </item>

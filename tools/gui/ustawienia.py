@@ -24,7 +24,7 @@ from PySide6.QtCore import QSettings, QStandardPaths
 
 PLIK = "ustawienia.ini"
 KLUCZ_REJESTRU = r"Software\SQ2BVN\DekoderCW"
-POLA_APLIKACJI = ("jezyk", "karta", "civ", "port", "baud", "ton", "zapis", "aktualizacje")
+POLA_APLIKACJI = ("jezyk", "karta", "civ", "port", "baud", "ton", "zapis", "aktualizacje", "znak")
 
 
 def katalog() -> Path:

@@ -26,6 +26,7 @@ from PySide6.QtGui import QColor, QFont, QPainter, QTextCharFormat, QTextCursor
 from PySide6.QtWidgets import QWidget
 
 from dsp import config as C, zbocza as Z
+from tools.gui.jezyk import komunikat
 
 OTWARTE = 120
 ZAKRES_TONU_DB = 40.0                # jak miernik w okienku tkinter
@@ -148,7 +149,7 @@ class Odbior(QObject):
 
     # ------------------------------------------------------------ kolejka
     def _odbierz(self) -> None:
-        from tools.teksty import T
+        T = komunikat            # 13.12: teksty przez Qt (tools/gui/jezyk), nie tools/teksty
         ost, koniec = None, None
         try:
             for _ in range(200):                  # nie zawłaszczać okna przy zaległościach
@@ -216,7 +217,7 @@ class Odbior(QObject):
     def _wstaw(self, c: QTextCursor, znaki: list) -> None:
         from dsp import slownik as SL
         if np.isfinite(self.u) and self.u > 0:
-            slowa = SL.koloruj(znaki, self.u, self.echo)
+            slowa = SL.koloruj(znaki, self.u, self.echo, wlasny_znak())
         else:
             slowa = [(w, False) for w in "".join(z[0] for z in znaki).split()]
         zwykly, zielony = QTextCharFormat(), QTextCharFormat()
@@ -225,7 +226,7 @@ class Odbior(QObject):
             c.insertText(s + " ", zielony if znane else zwykly)
 
     def _pokaz(self, wst: str, st: str, nad: float, u: float, rst: dict | None) -> None:
-        from tools.teksty import T
+        T = komunikat
         t = self.dek.tekst
         sb = t.verticalScrollBar()
         na_dole = sb.value() >= sb.maximum() - 2 and not t.textCursor().hasSelection()
@@ -246,7 +247,7 @@ class Odbior(QObject):
         c.insertText(wst, szary)
         if na_dole:
             sb.setValue(sb.maximum())
-        self.dek.stan.setText(st)
+        self.dek.stan.setText(st.replace("(brak taktu)", T("brak_taktu")))   # stan z procesu dekodera po polsku
         m = self.dek.miernik
         m.nad, m.prog = float(nad), float(self.prog.value)
         m.update()
@@ -267,6 +268,15 @@ class Odbior(QObject):
         if rst.get("tetnienie_proc") is not None:
             czesci.append(T("raport_t", t=f"{rst['tetnienie_proc']:.0f}", s=f"{rst['tlo_proc']:.0f}"))
         d.okno.findChild(QWidget, "lblRaportOpis").setText(", ".join(czesci) if czesci else T("raport_czeka"))
+
+
+def wlasny_znak() -> frozenset:
+    """Znak operatora z Ustawień -> słownik skleja go też z rozciągniętych
+    przerw (echo, dsp/slownik.py; w 0.9.x okno tkinter dostawało znak=)."""
+    from dsp import slownik as SL
+    from tools.gui.ustawienia import ustawienia
+    z = str(ustawienia().value("aplikacja/znak", "") or "").strip().upper()
+    return frozenset([z]) if z and SL.jest_znakiem(z) else frozenset()
 
 
 def cfg_karty(nazwa: str, u) -> dict:

@@ -23,10 +23,12 @@ from PySide6.QtGui import QDesktopServices, QIcon
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QComboBox, QFileDialog, QLabel,
                                QLineEdit, QListWidget, QListWidgetItem, QMenu, QSlider,
-                               QStatusBar, QTabWidget, QTextEdit, QToolButton)
+                               QStatusBar, QTabWidget, QTextEdit, QToolButton, QWidget)
 
 from dsp import config as C
 from tools.gui.analiza import _prazki, hz_mel
+from tools.gui import jezyk
+from tools.gui.jezyk import tr
 from tools.gui.odbior import MiernikTonu, Odbior, SMetrWidok, cfg_karty
 from tools.gui.podglad import UI, polacz_lupe, wstaw
 from tools.gui.ustawienia import katalog, karty, porty_com, ustawienia
@@ -36,6 +38,7 @@ from tools.gui.widok_sygnalu import WidokSygnalu
 class _Most(QObject):
     """Wynik z wątku liczącego do wątku okna (Qt rysuje tylko w swoim)."""
     gotowe = Signal(object, object, float)
+    nowa_wersja = Signal(str, str)
 
 
 class Dekoder:
@@ -44,13 +47,14 @@ class Dekoder:
         self.okno = QUiLoader().load(f); f.close()
         db = (C.DB_MIN, C.DB_MAX)
         hz = _prazki()[2]
+        # nazwy pasów to klucze (kod, ustawienia.ini), etykiety w języku okna
         self.widok = wstaw(self.okno, "ramkaWidokSygnalu", WidokSygnalu([
-            ("wejście", "obraz", hz.size, 3, {"hz": hz, "db": db}),
-            ("po obróbce", "obraz", hz.size, 3, {"hz": hz, "db": db}),
-            ("oczami sieci", "obraz", C.N_MELS, 2, {"hz": hz_mel(), "db": db}),
-            ("P(klucz)", "przebieg", 0, 1),
-            ("regenerat", "przebieg", 0, 1, {"kolor": "#7cf0a0", "odchylki": True})]))
-        self.widok._po_nazwie["po obróbce"].opis = "(ton przestrojony na 750 Hz)"
+            ("wejście", "obraz", hz.size, 3, {"hz": hz, "db": db, "etykieta": tr("wejście")}),
+            ("po obróbce", "obraz", hz.size, 3, {"hz": hz, "db": db, "etykieta": tr("po obróbce")}),
+            ("oczami sieci", "obraz", C.N_MELS, 2, {"hz": hz_mel(), "db": db, "etykieta": tr("oczami sieci")}),
+            ("P(klucz)", "przebieg", 0, 1, {"etykieta": tr("P(klucz)")}),
+            ("regenerat", "przebieg", 0, 1, {"kolor": "#7cf0a0", "odchylki": True, "etykieta": tr("regenerat")})]))
+        self.widok._po_nazwie["po obróbce"].opis = tr("(ton przestrojony na 750 Hz)")
         polacz_lupe(self.okno, self.widok)
         self._menu_pasow()
         self.tekst = self.okno.findChild(QTextEdit, "txtOdczyt")
@@ -69,9 +73,52 @@ class Dekoder:
         self.okno.findChild(QAbstractButton, "btnZglos").setEnabled(False)   # jeszcze nie w tej wersji
         self.most = _Most()
         self.most.gotowe.connect(self.pokaz)
+        self._wersja()
         self.siec = None
         self.zrodlo = None                       # ostatni plik: podpowiedź nazwy przy zapisie
-        self.stan.setText("Słuchaj — odbiór na żywo; Otwórz plik — cały plik naraz")
+        self.stan.setText(tr("Słuchaj — odbiór na żywo; Otwórz plik — cały plik naraz"))
+
+    def _wersja(self):
+        """Numer wersji przy przyciskach (link do wydań) i — gdy włączone
+        w Ustawieniach — pytanie GitHuba o nowszą w tle. Nowsza: czerwone pole
+        nad zakładkami (operator 13.12: „żeby to widział”), z przyciskiem
+        do pobrania. Sprawdzanie jak w 0.9.x (aplikacja.sprawdz_wersje:
+        latest.json z wydania — licznik pobrań mówi, ile razy program ruszał)."""
+        import os
+        from tools.aplikacja import REPO, WERSJA_APLIKACJI, sprawdz_wersje
+        o = self.okno
+        lbl = o.findChild(QLabel, "lblWersja")
+        lbl.setText(f'<a href="https://github.com/{REPO}/releases" style="color:#8a9099; '
+                    f'text-decoration:none">{tr("wersja {w}").format(w=WERSJA_APLIKACJI)}</a>')
+        lbl.setOpenExternalLinks(True)
+        ramka = o.findChild(QWidget, "ramkaNowaWersja")
+        o.findChild(QAbstractButton, "btnNowaWersjaPozniej").clicked.connect(ramka.hide)
+        self._adres_wersji = f"https://github.com/{REPO}/releases"
+        o.findChild(QAbstractButton, "btnPobierz").clicked.connect(
+            lambda: QDesktopServices.openUrl(QUrl(self._adres_wersji)))
+
+        def pokaz(nowa: str, adres: str):
+            self._adres_wersji = adres or self._adres_wersji
+            o.findChild(QLabel, "lblNowaWersja").setText(
+                tr("<b>Jest nowa wersja programu: {nowa}</b> &nbsp;(masz {stara})").format(
+                    nowa=nowa, stara=WERSJA_APLIKACJI))
+            ramka.show()
+        self.most.nowa_wersja.connect(pokaz)
+        test = os.environ.get("DEKODER_TEST_NOWA_WERSJA")      # zrzuty i testy bez GitHuba
+        if test:
+            self.most.nowa_wersja.emit(test, "")
+            return
+        if not ustawienia().value("aplikacja/aktualizacje", True, type=bool):
+            return
+
+        def pytaj():
+            try:
+                w = sprawdz_wersje()
+            except Exception:              # bez sieci: cicho, jak 0.9.x
+                return
+            if w:
+                self.most.nowa_wersja.emit(w[0], w[1])
+        threading.Thread(target=pytaj, daemon=True).start()
 
     def _pasek_tekstu(self):
         """Pasek obok tekstu (operator 08.11): czcionka +/-, wyczyść, kopiuj,
@@ -106,22 +153,22 @@ class Dekoder:
             m.setText(self.tekst.toPlainText())
             m.setHtml(self.tekst.toHtml())
         QApplication.clipboard().setMimeData(m)
-        self.pasek.showMessage("Skopiowane do schowka", 3000)
+        self.pasek.showMessage(tr("Skopiowane do schowka"), 3000)
 
     def zapisz(self):
         """HTML zamiast RTF: Qt zapisuje go sam, z kolorami, a otwiera go każda
         przeglądarka, Word i LibreOffice — bez żadnych dodatkowych narzędzi."""
-        domyslna = str(Path(self.zrodlo).with_suffix(".html")) if self.zrodlo else "odczyt.html"
-        p, filtr = QFileDialog.getSaveFileName(self.okno, "Zapisz odczyt", domyslna,
-                                               "HTML z kolorami (*.html);;Zwykły tekst (*.txt)")
+        domyslna = str(Path(self.zrodlo).with_suffix(".html")) if self.zrodlo else tr("odczyt") + ".html"
+        p, filtr = QFileDialog.getSaveFileName(self.okno, tr("Zapisz odczyt"), domyslna,
+                                               tr("HTML z kolorami") + " (*.html);;" + tr("Zwykły tekst") + " (*.txt)")
         if not p:
             return
         p = Path(p)
-        if "txt" in filtr:
+        if "*.txt" in filtr:
             p.with_suffix(".txt").write_text(self.tekst.toPlainText(), encoding="utf-8")
         else:
             p.with_suffix(".html").write_text(self.tekst.toHtml(), encoding="utf-8")
-        self.pasek.showMessage(f"Zapisane: {p}", 5000)
+        self.pasek.showMessage(tr("Zapisane: {p}").format(p=p), 5000)
 
     def _zakladka_ustawien(self):
         """Zakładka „Ustawienia" zamiast okienka startowego aplikacji 0.9.x
@@ -162,6 +209,23 @@ class Dekoder:
             u.setValue("aplikacja/ton", v if v else "")
         et.editingFinished.connect(ton_zmiana)
 
+        # 13.12: znak operatora (echo słownika, zgłoszenia), język, słownik osobisty
+        ez = o.findChild(QLineEdit, "edtZnak")
+        ez.setText(str(u.value("aplikacja/znak", "") or ""))
+        ez.editingFinished.connect(lambda: (ez.setText(ez.text().strip().upper()),
+                                            u.setValue("aplikacja/znak", ez.text())))
+        cj = o.findChild(QComboBox, "cmbJezyk")
+        for kod in jezyk.dostepne():
+            cj.addItem(jezyk.NAZWY.get(kod, kod), kod)
+        cj.setCurrentIndex(max(0, cj.findData(u.value("aplikacja/jezyk", "") or jezyk.systemowy())))
+
+        def jezyk_zmiana(_i):
+            u.setValue("aplikacja/jezyk", cj.currentData())
+            self.pasek.showMessage(tr("Język zmieni się po ponownym uruchomieniu programu"), 8000)
+        cj.currentIndexChanged.connect(jezyk_zmiana)
+        o.findChild(QAbstractButton, "btnSlownik").clicked.connect(
+            lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(slownik_osobisty()))))
+
     PLIK_JAK_RADIO = "__plik__"
 
     def _zakladka_zrodla(self):
@@ -179,7 +243,7 @@ class Dekoder:
                 it = QListWidgetItem(("📻  " if "USB Audio" in n else "🎤  ") + n)
                 it.setData(Qt.UserRole, n)
                 self.lista.addItem(it)
-            it = QListWidgetItem("📼  Nagranie odtwarzane jak z radia (tempo na zakładce Odbiór)…")
+            it = QListWidgetItem("📼  " + tr("Nagranie odtwarzane jak z radia (tempo na zakładce Odbiór)…"))
             it.setData(Qt.UserRole, self.PLIK_JAK_RADIO)
             self.lista.addItem(it)
             pam = u.value("aplikacja/karta", "")
@@ -196,11 +260,11 @@ class Dekoder:
             n = it.data(Qt.UserRole)
             u.setValue("aplikacja/karta", n)
             if n == self.PLIK_JAK_RADIO:
-                opis.setText("Przy „Słuchaj” program zapyta o plik; nagranie idzie przez dekoder "
-                             "na żywo jak dźwięk z radia.")
+                opis.setText(tr("Przy „Słuchaj” program zapyta o plik; nagranie idzie przez dekoder "
+                                "na żywo jak dźwięk z radia."))
             else:
-                opis.setText(f"Wejście: {n}. Radio przez USB to zwykle „USB Audio … WASAPI”. "
-                             "Program tylko słucha — nic do radia nie wysyła.")
+                opis.setText(tr("Wejście: {n}. Radio przez USB to zwykle „USB Audio … WASAPI”. "
+                                "Program tylko słucha — nic do radia nie wysyła.").format(n=n))
 
         self.lista.currentItemChanged.connect(lambda *_: zmiana())
         wypelnij()
@@ -231,7 +295,7 @@ class Dekoder:
         for b in self.przyciski_sluchaj:
             b.blockSignals(True)
             b.setChecked(tak)
-            b.setText("Zatrzymaj" if tak else "Słuchaj")
+            b.setText(tr("Zatrzymaj") if tak else tr("Słuchaj"))
             b.blockSignals(False)
 
     def sluchaj(self, plik: str | None = None):
@@ -240,7 +304,7 @@ class Dekoder:
         if self.odbior.dziala:
             self.odbior.stop()
             self._przyciski(False)
-            self.stan.setText("Zatrzymane")
+            self.stan.setText(tr("Zatrzymane"))
             return
         it = self.lista.currentItem()
         if it is None:
@@ -250,9 +314,9 @@ class Dekoder:
         n, u = it.data(Qt.UserRole), ustawienia()
         if n == self.PLIK_JAK_RADIO or isinstance(plik, str):
             p = plik if isinstance(plik, str) else QFileDialog.getOpenFileName(
-                self.okno, "Nagranie odtwarzane jak z radia",
+                self.okno, tr("Nagranie odtwarzane jak z radia"),
                 u.value("okno/folder_plikow", str(katalog() / "sesje")),
-                "Dźwięk (*.wav *.flac);;Wszystkie (*)")[0]
+                tr("Dźwięk") + " (*.wav *.flac);;" + tr("Wszystkie") + " (*)")[0]
             if not p:
                 self._przyciski(False)
                 return
@@ -271,7 +335,7 @@ class Dekoder:
         w.ustaw_pamiec(120.0)
         w.opis = ""
         for p_ in w.pasma:
-            p_.opis = "(ton przestrojony na 750 Hz)" if p_.nazwa == "po obróbce" else ""
+            p_.opis = tr("(ton przestrojony na 750 Hz)") if p_.nazwa == "po obróbce" else ""
         w.ustaw_odchylki(np.zeros((0, 2)))
         w.ustaw_na_zywo(True)
         self.odbior.start(cfg)
@@ -313,7 +377,7 @@ class Dekoder:
         ust = ustawienia()
         menu = QMenu(self.okno)
         for p in self.widok.pasma:
-            a = menu.addAction(p.nazwa)
+            a = menu.addAction(p.etykieta)
             a.setCheckable(True)
             tak = ust.value(f"pasy/{p.nazwa}", True, type=bool)
             a.setChecked(tak)
@@ -327,8 +391,8 @@ class Dekoder:
     def wybierz(self):
         ust = ustawienia()
         start = ust.value("okno/folder_plikow", str(katalog() / "sesje"))
-        p, _ = QFileDialog.getOpenFileName(self.okno, "Plik do odczytu", start,
-                                           "Dźwięk (*.wav *.flac *.ogg);;Wszystkie (*)")
+        p, _ = QFileDialog.getOpenFileName(self.okno, tr("Plik do odczytu"), start,
+                                           tr("Dźwięk") + " (*.wav *.flac *.ogg);;" + tr("Wszystkie") + " (*)")
         if p:
             ust.setValue("okno/folder_plikow", str(Path(p).parent))
             self.otworz(Path(p))
@@ -338,7 +402,7 @@ class Dekoder:
             self.odbior.stop()
             self._przyciski(False)
         self.btn.setEnabled(False)
-        self.stan.setText(f"Liczę: {sciezka.name}…")
+        self.stan.setText(tr("Liczę: {p}…").format(p=sciezka.name))
         self.tekst.clear()
 
         def licz():
@@ -359,7 +423,7 @@ class Dekoder:
     def pokaz(self, sciezka: Path, r, czas: float):
         self.btn.setEnabled(True)
         if isinstance(r, Exception):
-            self.stan.setText(f"Błąd: {type(r).__name__}: {r}")
+            self.stan.setText(tr("Błąd: {b}").format(b=f"{type(r).__name__}: {r}"))
             return
         w = self.widok
         w.ustaw_pamiec(r["dl_s"] + 1)
@@ -372,8 +436,9 @@ class Dekoder:
         o = r["odchylki"]
         w.ustaw_odchylki(o["pary"])
         reg = w._po_nazwie["regenerat"]
-        reg.opis = (f"— zbocza P od regeneratu: rozrzut {o['rozrzut_ms']:.1f} ms = {o['rozrzut_u']:.2f} u, "
-                    f"waga {o['waga_ms']:+.0f} ms ({o['n']} zboczy)" if "rozrzut_ms" in o else "")
+        reg.opis = (tr("— zbocza P od regeneratu: rozrzut {r} ms = {ru} u, waga {w} ms ({n} zboczy)").format(
+            r=f"{o['rozrzut_ms']:.1f}", ru=f"{o['rozrzut_u']:.2f}", w=f"{o['waga_ms']:+.0f}", n=o["n"])
+            if "rozrzut_ms" in o else "")
         wpm = 1.2 / r["u"] if np.isfinite(r["u"]) else float("nan")
         w.opis = f"u {r['u'] * 1000:.0f} ms · {wpm:.0f} WPM · ton {r['ton']:.0f} Hz"
         w.ustaw_lupe(4.0)
@@ -382,12 +447,29 @@ class Dekoder:
         w.update()
         self.zrodlo = sciezka
         self.tekst.setPlainText(r["tekst"])
-        self.stan.setText(f"{sciezka.name} — {r['dl_s']:.0f} s nagrania, odczyt {czas:.0f} s")
+        self.stan.setText(tr("{p} — {d} s nagrania, odczyt {c} s").format(
+            p=sciezka.name, d=f"{r['dl_s']:.0f}", c=f"{czas:.0f}"))
         okna = r["okna"]
         if okna:
             pew = np.mean([o[3] for o in okna])
-            self.pasek.showMessage(f"grzebień: {len(okna)} okien po ~8 s, średnia pewność {pew:.2f}; "
-                                   "lewy: przesuwanie, kółko: lupa, dwuklik: koniec pliku")
+            self.pasek.showMessage(tr("grzebień: {n} okien po ~8 s, średnia pewność {p}; "
+                                      "lewy: przesuwanie, kółko: lupa, dwuklik: koniec pliku").format(
+                n=len(okna), p=f"{pew:.2f}"))
+
+
+def slownik_osobisty() -> Path:
+    """slownik_osobisty.txt w folderze nagrań — założony ze wzorem przy
+    pierwszym starcie (jak 0.9.x), podpięty do słownika dekodera."""
+    from dsp import slownik as SL
+    from tools.aplikacja import WZOR_SLOWNIKA
+    p = katalog() / "slownik_osobisty.txt"
+    if not p.exists():
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(WZOR_SLOWNIKA, encoding="utf-8")
+    if SL.OSOBISTY != p:
+        SL.OSOBISTY = p
+        SL.SLOWA = SL._slowa()
+    return p
 
 
 def main() -> None:
@@ -397,13 +479,33 @@ def main() -> None:
         import ctypes
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("SQ2BVN.DekoderCW.Qt")
     app = QApplication(sys.argv)
+    # język przed wczytaniem okno.ui — QUiLoader tłumaczy przy ładowaniu
+    jezyk.zaladuj(app, ustawienia().value("aplikacja/jezyk", "") or jezyk.systemowy())
+    slownik_osobisty()
     from tools.aplikacja import _ikona          # ta sama ikona co 0.9.x i instalator
     if (ik := _ikona()) is not None:
         app.setWindowIcon(QIcon(ik))
     d = Dekoder()
     d.okno.show()
-    if len(sys.argv) > 1:
-        d.otworz(Path(sys.argv[1]))
+    arg = sys.argv[1:]
+    if "--zrzut" in arg:
+        # test bez patrzenia (13.12): obraz każdej zakładki do PNG i koniec —
+        # do oceny wyglądu przez operatora i do sprawdzenia exe
+        i = arg.index("--zrzut")
+        cel = Path(arg[i + 1]); del arg[i:i + 2]
+        cel.mkdir(parents=True, exist_ok=True)
+        from PySide6.QtCore import QTimer
+
+        def zrzuty():
+            z = d.okno.findChild(QTabWidget, "zakladki")
+            for k in range(z.count()):
+                z.setCurrentIndex(k)
+                app.processEvents()
+                d.okno.grab().save(str(cel / f"zakladka_{k}.png"))
+            d.okno.close()
+        QTimer.singleShot(2500, zrzuty)
+    if arg:
+        d.otworz(Path(arg[0]))
     sys.exit(app.exec())
 
 

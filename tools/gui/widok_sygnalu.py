@@ -46,6 +46,8 @@ from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPen
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
+from tools.gui.jezyk import tr
+
 KOLUMNA_S = 0.005
 SKALA_PX = 18                 # wysokość paska skali czasu u dołu
 # Płynny przesuw na żywo (08.11, operator przy IC-7300: „wodospady nie są
@@ -116,7 +118,9 @@ class _Pierscien:
 
 class Pasmo:
     """opcje: hz — środki wierszy w Hz od dołu (mel: nierówne odstępy),
-    db — (min, max) skali koloru; bez db procent = wartość wprost."""
+    db — (min, max) skali koloru; bez db procent = wartość wprost;
+    etykieta — napis na pasie w języku okna (13.12: nazwa zostaje kluczem
+    w kodzie i w ustawienia.ini, więc zmiana języka nie gubi wyboru pasów)."""
 
     def __init__(self, nazwa: str, rodzaj: str, wiersze: int, waga: float,
                  opcje: dict | None, n: int):
@@ -125,6 +129,7 @@ class Pasmo:
         self.hz = None if o.get("hz") is None else np.asarray(o["hz"], float)
         self.db = o.get("db")
         self.kolor = QColor(o.get("kolor", "#e0b050"))
+        self.etykieta = o.get("etykieta", nazwa)
         self.pokaz_odchylki = bool(o.get("odchylki", False))
         self.widoczne = True
         self.opis = ""                         # dopisek przy nazwie (np. rozrzut zboczy)
@@ -431,7 +436,7 @@ class WidokSygnalu(QWidget):
             for p, r in self._prostokaty:
                 self._rysuj_kursory(q, p, r, lewy)
         for p, r in self._prostokaty:
-            self._etykieta(q, r.topLeft() + QPointF(4, 2), p.nazwa + (f"  {p.opis}" if p.opis else ""))
+            self._etykieta(q, r.topLeft() + QPointF(4, 2), p.etykieta + (f"  {p.opis}" if p.opis else ""))
         if self.opis:
             q.setFont(QFont(self.font().family(), 9))
             w = q.fontMetrics().horizontalAdvance(self.opis) + 10
@@ -494,8 +499,8 @@ class WidokSygnalu(QWidget):
         — zrzut 08.11) — wtedy pas ich nie rysuje i mówi, żeby przybliżyć."""
         ukryte = []
         for pokaz, t, pioro, nazwa in (
-                (self.pokaz_grzebien, self.zeby, QPen(QColor(255, 255, 255, 150), 1), "grzebień"),
-                (self.pokaz_zbocza, self.zbocza, QPen(QColor("#ffd400"), 1.2), "zbocza")):
+                (self.pokaz_grzebien, self.zeby, QPen(QColor(255, 255, 255, 150), 1), tr("grzebień")),
+                (self.pokaz_zbocza, self.zbocza, QPen(QColor("#ffd400"), 1.2), tr("zbocza"))):
             if not pokaz or not t.size:
                 continue
             t = t[(t >= lewy) & (t <= prawy)]
@@ -507,7 +512,7 @@ class WidokSygnalu(QWidget):
                 x = self._x(ti, lewy)
                 q.drawLine(QPointF(x, ob.top()), QPointF(x, ob.bottom()))
         if ukryte:
-            napis = f"{' i '.join(ukryte)}: za gęsto — przybliż lupą"
+            napis = tr("{co}: za gęsto — przybliż lupą").format(co=tr(" i ").join(ukryte))
             q.setFont(QFont(self.font().family(), 9))
             self._etykieta(q, QPointF(ob.center().x() - q.fontMetrics().horizontalAdvance(napis) / 2,
                                       ob.top() + 2), napis)
