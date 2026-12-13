@@ -5478,7 +5478,24 @@ własną kopię generatora — nie zmieniana (sieć zboczy idzie przez dsp/zbocz
 Sprawdzian: bieg zboczy „5r75” — jak zboczy_5 (wersja 5, 2 × 80 000 klipów,
 20 epok), tylko rytm; tools/bieg_zboczy.sh kończy pomiarem standardowym
 nowego modelu i zboczy_5 (zgłoszenia z podziałem ocena/trening).
-Wynik — do dopisania.
+Wynik (13.12, pomiar standardowy; bieg w nocy urwał się o 01:19
+w teście słów, bez błędu w logu — pomiar liczony potem na Windows):
+
+    |                         | zboczy_5 | 5r75  |
+    | zbiór testowy cały/okna | 1387/1295| 1372/1281 |
+    | zgłoszenia ocena        | 1286     | 1267  |
+    | zgłoszenia trening      | 2406     | 2413  |
+    | negatywy nośna          | 0,71     | 1,03 zn/min |
+    | negatywy kiwi_am        | 4,88     | 3,12  |
+    | negatywy kiwi_ssb       | 1,90     | 1,80  |
+    | negatywy pokój          | 0,91     | 0,53  |
+
+Na odłożonych zgłoszeniach −19 słów (−1,5%), test −15: sam rytm z pasma
+NIE poprawia odczytu. Mniej śmieci w szumie AM i w pokoju, więcej na nośnej.
+Program zostaje na zboczy_5. runs/zbocza_5r75 zostaje na W: (poza gitem)
+jako odniesienie dla treningu z prawdziwymi próbkami z biblioteki.
+Hipoteza: sieć zboczy patrzy na ~100 ms wokół zbocza i rytmu przerw prawie
+nie widzi — rytm liczy się w Viterbim (poprawiony 11.12), nie w sieci.
 
 Gdzie mieszka. dsp/config.RYTM_*, dsp/morse.keying_envelope (rytm_pasma),
 dsp/radio.receive (zakresy RYTM_PASMA), tools/zbocza_trening --rytm,
