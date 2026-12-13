@@ -3,6 +3,9 @@
     python -m tools.zbocza_trening generuj  out/zbocza/czesc_0.npz 100000 --seed 1
     python -m tools.zbocza_trening trenuj   out/zbocza runs/zbocza_1 --epoki 20
     python -m tools.zbocza_trening ocen     runs/zbocza_1/best.keras
+    python -m tools.zbocza_trening z_biblioteki out/zbocza/bib/okna.npz W:/cw_probki/rzeczywiste
+    python -m tools.zbocza_trening trenuj   out/zbocza/z5 runs/zbocza_5b --dolacz out/zbocza/bib
+    (13.12: prawdziwe nagrania z biblioteki próbek obok syntetyków)
     python -m tools.zbocza_trening generuj  out/zbocza/z5/czesc_0.npz 100000 --seed 1 --wersja 5
     (zboczy_5, 20.10: drugie wejście — obraz drobny 7,8 Hz wokół 750 Hz, tłok)
     python -m tools.zbocza_trening generuj  out/zbocza/z6/czesc_0.npz 100000 --seed 1 --wersja 6
@@ -125,20 +128,83 @@ def generuj(wyj: Path, n: int, seed: int, procesy: int | None, wersja: int = 3,
     print(f"zapisano {wyj} ({wyj.stat().st_size / 2**20:.0f} MB, {time.time() - t0:.0f} s)")
 
 
-def wczytaj(sciezka: Path):
+def z_biblioteki(wyj: Path, katalogi: list[Path], krok: int = 64,
+                 odczyt_tylko_znane: bool = True) -> None:
+    """Część zbioru (format wersji 5) z paczek biblioteki próbek (13.12).
+
+    Po biegu 5r75 (HISTORIA 11.12): sam rytm przerw w syntetykach nie poprawił
+    odczytu, więc do treningu idą prawdziwe nagrania — z kształtem zboczy,
+    zanikami i zakłóceniami, których generator nie zna. Klucz z wyrównania
+    (dsp/wyrownanie, mediana błędu 2,5 ms na syntetyku).
+
+    Okna co `krok` ramek (64 = 0,32 s) — próbek jest ~2 tys., a okno 2,56 s.
+    Próbki krótsze od okna POMIJANE: dopełnienie dałoby obraz z zerami,
+    którego w syntetykach nie ma (13.12: 195 z 2133 próbek).
+    pewnosc=odczyt (zgłoszenia — treść z odczytu samego programu): tylko
+    próbki z wszystkimi słowami ze słownika, żeby nie uczyć sieci jej własnych
+    pomyłek (13.12: 698 z 857)."""
+    from dsp import biblioteka as B
+    Xs, X2s, Ks, Ms = [], [], [], {k: [] for k in POLA}
+    licz = {}
+    for kat in katalogi:
+        for p in B.czytaj(kat):
+            nazwa = Path(kat).name
+            l = licz.setdefault(nazwa, {"probki": 0, "krotkie": 0, "nieznane": 0, "okna": 0})
+            l["probki"] += 1
+            if p.pewnosc == "odczyt" and odczyt_tylko_znane and not p.opis.get("wszystkie_znane"):
+                l["nieznane"] += 1
+                continue
+            if p.audio.size // Z.HOP_ZBOCZA + 1 < Z.RAMKI_ZBOCZA:
+                l["krotkie"] += 1
+                continue
+            for o, d, k in B.tensory_sieci(p, krok=krok):
+                Xs.append(np.round(np.clip(o, 0, 1) * 255).astype(np.uint8))
+                X2s.append(np.round(np.clip(d, 0, 1) * 255).astype(np.uint8))
+                Ks.append(np.round(np.clip(k, 0, 1) * 255).astype(np.uint8))
+                for pole, klucz in (("snr_db", "snr_db"), ("wpm", "wpm"), ("tone", "ton")):
+                    v = p.opis.get(klucz)
+                    Ms[pole].append(np.nan if v is None else float(v))
+                for pole in ("waga", "ramp_ms", "tlo_db"):
+                    Ms[pole].append(np.nan)
+                l["okna"] += 1
+    for nazwa, l in licz.items():
+        print(f"  {nazwa}: próbek {l['probki']}, pominięte krótsze od okna {l['krotkie']}, "
+              f"z nieznanymi słowami {l['nieznane']}; okien {l['okna']}")
+    if not Xs:
+        raise SystemExit("BŁĄD: z biblioteki nie wyszło ani jedno okno")
+    wyj.parent.mkdir(parents=True, exist_ok=True)
+    tymczasowy = wyj.with_name(wyj.name + ".part")
+    with open(tymczasowy, "wb") as f:
+        np.savez(f, X=np.stack(Xs), X2=np.stack(X2s), K=np.stack(Ks),
+                 **{k: np.array(v, np.float32) for k, v in Ms.items()},
+                 meta=f"biblioteka={','.join(str(k) for k in katalogi)};krok={krok};"
+                      f"odczyt_tylko_znane={int(odczyt_tylko_znane)};hop={Z.HOP_ZBOCZA};wersja=5")
+    os.replace(tymczasowy, wyj)
+    print(f"zapisano {wyj}: {len(Xs)} okien ({wyj.stat().st_size / 2**20:.0f} MB)")
+
+
+def wczytaj(sciezka: Path, dolacz: list[Path] | None = None):
     """Części zbioru do jednej tablicy. Bieg 6b (06.11, 3 x 80 tys. klipów,
     8 GB): concatenate trzymało naraz części i wynik, a from_tensor_slices
     robiło trzecią kopię — 18,6 GB, OOM w WSL (24 GB). Teraz tablice
-    rezerwowane raz i wypełniane część po części."""
-    pliki = sorted(sciezka.glob("*.npz")) if sciezka.is_dir() else [sciezka]
+    rezerwowane raz i wypełniane część po części.
+    dolacz (13.12): dodatkowe katalogi/pliki — np. okna z biblioteki próbek
+    obok syntetyków, bez ruszania katalogu zbioru odniesienia."""
+    pliki = []
+    for s in [sciezka] + list(dolacz or []):
+        pliki += sorted(s.glob("*.npz")) if s.is_dir() else [s]
     if not pliki:
         raise SystemExit(f"brak części zbioru zboczy w {sciezka}")
-    dl = []
+    dl, wejscia = [], set()
     for p in pliki:
         with np.load(p) as z:
             dl.append(z["K"].shape[0])
-            ma_x2 = "X2" in z.files
-            ma_x3 = "X3" in z.files
+            wejscia.add(("X2" in z.files, "X3" in z.files))
+    if len(wejscia) > 1:
+        raise SystemExit(f"BŁĄD: części zbioru mają różne wejścia (X2, X3): {sorted(wejscia)} — "
+                         f"okna z biblioteki pasują tylko do zbiorów wersji 5-6")
+    ma_x2, ma_x3 = wejscia.pop()
+    print(f"części zbioru: " + ", ".join(f"{p.parent.name}/{p.name} ({n})" for p, n in zip(pliki, dl)))
     n, X = sum(dl), None
     for i, p in enumerate(pliki):
         a = sum(dl[:i])
@@ -265,7 +331,7 @@ def model_konst():
 
 
 def trenuj(zbior: Path, katalog: Path, epoki: int, batch: int, bez_iq: bool = False,
-           ziarno: int | None = None) -> None:
+           ziarno: int | None = None, dolacz: list[Path] | None = None) -> None:
     import tensorflow as tf
     from tensorflow import keras
     if ziarno is not None:
@@ -274,7 +340,7 @@ def trenuj(zbior: Path, katalog: Path, epoki: int, batch: int, bez_iq: bool = Fa
         # przetrwa inny trening. Bez ziarna start losowy jak dotąd.
         keras.utils.set_random_seed(ziarno)
         print(f"ziarno treningu {ziarno}")
-    X, X2, X3, K, M = wczytaj(zbior)
+    X, X2, X3, K, M = wczytaj(zbior, dolacz)
     if bez_iq:
         X3 = None
     n = len(X)
@@ -413,6 +479,13 @@ def main() -> None:
     t.add_argument("--batch", type=int, default=64)
     t.add_argument("--bez-iq", action="store_true", help="zbiór 7 bez wejścia I/Q (kontrola)")
     t.add_argument("--ziarno", type=int, default=None, help="ziarno wag i mieszania (powtórka)")
+    t.add_argument("--dolacz", type=Path, nargs="*", default=None,
+                   help="dodatkowe katalogi/pliki części (np. okna z biblioteki, 13.12)")
+    b = sub.add_parser("z_biblioteki", help="okna sieci z paczek biblioteki próbek (13.12)")
+    b.add_argument("wyj", type=Path); b.add_argument("katalogi", type=Path, nargs="+")
+    b.add_argument("--krok", type=int, default=64, help="krok okien w ramkach 5 ms")
+    b.add_argument("--z-nieznanymi", action="store_true",
+                   help="też próbki z odczytu ze słowami spoza słownika")
     o = sub.add_parser("ocen")
     o.add_argument("model", type=Path)
     o.add_argument("--n", type=int, default=150)
@@ -422,7 +495,9 @@ def main() -> None:
     if a.cmd == "generuj":
         generuj(a.wyj, a.n, a.seed, a.procesy, a.wersja, a.rytm)
     elif a.cmd == "trenuj":
-        trenuj(a.zbior, a.katalog, a.epoki, a.batch, a.bez_iq, a.ziarno)
+        trenuj(a.zbior, a.katalog, a.epoki, a.batch, a.bez_iq, a.ziarno, a.dolacz)
+    elif a.cmd == "z_biblioteki":
+        z_biblioteki(a.wyj, a.katalogi, a.krok, not a.z_nieznanymi)
     else:
         ocen(a.model, a.n, a.seed, a.konst)
 

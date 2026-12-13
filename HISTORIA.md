@@ -5532,3 +5532,53 @@ procesie roota z konta bvn = EPERM (wyglądałby na martwy) — stąd ps -p.
 Czego nie sprawdzono: czy przy zamykaniu Windows WSL zdąży dać sygnał
 TERM — wtedy wpis „PRZERWANE" może nie powstać, ale blokada zostaje
 i następny start i tak powie, co się stało.
+
+
+## Prawdziwe nagrania w treningu sieci zboczy; klucz z wyrównania spóźniony o pół ramki (13.12)
+
+**Wersja:** —
+
+Po co. Bieg 5r75 (wyżej): sam rytm przerw w syntetykach nie poprawił
+odczytu. Następny krok — okna z biblioteki próbek (SN2B, korespondenci,
+zgłoszenia treningowe) obok syntetyków: prawdziwe zbocza, zaniki, QRM.
+
+Co zrobione. tools/zbocza_trening z_biblioteki: paczki -> część zbioru
+w formacie wersji 5 (X, X2, K), okna 2,56 s co 0,32 s. Pomijane: próbki
+krótsze od okna (dopełnienie zerami to obraz, którego w syntetykach nie ma)
+i odczyty ze słowami spoza słownika (pewnosc=odczyt: treść z odczytu
+samego programu — sieć uczyłaby się własnych pomyłek). trenuj --dolacz
+dokłada katalogi części bez ruszania out/zbocza/z5. bieg_zboczy.sh:
+7. pozycja = katalog okien (tworzy, gdy pusty).
+
+Wynik: 16 550 okien (SN2B 10 118, korespondenci 1 423, zgłoszenia 5 009),
+ok. 10% obok 2 x 80 000 klipów syntetycznych.
+
+Błąd znaleziony po drodze. Kontrola: zboczy_5 na oknach z biblioteki,
+zgodność P>0,5 z kluczem przy przesunięciu o -4..+4 ramek. Szczyt rozmyty
+między 0 a +1 (0,9642 / 0,9644) — klucz spóźniony o pół ramki.
+Przyczyny dwie:
+1. wyrownanie zamieniało granice ramek na sekundy jako a*DT, a ramka i ma
+   ŚRODEK w i*DT — element z ramek a..b-1 trwa od (a-1/2)*DT. Syntetyki
+   ze znanym kluczem (80 próbek, zboczy_5, S/N >= 6 dB): średni błąd
+   zbocza +2,58 ms, mediana |b| 2,60, p95 5,60; po poprawce +0,08 / 1,40 /
+   3,50 ms. „Mediana 2,5 ms" z 10.12 była tym przesunięciem, nie rozrzutem.
+2. paczki cięły dźwięk od od*SR, a klucz liczyły od ramki round(od/DT);
+   margines „pół przerwy" bywał poza siatką — do ±2,5 ms losowo.
+Poprawka: wyrownanie.do_dzwieku (-1/2 ramki) przy zapisie próbki — wewnątrz
+(jakość, _em, Viterbi) zostaje konwencja programu; od/do na siatce ramek
+w paczka_zawodow i paczka_zgloszen. Statystyk długości dla Viterbiego
+(11.12) to nie zmienia — liczone z różnic.
+
+Paczki przeliczone (12 procesów, 80 min): SN2B 964 -> 968, korespondenci
+312 -> 319, zgłoszenia 857 -> 857 (cięcie na siatce przesuwa kilka
+dopasowań przez próg jakości). Kontrola na wszystkich oknach: szczyt na 0,
+zgodność 0,9943, po obu stronach równo (0,9378 / 0,9377). Stare paczki:
+W:\cw_probki\stare_przed_1312.
+
+Sprawdzian: bieg zboczy „5b" — jak zboczy_5 (z5, 2 x 80 000, 20 epok)
++ okna z biblioteki; pomiar standardowy na końcu (zgłoszenia oceny nie są
+w bibliotece — tools/podzial_zgloszen). Wynik — do dopisania.
+
+Gdzie mieszka. tools/zbocza_trening.py (z_biblioteki, wczytaj/trenuj
+--dolacz), dsp/wyrownanie.do_dzwieku, tools/paczka_zawodow.py,
+tools/paczka_zgloszen.py, tools/bieg_zboczy.sh, docs/BIBLIOTEKA.md (Stan).

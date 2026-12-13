@@ -142,6 +142,9 @@ def _dopasuj(p: np.ndarray, u: float, slowa: list, j: int, nr: int, przed: list[
         po = slowa[i1 + 1][1] if i1 + 1 < len(slowa) else koniec_p
         od = max(0.0, slowa[i0][1] - min(MARGINES_S, (slowa[i0][1] - przerwa_przed) / 2))
         do = min(koniec_p, slowa[i1][2] + min(MARGINES_S, (po - slowa[i1][2]) / 2))
+        # 13.12: od/do na siatce ramek — dźwięk tnie się od od*SR, a klucz liczy
+        # od ramki round(od/DT); pół przerwy poza siatką dawało do ±2,5 ms
+        od, do = round(od / V.DT) * V.DT, round(do / V.DT) * V.DT
         pp = p[int(round(od / V.DT)):int(round(do / V.DT))]
         _, odc_sw = V.dekoduj(pp, u)
         em_sw = _em(pp, [(a0 * V.DT, b0 * V.DT) for n, a0, b0 in odc_sw if n in ("K1", "K3")])
@@ -169,6 +172,7 @@ def _dopasuj(p: np.ndarray, u: float, slowa: list, j: int, nr: int, przed: list[
 
 def _wynik(przyg, ton, u, s0, sr, d):
     od, do, tekst, klucz, znaki, jakosc, swob = d
+    klucz, znaki = W.do_dzwieku(klucz, znaki)
     return dict(audio=przyg[int(round(od * sr)):int(round(do * sr))], klucz=klucz, znaki=znaki,
                 tekst=tekst, u=u, wpm=1.2 / u, ton=ton, jakosc=round(jakosc, 4), swobodny=swob,
                 od_s=round(s0 / sr + od, 3))

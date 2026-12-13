@@ -87,6 +87,22 @@ def _wyrownaj(cm, cg, czy_ton, dmin, dmax, wzor, sig, waga_kary):
     return f, skad
 
 
+def do_dzwieku(klucz: list, znaki: list) -> tuple[list, list]:
+    """Czasy z wyrownaj (konwencja programu: ramka i = i*DT, czyli ŚRODEK ramki)
+    -> czas w dźwięku: element z ramek a..b-1 trwa od (a-1/2)*DT do (b-1/2)*DT.
+
+    13.12: biblioteka obiecuje prawdziwy czas w dźwięku. Bez tego klucz był
+    spóźniony o pół ramki — 80 syntetyków ze znanym kluczem (zboczy_5, S/N >= 6):
+    średni błąd zbocza +2,58 ms (mediana |b| 2,60, p95 5,60); po przesunięciu
+    +0,08 ms (1,40 / 3,50). Ta sama „mediana 2,5 ms" z testu 10.12 była tym
+    przesunięciem, nie rozrzutem. Wewnątrz (jakość, _em) zostaje konwencja
+    programu — zamiana tylko przy zapisie próbki."""
+    h = V.DT / 2
+    k = [[max(0.0, a - h), max(0.0, b - h)] for a, b in klucz]
+    z = [[c, max(0.0, a - h), max(0.0, b - h)] for c, a, b in znaki]
+    return k, z
+
+
 def wyrownaj(p: np.ndarray, u: float, tekst: str, waga_kary: float = 2.0):
     """P co 5 ms, jednostka [s], tekst -> (wynik na ramkę, klucz [[od, do]] s,
     znaki [[znak, od, do]] s) albo None, gdy tekst nie mieści się w przebiegu."""

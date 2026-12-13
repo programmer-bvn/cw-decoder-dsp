@@ -7,6 +7,9 @@
 #            rytm — udział klipów z rytmem przerw z pasma (11.12; 0 = jak dawniej)
 #   11.12: wsl -u root -- bash tools/bieg_zboczy.sh 5 80000 20 2 5r75 0.75
 #   — jak zboczy_5, tylko rytm przerw; na końcu pomiar standardowy obu modeli.
+#            bib — katalog z oknami z biblioteki próbek (13.12; tools.zbocza_trening
+#            z_biblioteki), dołączany do treningu obok syntetyków; brak = bez
+#   13.12: wsl -u root -- bash tools/bieg_zboczy.sh 5 80000 20 2 5b 0 out/zbocza/bib
 #   Części zbioru wspólne dla wersji (out/zbocza/z<wersja>) — istniejące
 #   nie są generowane drugi raz, więcej części = dołożenie nowych.
 #
@@ -22,6 +25,7 @@ EPOKI=${3:-20}
 CZESCI=${4:-2}
 NAZWA=${5:-$WERSJA}
 RYTM=${6:-0}
+BIB=${7:-}
 cd "$(dirname "$0")/.." || { echo "BŁĄD: brak katalogu projektu"; exit 1; }
 LOG=out/zbocza/bieg_${NAZWA}.log
 ZBIOR=out/zbocza/z${WERSJA}
@@ -32,7 +36,7 @@ mkdir -p out/zbocza "$ZBIOR"
 exec > >(tee -a "$LOG") 2>&1
 # 13.12: blokada W:\_noc_trwa (12.12 bieg 5r75 wyłączony przez strażnika innego projektu)
 source srodowisko/noc_trwa.sh && noc_trwa_start "zbocza_${NAZWA}" "$LOG"
-echo "start $(date)  bieg $NAZWA, wersja $WERSJA, rytm $RYTM, zbiór $ZBIOR, $N klipów x $CZESCI, $EPOKI epok, kod $(git rev-parse --short HEAD 2>/dev/null)$(git diff --quiet 2>/dev/null || echo ' + zmiany')"
+echo "start $(date)  bieg $NAZWA, wersja $WERSJA, rytm $RYTM, zbiór $ZBIOR${BIB:+ + $BIB}, $N klipów x $CZESCI, $EPOKI epok, kod $(git rev-parse --short HEAD 2>/dev/null)$(git diff --quiet 2>/dev/null || echo ' + zmiany')"
 
 source srodowisko/rtx3050_setenv.sh || { echo "BŁĄD: setenv.sh"; exit 1; }
 python -c "import tensorflow as tf; print('karty:', tf.config.list_physical_devices('GPU'))" 2>&1 | grep karty
@@ -49,8 +53,18 @@ for i in $(seq 0 $((CZESCI - 1))); do
   fi
 done
 
+DOLACZ=()
+if [ -n "$BIB" ]; then
+  if ! ls "$BIB"/*.npz >/dev/null 2>&1; then
+    krok "okna z biblioteki próbek -> $BIB"
+    python -m tools.zbocza_trening z_biblioteki "$BIB/okna.npz" \
+      "${CW_PROBKI:-/mnt/w/cw_probki}/rzeczywiste" || { echo "BŁĄD: okna z biblioteki"; exit 1; }
+  fi
+  DOLACZ=(--dolacz "$BIB")
+fi
+
 krok "trening $RUN"
-python -m tools.zbocza_trening trenuj "$ZBIOR" "$RUN" --epoki "$EPOKI" 2>&1 | grep -v "^I0000\|^W0000\|bfc_allocator\|^  *[0-9]*/[0-9]* \[" \
+python -m tools.zbocza_trening trenuj "$ZBIOR" "$RUN" --epoki "$EPOKI" "${DOLACZ[@]}" 2>&1 | grep -v "^I0000\|^W0000\|bfc_allocator\|^  *[0-9]*/[0-9]* \[" \
   || true
 [ -f "$RUN/best.keras" ] || { echo "BŁĄD: brak $RUN/best.keras po treningu"; exit 1; }
 

@@ -108,6 +108,7 @@ def probka(przyg, p_sur, slowa: list, u: float, poprz_do: float, nast_od: float)
     koniec = p_sur.size * V.DT
     od = max(0.0, slowa[0][1] - min(MARGINES_S, (slowa[0][1] - poprz_do) / 2))
     do = min(koniec, slowa[-1][2] + min(MARGINES_S, (nast_od - slowa[-1][2]) / 2))
+    od, do = round(od / V.DT) * V.DT, round(do / V.DT) * V.DT   # 13.12: siatka ramek (paczka_zawodow)
     pp = p_sur[int(round(od / V.DT)):int(round(do / V.DT))]
     w = W.wyrownaj(pp, u, tekst)
     if w is None:
@@ -118,6 +119,7 @@ def probka(przyg, p_sur, slowa: list, u: float, poprz_do: float, nast_od: float)
     if jak < PROG_JAKOSCI:
         return f"słabe dopasowanie {jak:+.3f}"
     znane = sum(s[3] for s in slowa)
+    klucz, znaki = W.do_dzwieku(klucz, znaki)    # 13.12: czas w dźwięku, nie środek ramki
     return dict(audio=przyg[int(round(od * C.SR)):int(round(do * C.SR))], klucz=klucz, znaki=znaki,
                 tekst=tekst, u=u, jakosc=round(jak, 4), od=od, znane=f"{znane}/{len(slowa)}",
                 wszystkie_znane=znane == len(slowa))

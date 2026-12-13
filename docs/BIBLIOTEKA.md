@@ -144,17 +144,23 @@ ją przesunąć. U nas:
 Nagrania cudze (SN0HQ, KiwiSDR) zostają w `W:\cw_probki`, poza repozytorium —
 tylko do użytku wewnętrznego.
 
-## Stan (10.12)
+## Stan (13.12)
 
 | paczka | próbek | czas | skąd |
 |---|---|---|---|
 | `syntetyczne/nazwa` | 1000 | 166 min | generator, seed 1 |
-| `rzeczywiste/sn2b_wae_2026` | 964 | 92 min | nadania SN2B, treść z logu, 90% QSO |
-| `rzeczywiste/sn2b_wae_2026_korespondenci` | 312 | 20 min | odpowiedzi korespondentów, 29% QSO (reszta niesłyszalna) |
-| `rzeczywiste/zgloszenia_2026` | 1228 | 106 min | zgłoszenia (ręka, pile-upy), treść z odczytu (`pewnosc = odczyt`); 1036 z wszystkimi słowami znanymi |
+| `rzeczywiste/sn2b_wae_2026` | 968 | 92 min | nadania SN2B, treść z logu, 90% QSO |
+| `rzeczywiste/sn2b_wae_2026_korespondenci` | 319 | 20 min | odpowiedzi korespondentów, 29% QSO (reszta niesłyszalna) |
+| `rzeczywiste/zgloszenia_2026` | 857 | 78 min | zgłoszenia treningowe (36 z 62; ocena poza biblioteką — `tools/podzial_zgloszen`), treść z odczytu (`pewnosc = odczyt`); 698 z wszystkimi słowami znanymi |
 
-Wyrównanie (`dsp/wyrownanie.py`) sprawdzone na syntetykach: błąd czasu
-klucza mediana 2,5 ms, p95 5,6 ms.
+Wyrównanie (`dsp/wyrownanie.py`) sprawdzone na syntetykach (13.12, 80 próbek,
+S/N >= 6 dB): średni błąd zbocza +0,08 ms, mediana |błędu| 1,4 ms, p95 3,5 ms.
+Do 13.12 klucz był spóźniony o pół ramki (średnio +2,6 ms) — paczki przeliczone,
+stare w `W:\cw_probki\stare_przed_1312`.
+
+Do treningu sieci zboczy: `python -m tools.zbocza_trening z_biblioteki` (okna
+2,56 s co 0,32 s; próbki krótsze od okna i odczyty ze słowami spoza słownika
+pominięte) — 13.12: 16 550 okien.
 
 Pierwsze porównanie długości (HISTORIA, 10.12; `out/biblioteka/rozklady_sn2b.txt`):
 syntetyki mają przerwy między literami i słowami dużo dłuższe niż operatorzy
