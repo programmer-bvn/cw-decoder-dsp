@@ -26,7 +26,10 @@ from dsp import config as C, frontend, grzebien, melref, viterbi as V, zbocza as
 # też kaskada zbocza_6 + przegródki — przegrała w obu liczbach: zbocza_5 +
 # takt z >= 4 to 1447 słów z 1675 (kaskada ~1402), nośna z IC-7300 0,2 zn./min
 # (kaskada 6,7), AM 1,9 (7,6); zbocza_6 nie czyta OK1FPS z pasma.
-SIEC = Path("runs/zbocza_5/siec.npz")
+# 13.12: przez _zasob (exe: wagi obok programu w _MEIPASS); wcześniej ścieżka
+# względna od bieżącego katalogu — w exe takiego katalogu nie ma
+from tools.aplikacja import WAGI, _zasob  # noqa: E402
+SIEC = _zasob(WAGI)
 
 
 def bramka_taktu(pz: np.ndarray, prog: float | None = None) -> np.ndarray:

@@ -5582,3 +5582,54 @@ w bibliotece — tools/podzial_zgloszen). Wynik — do dopisania.
 Gdzie mieszka. tools/zbocza_trening.py (z_biblioteki, wczytaj/trenuj
 --dolacz), dsp/wyrownanie.do_dzwieku, tools/paczka_zawodow.py,
 tools/paczka_zgloszen.py, tools/bieg_zboczy.sh, docs/BIBLIOTEKA.md (Stan).
+
+
+## Okno Qt gotowe do zastąpienia okna tkinter — języki, wersja, raport, exe (13.12)
+
+**Wersja:** — (do 0.10)
+
+Decyzja operatora 13.12: program przechodzi na okno Qt (tools/gui) — daje
+estetykę i narzędzia pomiaru sygnału (pasy, lupa, kursory A/B, odchyłki
+zboczy). Przegląd tkinter kontra Qt pokazał braki: „Zgłoś problem”
+wyłączone, okno tylko po polsku, bez numeru wersji i sprawdzania nowszej,
+słownik osobisty i znak operatora niepodpięte, exe budowane z tkintera.
+
+Co zrobione.
+- Języki mechanizmem Qt (operator: „nie cerowanie”): napisy po polsku
+  w .ui i w kodzie (tr / QT_TRANSLATE_NOOP), tools/gui/jezyki/dekoder_en.ts
+  -> .qm; python -m tools.gui.tlumaczenia (lupdate + lrelease, liczy brakujące),
+  linguist.bat. Nowy język = nowy .ts. Sprawdzone: QUiLoader tłumaczy .ui
+  przy ładowaniu; lupdate daje gołym tr("…") pusty kontekst (tr w jezyk.py
+  tak tłumaczy). Komunikaty procesu dekodera (klucze) przez KOMUNIKATY.
+  Nazwy pasów zostają kluczami (ustawienia.ini), etykiety tłumaczone.
+  qtbase_<kod> — standardowe okna Qt (pliki, przyciski) w tym samym języku.
+- Wersja przy przyciskach (link do wydań); nowsza na GitHubie — czerwone
+  pole nad zakładkami z przyciskiem „Pobierz nową wersję” (operator:
+  „żeby to widział”). Sprawdzanie jak 0.9.x (latest.json, licznik pobrań).
+- Ustawienia: znak operatora (echo słownika, raport), język, „Edytuj słownik”;
+  slownik_osobisty.txt zakładany ze wzorem i podpięty (SL.OSOBISTY).
+- „Zgłoś problem”: raport.ui (formularz, potem wysyłka), raport z tej samej
+  funkcji co 0.9.x (_zbuduj_raport — folder i język okna), radio z listy.
+  Test (sesja z probki): ZIP raport.json + nagranie.flac + sesja.txt/.log,
+  format cw-raport-1, radio i znak zapamiętane. Po drodze: QStackedWidget
+  liczy wysokość z najwyższej strony — formularz wychodzi ze stosu.
+- Exe: budowa_exe_qt.bat -> dist_qt (obok budowy 0.9.x do czasu wydania):
+  freeze_support, dziennik.txt w folderze nagrań, --proba (nagranie przez
+  dekoder na żywo, wynik do dziennika), --zrzut (zakładki do PNG). Pułapka:
+  analiza.SIEC była ścieżką względną od bieżącego katalogu — w exe przez
+  _zasob.
+
+Pomiar (13.12): budowa 175 s; próba exe — LA3WAA x4 z ic7300_usb_LA3WAA
+(dekoder w osobnym procesie działa w exe); okno po ~1,6 s od startu exe;
+dist_qt 377 MB (764 pliki) wobec dist 0.9.x 293 MB (1547) — PySide6 85 MB,
+llvmlite 115 MB jak dotąd. Instalatora z Qt jeszcze nie budowano (0.9.9:
+84 MB).
+
+Czego nie sprawdzono: radio przez CI-V i karta USB w exe Qt (tylko nagranie);
+wysyłka MAPI z okna Qt (przycisk nie klikany w teście — wysłałby pocztę);
+wygląd na innym komputerze i skali ekranu. Odbiór wyglądu — operator.
+
+Gdzie mieszka. tools/gui/jezyk.py, tlumaczenia.py, linguist.bat, jezyki/,
+raport.py, raport.ui, okno.ui (ramkaNowaWersja, grpOperator), dekoder.py
+(_wersja, main), budowa_exe_qt.bat; tools/aplikacja.py (_zbuduj_raport,
+_dziennik z folderem).

@@ -474,6 +474,13 @@ def slownik_osobisty() -> Path:
 
 
 def main() -> None:
+    import multiprocessing as mp
+    mp.freeze_support()          # exe: procesy dekodera (spawn) uruchamiają ten sam plik
+    if getattr(sys, "frozen", False) or "--dziennik" in sys.argv:
+        # exe bez konsoli: wyjście i błędy do dziennik.txt w folderze nagrań
+        # (24.10: „exe nie działa” i żadnego śladu — awaria ma sama mówić)
+        from tools.aplikacja import _dziennik
+        _dziennik(katalog())
     if sys.platform == "win32":
         # bez własnego AppUserModelID Windows grupuje okno pod python.exe
         # i na pasku zadań pokazuje ikonę Pythona zamiast naszej
@@ -488,7 +495,19 @@ def main() -> None:
         app.setWindowIcon(QIcon(ik))
     d = Dekoder()
     d.okno.show()
-    arg = sys.argv[1:]
+    arg = [a for a in sys.argv[1:] if a != "--dziennik"]
+    if "--proba" in arg:
+        # sprawdzenie exe (13.12, jak --proba w 0.9.x): nagranie przez dekoder
+        # na żywo przez N sekund, tekst do dziennika, koniec
+        i = arg.index("--proba")
+        plik, sek = arg[i + 1], float(arg[i + 2]); del arg[i:i + 3]
+        from PySide6.QtCore import QTimer
+        QTimer.singleShot(1000, lambda: d.sluchaj(plik))
+
+        def koniec():
+            print(f"proba: stan „{d.stan.text()}”; tekst: {d.tekst.toPlainText()!r}", flush=True)
+            d.okno.close()
+        QTimer.singleShot(int(sek * 1000), koniec)
     if "--zrzut" in arg:
         # test bez patrzenia (13.12): obraz każdej zakładki do PNG i koniec —
         # do oceny wyglądu przez operatora i do sprawdzenia exe

@@ -501,14 +501,15 @@ def okno_raportu(sesja: str | None, rodzic, ustawienia: dict, stan_okna: dict | 
 
 
 # -------------------------------------------------------------------- start
-def _dziennik() -> None:
+def _dziennik(katalog: Path | None = None) -> None:
     """exe bez konsoli: wyjście i błędy do Dokumenty\\DekoderCW\\dziennik.txt.
     24.10 operator: „uruchomiłem exe na IC-7300, nie działa” — i żadnego
     śladu, bo okno bez konsoli gubiło komunikaty. Awaria ma sama mówić."""
     import threading
     import traceback
-    KATALOG.mkdir(parents=True, exist_ok=True)
-    f = open(KATALOG / "dziennik.txt", "a", encoding="utf-8", buffering=1)
+    katalog = katalog or KATALOG          # okno Qt (13.12): jego folder nagrań
+    katalog.mkdir(parents=True, exist_ok=True)
+    f = open(katalog / "dziennik.txt", "a", encoding="utf-8", buffering=1)
     f.write(f"\n===== start {time.strftime('%Y-%m-%d %H:%M:%S')} {_wersja_pelna()} argv={sys.argv[1:]}\n")
     sys.stdout = sys.stderr = f
 
