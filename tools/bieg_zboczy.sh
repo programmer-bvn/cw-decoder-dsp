@@ -30,6 +30,8 @@ RUN=runs/zbocza_${NAZWA}
 NEG=${CW_NEGATYWY:-/mnt/w/nagrania_cw/negatywy}
 mkdir -p out/zbocza "$ZBIOR"
 exec > >(tee -a "$LOG") 2>&1
+# 13.12: blokada W:\_noc_trwa (12.12 bieg 5r75 wyłączony przez strażnika innego projektu)
+source srodowisko/noc_trwa.sh && noc_trwa_start "zbocza_${NAZWA}" "$LOG"
 echo "start $(date)  bieg $NAZWA, wersja $WERSJA, rytm $RYTM, zbiór $ZBIOR, $N klipów x $CZESCI, $EPOKI epok, kod $(git rev-parse --short HEAD 2>/dev/null)$(git diff --quiet 2>/dev/null || echo ' + zmiany')"
 
 source srodowisko/rtx3050_setenv.sh || { echo "BŁĄD: setenv.sh"; exit 1; }

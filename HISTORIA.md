@@ -5500,3 +5500,35 @@ nie widzi — rytm liczy się w Viterbim (poprawiony 11.12), nie w sieci.
 Gdzie mieszka. dsp/config.RYTM_*, dsp/morse.keying_envelope (rytm_pasma),
 dsp/radio.receive (zakresy RYTM_PASMA), tools/zbocza_trening --rytm,
 tools/biblioteka syntetyczne --rytm, tools/bieg_zboczy.sh (6. pozycja).
+
+
+## Bieg urwany przez strażnika innego projektu — blokada W:\_noc_trwa (13.12)
+
+**Wersja:** —
+
+Objaw. Bieg zboczy 5r75 (11/12.12) skończył trening, a log urywa się
+o 01:19 w teście słów — bez błędu, bez KONIEC.
+
+Przyczyna (dziennik Windows, zdarzenie 1074): o 01:09 shutdown.exe
+z komentarzem „Trening zakonczony, log zapisu: W:\_archiwum_claude\
+pomiary\zapis_dyskow_20261212_0030.csv". Strażnik projektu 3D
+(loguj_zapis_dysku.ps1) pilnował SWOJEGO pidu w WSL i po jego końcu
+wyłączył komputer z 10-min zwłoką — razem z naszym biegiem. Nie uśpienie.
+
+Co zrobione. srodowisko/noc_trwa.sh: póki bieg trwa, leży
+W:\_noc_trwa\<nazwa>.txt (start, pid, log). Przy starcie: plik z martwym
+pidem = poprzedni bieg urwany — wypisuje ostatnie wiersze jego logu
+i zamknięcia Windows od jego startu (1074 z procesem i komentarzem,
+6008/41 = nagłe). TERM/HUP/INT dopisują do logu „PRZERWANE sygnałem".
+Podpięte w noc.sh i tools/bieg_zboczy.sh. Strażnik 3D przed wyłączeniem
+czeka, póki któryś pid z W:\_noc_trwa żyje (kopia sprzed zmiany obok:
+.przed_1312).
+
+Sprawdzone (13.12, kopia w scratchpadzie): kill -9 zostawia blokadę,
+następny start ją wypisuje; TERM — wpis w logu i blokada znika; odczyt
+dziennika z WSL pokazał zamknięcie z 12.12 01:09 z komentarzem; strażnik
+widzi żywy pid roota, martwy pomija. Pułapka po drodze: kill -0 na
+procesie roota z konta bvn = EPERM (wyglądałby na martwy) — stąd ps -p.
+Czego nie sprawdzono: czy przy zamykaniu Windows WSL zdąży dać sygnał
+TERM — wtedy wpis „PRZERWANE" może nie powstać, ale blokada zostaje
+i następny start i tak powie, co się stało.

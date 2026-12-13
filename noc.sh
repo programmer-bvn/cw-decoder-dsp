@@ -289,6 +289,10 @@ GLOWNY="$LOGI/noc_${STEMPEL}.log"
 # Wszystko na ekran I do pliku jednocześnie.
 exec > >(tee -a "$GLOWNY") 2>&1
 
+# 13.12: blokada W:\_noc_trwa — strażnik innego projektu wyłączył komputer
+# w środku biegu 12.12; urwany poprzedni bieg wypisuje się tu z przyczyną.
+source srodowisko/noc_trwa.sh && noc_trwa_start "noc_${STEMPEL}" "$GLOWNY"
+
 echo "============================================================"
 echo " NOC TRENINGOWA  $(date '+%Y-%m-%d %H:%M')"
 echo "============================================================"
