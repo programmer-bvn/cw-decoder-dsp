@@ -3,7 +3,7 @@
     python -m tools.gui.tlumaczenia            # wszystkie języki z jezyki/*.ts
     python -m tools.gui.tlumaczenia de         # nowy język: zakłada jezyki/dekoder_de.ts
 
-1. lupdate: napisy z okno.ui i z tools/gui/*.py (QCoreApplication.translate,
+1. lupdate: napisy z tools/gui/*.ui i *.py (QCoreApplication.translate,
    QT_TRANSLATE_NOOP) do jezyki/dekoder_<kod>.ts — nowe dochodzą jako
    nieprzetłumaczone, przetłumaczone zostają, usunięte z kodu oznaczone jako
    przestarzałe.
@@ -38,7 +38,7 @@ def main() -> None:
     pliki_ts = sorted(set(JEZYKI.glob("dekoder_*.ts")) | {JEZYKI / f"dekoder_{k}.ts" for k in nowe})
     if not pliki_ts:
         raise SystemExit("brak plików jezyki/dekoder_*.ts — podaj kod języka, np.: python -m tools.gui.tlumaczenia en")
-    zrodla = [str(GUI / "okno.ui")] + sorted(str(p) for p in GUI.glob("*.py"))
+    zrodla = sorted(str(p) for p in GUI.glob("*.ui")) + sorted(str(p) for p in GUI.glob("*.py"))
     for ts in pliki_ts:
         kod = ts.stem.split("_", 1)[1]
         r = subprocess.run([_narzedzie("lupdate"), *zrodla, "-source-language", "pl",

@@ -70,7 +70,8 @@ class Dekoder:
         self._zakladka_zrodla()
         self._prog_blokady()
         self._pamiec_okna()
-        self.okno.findChild(QAbstractButton, "btnZglos").setEnabled(False)   # jeszcze nie w tej wersji
+        from tools.gui import raport
+        self.okno.findChild(QAbstractButton, "btnZglos").clicked.connect(lambda: raport.zglos(self))
         self.most = _Most()
         self.most.gotowe.connect(self.pokaz)
         self._wersja()

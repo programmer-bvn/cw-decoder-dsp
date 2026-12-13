@@ -30,129 +30,129 @@
     </message>
     <message>
         <location filename="../dekoder.py" line="57"/>
-        <location filename="../dekoder.py" line="338"/>
+        <location filename="../dekoder.py" line="339"/>
         <source>(ton przestrojony na 750 Hz)</source>
         <translation>(tone shifted to 750 Hz)</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="79"/>
+        <location filename="../dekoder.py" line="80"/>
         <source>Słuchaj — odbiór na żywo; Otwórz plik — cały plik naraz</source>
         <translation>Listen — live reception; Open file — whole file at once</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="103"/>
+        <location filename="../dekoder.py" line="104"/>
         <source>&lt;b&gt;Jest nowa wersja programu: {nowa}&lt;/b&gt; &amp;nbsp;(masz {stara})</source>
         <translation>&lt;b&gt;A new version of the program is available: {nowa}&lt;/b&gt; &amp;nbsp;(you have {stara})</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="156"/>
+        <location filename="../dekoder.py" line="157"/>
         <source>Skopiowane do schowka</source>
         <translation>Copied to clipboard</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="161"/>
+        <location filename="../dekoder.py" line="162"/>
         <source>odczyt</source>
         <translation>decoded</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="162"/>
+        <location filename="../dekoder.py" line="163"/>
         <source>Zapisz odczyt</source>
         <translation>Save decoded text</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="163"/>
+        <location filename="../dekoder.py" line="164"/>
         <source>HTML z kolorami</source>
         <translation>HTML with colours</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="163"/>
+        <location filename="../dekoder.py" line="164"/>
         <source>Zwykły tekst</source>
         <translation>Plain text</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="171"/>
+        <location filename="../dekoder.py" line="172"/>
         <source>Zapisane: {p}</source>
         <translation>Saved: {p}</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="224"/>
+        <location filename="../dekoder.py" line="225"/>
         <source>Język zmieni się po ponownym uruchomieniu programu</source>
         <translation>The language will change after restarting the program</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="246"/>
+        <location filename="../dekoder.py" line="247"/>
         <source>Nagranie odtwarzane jak z radia (tempo na zakładce Odbiór)…</source>
         <translation>Recording played as if from the radio (speed on the Receive tab)…</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="263"/>
+        <location filename="../dekoder.py" line="264"/>
         <source>Przy „Słuchaj” program zapyta o plik; nagranie idzie przez dekoder na żywo jak dźwięk z radia.</source>
         <translation>On “Listen” the program asks for a file; the recording goes through the live decoder like sound from the radio.</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="266"/>
+        <location filename="../dekoder.py" line="267"/>
         <source>Wejście: {n}. Radio przez USB to zwykle „USB Audio … WASAPI”. Program tylko słucha — nic do radia nie wysyła.</source>
         <translation>Input: {n}. A radio over USB is usually “USB Audio … WASAPI”. The program only listens — it sends nothing to the radio.</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="298"/>
+        <location filename="../dekoder.py" line="299"/>
         <source>Zatrzymaj</source>
         <translation>Stop</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="298"/>
+        <location filename="../dekoder.py" line="299"/>
         <source>Słuchaj</source>
         <translation>Listen</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="307"/>
+        <location filename="../dekoder.py" line="308"/>
         <source>Zatrzymane</source>
         <translation>Stopped</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="317"/>
+        <location filename="../dekoder.py" line="318"/>
         <source>Nagranie odtwarzane jak z radia</source>
         <translation>Recording played as if from the radio</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="319"/>
-        <location filename="../dekoder.py" line="395"/>
+        <location filename="../dekoder.py" line="320"/>
+        <location filename="../dekoder.py" line="396"/>
         <source>Dźwięk</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="319"/>
-        <location filename="../dekoder.py" line="395"/>
+        <location filename="../dekoder.py" line="320"/>
+        <location filename="../dekoder.py" line="396"/>
         <source>Wszystkie</source>
         <translation>All files</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="394"/>
+        <location filename="../dekoder.py" line="395"/>
         <source>Plik do odczytu</source>
         <translation>File to decode</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="405"/>
+        <location filename="../dekoder.py" line="406"/>
         <source>Liczę: {p}…</source>
         <translation>Decoding: {p}…</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="426"/>
+        <location filename="../dekoder.py" line="427"/>
         <source>Błąd: {b}</source>
         <translation>Error: {b}</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="439"/>
+        <location filename="../dekoder.py" line="440"/>
         <source>— zbocza P od regeneratu: rozrzut {r} ms = {ru} u, waga {w} ms ({n} zboczy)</source>
         <translation>— edges of P vs regenerated: spread {r} ms = {ru} u, weight {w} ms ({n} edges)</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="450"/>
+        <location filename="../dekoder.py" line="451"/>
         <source>{p} — {d} s nagrania, odczyt {c} s</source>
         <translation>{p} — {d} s of recording, decoded in {c} s</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="455"/>
+        <location filename="../dekoder.py" line="456"/>
         <source>grzebień: {n} okien po ~8 s, średnia pewność {p}; lewy: przesuwanie, kółko: lupa, dwuklik: koniec pliku</source>
         <translation>comb: {n} windows of ~8 s, mean confidence {p}; left: pan, wheel: zoom, double-click: end of file</translation>
     </message>
@@ -175,6 +175,42 @@
         <location filename="../widok_sygnalu.py" line="515"/>
         <source> i </source>
         <translation> and </translation>
+    </message>
+    <message>
+        <location filename="../raport.py" line="43"/>
+        <source>Raport bierze nagranie z bieżącej sesji odbioru. Kliknij „Słuchaj”, poczekaj, aż problem się pokaże, i wtedy zgłoś.</source>
+        <translation>The report takes the recording of the current reception session. Click “Listen”, wait until the problem shows up, and then report it.</translation>
+    </message>
+    <message>
+        <location filename="../raport.py" line="45"/>
+        <source>Zapis sesji jest wyłączony — włącz go w Ustawieniach i nagraj problem jeszcze raz.</source>
+        <translation>Session recording is off — turn it on in Settings and record the problem again.</translation>
+    </message>
+    <message>
+        <location filename="../raport.py" line="46"/>
+        <location filename="../raport.py" line="122"/>
+        <source>Zgłoś problem z dekodowaniem</source>
+        <translation>Report a decoding problem</translation>
+    </message>
+    <message>
+        <location filename="../raport.py" line="107"/>
+        <source>Tworzę raport…</source>
+        <translation>Creating the report…</translation>
+    </message>
+    <message>
+        <location filename="../raport.py" line="123"/>
+        <source>Raportu nie udało się utworzyć: {b}</source>
+        <translation>The report could not be created: {b}</translation>
+    </message>
+    <message>
+        <location filename="../raport.py" line="125"/>
+        <source>Utwórz raport</source>
+        <translation>Create report</translation>
+    </message>
+    <message>
+        <location filename="../raport.py" line="130"/>
+        <source>Raport z Dekodera CW w załączniku ({plik}).</source>
+        <translation>CW Decoder report attached ({plik}).</translation>
     </message>
 </context>
 <context>
@@ -605,6 +641,116 @@
         <location filename="../okno.ui" line="277"/>
         <source>Zmiany zapisują się od razu w pliku ustawienia.ini w folderze nagrań.</source>
         <translation>Changes are saved immediately to ustawienia.ini in the recordings folder.</translation>
+    </message>
+</context>
+<context>
+    <name>OknoRaportu</name>
+    <message>
+        <location filename="../raport.ui" line="8"/>
+        <source>Zgłoś problem z dekodowaniem</source>
+        <translation>Report a decoding problem</translation>
+    </message>
+    <message>
+        <location filename="../raport.ui" line="19"/>
+        <source>Wystarczy kliknąć „Utwórz raport” — nagranie (ostatnie {m} min), odczyt, wersję programu, ustawienia i stan radia program dopisze sam. Pola poniżej są nieobowiązkowe.</source>
+        <translation>Just click “Create report” — the program adds the recording (last {m} min), the decoded text, the program version, the settings and the radio state by itself. The fields below are optional.</translation>
+    </message>
+    <message>
+        <location filename="../raport.ui" line="22"/>
+        <source>Twój znak</source>
+        <translation>Your callsign</translation>
+    </message>
+    <message>
+        <location filename="../raport.ui" line="24"/>
+        <source>Radio</source>
+        <translation>Radio</translation>
+    </message>
+    <message>
+        <location filename="../raport.ui" line="27"/>
+        <source>Producent — wybierz z listy; gdy go brak, wpisz</source>
+        <translation>Make — pick from the list; if it is missing, type it</translation>
+    </message>
+    <message>
+        <location filename="../raport.ui" line="28"/>
+        <source>Model — wybierz z listy; gdy go brak, wpisz</source>
+        <translation>Model — pick from the list; if it is missing, type it</translation>
+    </message>
+    <message>
+        <location filename="../raport.ui" line="32"/>
+        <source>Co było nadane</source>
+        <translation>What was sent</translation>
+    </message>
+    <message>
+        <location filename="../raport.ui" line="33"/>
+        <source>jeśli wiesz, np. CQ CQ DE SP2ABC</source>
+        <translation>if you know, e.g. CQ CQ DE SP2ABC</translation>
+    </message>
+    <message>
+        <location filename="../raport.ui" line="34"/>
+        <source>Uwagi</source>
+        <translation>Remarks</translation>
+    </message>
+    <message>
+        <location filename="../raport.ui" line="35"/>
+        <source>np. co było źle</source>
+        <translation>e.g. what went wrong</translation>
+    </message>
+    <message>
+        <location filename="../raport.ui" line="41"/>
+        <source>Anuluj</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <location filename="../raport.ui" line="42"/>
+        <source>Utwórz raport</source>
+        <translation>Create report</translation>
+    </message>
+    <message>
+        <location filename="../raport.ui" line="49"/>
+        <source>✓  Raport gotowy</source>
+        <translation>✓  Report ready</translation>
+    </message>
+    <message>
+        <location filename="../raport.ui" line="50"/>
+        <source>Masz program pocztowy (Outlook, Thunderbird)? Kliknij „Wyślij pocztą”. Poczta w przeglądarce (Gmail, Onet, WP…): utwórz nową wiadomość, wklej adres i temat, a plik raportu przeciągnij do wiadomości.</source>
+        <translation>Using a mail program (Outlook, Thunderbird)? Click “Send by e-mail”. Web mail (Gmail…): create a new message, paste the address and subject and drag the report file into the message.</translation>
+    </message>
+    <message>
+        <location filename="../raport.ui" line="53"/>
+        <source>Adres</source>
+        <translation>Address</translation>
+    </message>
+    <message>
+        <location filename="../raport.ui" line="55"/>
+        <location filename="../raport.ui" line="58"/>
+        <location filename="../raport.ui" line="61"/>
+        <source>Kopiuj</source>
+        <translation>Copy</translation>
+    </message>
+    <message>
+        <location filename="../raport.ui" line="56"/>
+        <source>Temat</source>
+        <translation>Subject</translation>
+    </message>
+    <message>
+        <location filename="../raport.ui" line="59"/>
+        <source>Plik</source>
+        <translation>File</translation>
+    </message>
+    <message>
+        <location filename="../raport.ui" line="67"/>
+        <source>Pokaż plik raportu</source>
+        <translation>Show report file</translation>
+    </message>
+    <message>
+        <location filename="../raport.ui" line="69"/>
+        <source>Zamknij</source>
+        <translation>Close</translation>
+    </message>
+    <message>
+        <location filename="../raport.ui" line="70"/>
+        <source>Wyślij pocztą</source>
+        <translation>Send by e-mail</translation>
     </message>
 </context>
 </TS>

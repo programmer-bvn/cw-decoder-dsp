@@ -297,16 +297,19 @@ def _z_sesji(sesja: Path) -> dict:
 
 
 def _zbuduj_raport(sesja: Path, znak: str, nadane: str, opis: str, ustawienia: dict,
-                   stan_okna: dict | None = None, radio: dict | None = None) -> Path:
+                   stan_okna: dict | None = None, radio: dict | None = None,
+                   katalog: Path | None = None, jezyk: str | None = None) -> Path:
     """ZIP w stałym układzie (do przetworzenia automatem):
     raport.json — wersja, czas, język, znak, radio, nadane, opis, ustawienia, nazwy plików;
-    nagranie.flac — ostatnie RAPORT_MIN min sesji; sesja.txt/.log; dziennik.txt (koniec)."""
+    nagranie.flac — ostatnie RAPORT_MIN min sesji; sesja.txt/.log; dziennik.txt (koniec).
+    katalog, jezyk — okno Qt (13.12): jego folder nagrań i język; brak = jak 0.9.x."""
     import zipfile
     import soundfile as sf
     from tools import teksty
     stempel = time.strftime("%Y%m%d_%H%M%S")
     znak_pliku = "".join(c for c in znak.upper() if c.isalnum() or c == "/").replace("/", "-") or "ANON"
-    katalog = KATALOG / "raporty"
+    baza = katalog or KATALOG
+    katalog = baza / "raporty"
     katalog.mkdir(parents=True, exist_ok=True)
     cel = katalog / f"raport_{stempel}_{znak_pliku}.zip"
     x, sr = sf.read(str(sesja), dtype="int16")
@@ -314,7 +317,7 @@ def _zbuduj_raport(sesja: Path, znak: str, nadane: str, opis: str, ustawienia: d
     flac = katalog / f"_nagranie_{stempel}.flac"
     sf.write(str(flac), x, sr, format="FLAC")
     meta = {"format": "cw-raport-1", "projekt": "CW-DECODER", "wersja": _wersja_pelna(), "czas": time.strftime("%Y-%m-%d %H:%M:%S"),
-            "jezyk": teksty.JEZYK, "znak": znak.upper(), "radio": radio or {}, "nadane": nadane, "opis": opis,
+            "jezyk": jezyk or teksty.JEZYK, "znak": znak.upper(), "radio": radio or {}, "nadane": nadane, "opis": opis,
             "sesja": sesja.name, "sesja_s": round(sf.info(str(sesja)).duration, 1),
             "nagranie_s": round(len(x) / sr, 1), "ustawienia": ustawienia,
             "stan_okna": stan_okna or {}, "z_sesji": _z_sesji(sesja), "srodowisko": _srodowisko()}
@@ -325,7 +328,7 @@ def _zbuduj_raport(sesja: Path, znak: str, nadane: str, opis: str, ustawienia: d
             p = sesja.with_suffix(roz)
             if p.exists():
                 z.write(p, "sesja" + roz)
-        dz = KATALOG / "dziennik.txt"
+        dz = baza / "dziennik.txt"
         if dz.exists():
             z.writestr("dziennik.txt", "".join(dz.read_text(encoding="utf-8", errors="replace").splitlines(True)[-400:]))
     flac.unlink(missing_ok=True)

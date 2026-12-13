@@ -93,6 +93,7 @@ class Odbior(QObject):
         self.u = float("nan")
         self.echo: dict = {}                  # echo znaków dla słownika (dsp/slownik.py)
         self.sesja = None
+        self.stan_okna: dict = {}             # do raportu „Zgłoś problem” (jak stan_okna w 0.9.x)
         self.blad = False
         self.timer = QTimer()
         self.timer.timeout.connect(self._odbierz)
@@ -248,6 +249,7 @@ class Odbior(QObject):
         if na_dole:
             sb.setValue(sb.maximum())
         self.dek.stan.setText(st.replace("(brak taktu)", T("brak_taktu")))   # stan z procesu dekodera po polsku
+        self.stan_okna = {"stan_dekodera": st, "ton_nad_szumem_db": round(float(nad), 1)}
         m = self.dek.miernik
         m.nad, m.prog = float(nad), float(self.prog.value)
         m.update()

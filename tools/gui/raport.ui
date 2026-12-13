@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- „Zgłoś problem” w oknie Qt (13.12). Dwie strony: formularz (wszystko
+     nieobowiązkowe) i wysyłka gotowego raportu. Nazw elementów (objectName)
+     nie zmieniać — tools/gui/raport.py szuka ich po nazwie. -->
+<ui version="4.0">
+ <class>OknoRaportu</class>
+ <widget class="QDialog" name="OknoRaportu">
+  <property name="windowTitle"><string>Zgłoś problem z dekodowaniem</string></property>
+  <property name="minimumSize"><size><width>620</width><height>0</height></size></property>
+  <property name="styleSheet"><string notr="true">QPushButton#btnUtworz, QPushButton#btnWyslij { background: #1565c0; color: white; font-weight: bold; border: none; border-radius: 14px; padding: 6px 20px; }
+QPushButton#btnUtworz:hover, QPushButton#btnWyslij:hover { background: #1976d2; }
+QPushButton#btnUtworz:disabled, QPushButton#btnWyslij:disabled { background: #90a4ae; }
+QLabel#lblWstep, QLabel#lblGotowe { color: #37474f; }</string></property>
+  <layout class="QVBoxLayout" name="ukladRaport">
+   <item>
+    <widget class="QStackedWidget" name="strony">
+     <widget class="QWidget" name="stronaFormularz">
+      <layout class="QVBoxLayout" name="ukladFormularz">
+       <item><widget class="QLabel" name="lblWstep"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>Wystarczy kliknąć „Utwórz raport” — nagranie (ostatnie {m} min), odczyt, wersję programu, ustawienia i stan radia program dopisze sam. Pola poniżej są nieobowiązkowe.</string></property></widget></item>
+       <item>
+        <layout class="QFormLayout" name="ukladPola">
+         <item row="0" column="0"><widget class="QLabel" name="lblZnakR"><property name="text"><string>Twój znak</string></property></widget></item>
+         <item row="0" column="1"><widget class="QLineEdit" name="edtZnakR"><property name="maximumWidth"><number>180</number></property></widget></item>
+         <item row="1" column="0"><widget class="QLabel" name="lblRadio"><property name="text"><string>Radio</string></property></widget></item>
+         <item row="1" column="1">
+          <layout class="QHBoxLayout" name="ukladRadio">
+           <item><widget class="QComboBox" name="cmbProducent"><property name="editable"><bool>true</bool></property><property name="minimumWidth"><number>180</number></property><property name="toolTip"><string>Producent — wybierz z listy; gdy go brak, wpisz</string></property></widget></item>
+           <item><widget class="QComboBox" name="cmbModel"><property name="editable"><bool>true</bool></property><property name="minimumWidth"><number>200</number></property><property name="toolTip"><string>Model — wybierz z listy; gdy go brak, wpisz</string></property></widget></item>
+           <item><spacer name="odstepRadio"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+          </layout>
+         </item>
+         <item row="2" column="0"><widget class="QLabel" name="lblNadane"><property name="text"><string>Co było nadane</string></property></widget></item>
+         <item row="2" column="1"><widget class="QLineEdit" name="edtNadane"><property name="placeholderText"><string>jeśli wiesz, np. CQ CQ DE SP2ABC</string></property></widget></item>
+         <item row="3" column="0"><widget class="QLabel" name="lblUwagi"><property name="text"><string>Uwagi</string></property></widget></item>
+         <item row="3" column="1"><widget class="QPlainTextEdit" name="txtUwagi"><property name="placeholderText"><string>np. co było źle</string></property><property name="minimumHeight"><number>90</number></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="ukladPrzyciskiF">
+         <item><spacer name="odstepPrzyciskiF"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+         <item><widget class="QPushButton" name="btnAnuluj"><property name="text"><string>Anuluj</string></property></widget></item>
+         <item><widget class="QPushButton" name="btnUtworz"><property name="text"><string>Utwórz raport</string></property><property name="default"><bool>true</bool></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="stronaWysylka">
+      <layout class="QVBoxLayout" name="ukladWysylka">
+       <item><widget class="QLabel" name="lblGotoweTytul"><property name="text"><string>✓  Raport gotowy</string></property><property name="styleSheet"><string notr="true">color: #2e7d32; font-size: 14pt; font-weight: bold;</string></property></widget></item>
+       <item><widget class="QLabel" name="lblGotowe"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>Masz program pocztowy (Outlook, Thunderbird)? Kliknij „Wyślij pocztą”. Poczta w przeglądarce (Gmail, Onet, WP…): utwórz nową wiadomość, wklej adres i temat, a plik raportu przeciągnij do wiadomości.</string></property></widget></item>
+       <item>
+        <layout class="QGridLayout" name="ukladPolaW">
+         <item row="0" column="0"><widget class="QLabel" name="lblAdres"><property name="text"><string>Adres</string></property></widget></item>
+         <item row="0" column="1"><widget class="QLineEdit" name="edtAdres"><property name="readOnly"><bool>true</bool></property></widget></item>
+         <item row="0" column="2"><widget class="QPushButton" name="btnKopiujAdres"><property name="text"><string>Kopiuj</string></property></widget></item>
+         <item row="1" column="0"><widget class="QLabel" name="lblTemat"><property name="text"><string>Temat</string></property></widget></item>
+         <item row="1" column="1"><widget class="QLineEdit" name="edtTemat"><property name="readOnly"><bool>true</bool></property></widget></item>
+         <item row="1" column="2"><widget class="QPushButton" name="btnKopiujTemat"><property name="text"><string>Kopiuj</string></property></widget></item>
+         <item row="2" column="0"><widget class="QLabel" name="lblPlik"><property name="text"><string>Plik</string></property></widget></item>
+         <item row="2" column="1"><widget class="QLineEdit" name="edtPlik"><property name="readOnly"><bool>true</bool></property></widget></item>
+         <item row="2" column="2"><widget class="QPushButton" name="btnKopiujPlik"><property name="text"><string>Kopiuj</string></property></widget></item>
+        </layout>
+       </item>
+       <item><spacer name="odstepWysylka"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>8</height></size></property></spacer></item>
+       <item>
+        <layout class="QHBoxLayout" name="ukladPrzyciskiW">
+         <item><widget class="QPushButton" name="btnPokazPlik"><property name="text"><string>Pokaż plik raportu</string></property></widget></item>
+         <item><spacer name="odstepPrzyciskiW"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+         <item><widget class="QPushButton" name="btnZamknij"><property name="text"><string>Zamknij</string></property></widget></item>
+         <item><widget class="QPushButton" name="btnWyslij"><property name="text"><string>Wyślij pocztą</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
