@@ -5,7 +5,8 @@
 <title>Dekoder CW SQ2BVN — instrukcja</title>
 <!-- Instrukcja dla laików (operator 25.10: „zrób instrukcję z obrazkami dla laików”).
      PDF: budowa_exe.bat (Edge --headless --print-to-pdf) -> docs/instrukcja/Dekoder_CW_instrukcja.pdf.
-     Zrzuty okien: z programu (nagranie zamiast karty), GitHub — przeglądarka. -->
+     Zrzuty okien: z programu (nagranie zamiast karty), GitHub — przeglądarka.
+     15.12: przepisana pod okno Qt (wersja 0.10) — zakładki, pasy pomiarowe, raport w dwóch krokach. -->
 <style>
   @page { size: A4; margin: 14mm 15mm; }
   body { font-family: "Segoe UI", Arial, sans-serif; font-size: 11.5pt; color: #1b1f24; line-height: 1.45; }
@@ -29,14 +30,15 @@
   .siatka figure { margin: 0; break-inside: avoid; }
   .siatka img { width: 100%; border: 1px solid #c9ced6; border-radius: 1.5mm; }
   .siatka figcaption { font-size: 9.5pt; color: #333; margin-top: 1mm; }
-  img, table, .krok, .uwaga { break-inside: avoid; }
+  img, figure, tr, .uwaga { break-inside: avoid; }
   h2 { break-after: avoid; }
   ul { margin: 1mm 0 1mm 5mm; padding-left: 3mm; }
   li { margin: 0.8mm 0; }
   .stopka { color: #6b7480; font-size: 9pt; margin-top: 6mm; }
   table { border-collapse: collapse; width: 100%; font-size: 10.5pt; }
   td { border-bottom: 1px solid #dde1e6; padding: 1.5mm 2mm; vertical-align: top; }
-  td:first-child { width: 38%; font-weight: 600; }
+  td:first-child { width: 30%; font-weight: 600; }
+  img.pasek { width: 100%; border-radius: 1.5mm; margin: 2mm 0; }
 </style>
 </head>
 <body>
@@ -46,7 +48,7 @@
   <div>
     <h1>Dekoder CW SQ2BVN</h1>
     <div class="podtytul">Program, który czyta telegrafię (CW) z radia na ekranie komputera.<br>
-    Instrukcja krok po kroku — instalacja, ustawienia, zgłaszanie problemów.</div>
+    Instrukcja krok po kroku — instalacja, pierwsze uruchomienie, okno, zgłaszanie problemów.</div>
   </div>
 </div>
 
@@ -59,7 +61,7 @@ mikrofon przy głośniku radia. Program <b>tylko odbiera</b>: niczego w radiu ni
   Otwórz w przeglądarce adres:<br>
   <b>https://github.com/programmer-bvn/cw-decoder-dsp/releases/latest</b><br>
   Przewiń stronę w dół do napisu <b>Assets</b> i kliknij plik <b class="przycisk">DekoderCW_setup_….exe</b>
-  (ok. 80 MB). Plików „Source code” nie trzeba.
+  (ok. 100 MB). Plików „Source code” nie trzeba.
   <img class="zrzut" src="github.jpg" alt="Strona pobierania">
 </div></div>
 <div class="krok"><div class="nr">2</div><div class="tresc">
@@ -90,58 +92,108 @@ mikrofon przy głośniku radia. Program <b>tylko odbiera</b>: niczego w radiu ni
 <div class="krok"><div class="nr">5</div><div class="tresc">
   Program znajdziesz potem w menu Start: <b>Dekoder CW SQ2BVN</b> (z numerem wersji).
   Nowe wersje instalują się <b>obok</b> starych — można porównać, która czyta lepiej.
+  Ustawienia i nagrania są wspólne; po aktualizacji z wersji 0.9 program przejmie Twoje dotychczasowe ustawienia.
 </div></div>
 
-<h2>3. Pierwsze uruchomienie — ustawienia</h2>
-<img class="zrzut sredni" src="ustawienia_pl.png" alt="Okno ustawień">
-<table>
-  <tr><td>Język / Language</td><td>Polski albo English.</td></tr>
-  <tr><td>Karta dźwiękowa</td><td>Wybierz wejście, na które idzie dźwięk z radia. Radio z kablem USB: zwykle
-      „<b>USB Audio</b> … WASAPI”. Mikrofon: „Mikrofon …”. Nie wiesz która? Wybierz, kliknij Start
-      i patrz na górny wodospad (punkt 4) — przy dobrej karcie widać na nim sygnał z radia. Jeśli pusto,
-      zamknij program i wybierz inną.</td></tr>
-  <tr><td>Ton CW z radia przez CI-V</td><td>Tylko radia Icom z kablem CI-V/USB: zaznacz i wybierz port COM.
-      Program czyta wtedy ton CW i na bieżąco S-metr (tylko odczyt — niczego w radiu nie przestawia).
-      S liczone wg normy (S9 = −73 dBm, 6 dB na jednostkę) z uwzględnieniem przedwzmacniacza; dokładnie
-      tylko dla IC-7300MK2 (sprawdzone generatorem), dla innych Icomów przybliżone („≈”).
-      Inne radia: zostaw puste.</td></tr>
-  <tr><td>Ton CW wpisany ręcznie</td><td>Wysokość tonu CW ustawiona w radiu („CW pitch”), np. 600.
-      Nie wiesz — zostaw puste, program sam znajdzie stację.</td></tr>
-  <tr><td>Zapisuj sesje</td><td>Zostaw zaznaczone — dzięki temu można zgłosić problem z nagraniem.</td></tr>
-</table>
-<p>Kliknij <b class="przycisk">Start</b>. Program zapamięta ustawienia — następnym razem wystarczy Start.</p>
-<div class="uwaga">Pierwsze uruchomienie po włączeniu komputera trwa do kilkunastu sekund (napis „ładuję…”).
-Kolejne — 2-3 sekundy.</div>
+<h2>3. Pierwsze uruchomienie</h2>
+<p>Okno ma trzy zakładki: <b>Odbiór</b> (tu się czyta), <b>Źródło</b> (skąd brać dźwięk) i <b>Ustawienia</b>.
+Przy pierwszym uruchomieniu zajrzyj do dwóch ostatnich.</p>
 
-<h2 class="strona">4. Okno programu</h2>
-<img class="zrzut" src="okno_pl.png" alt="Okno programu">
+<div class="krok"><div class="nr">6</div><div class="tresc">
+  <b>Zakładka Źródło</b> — kliknij wejście, na które idzie dźwięk z radia. Radio z kablem USB: zwykle
+  „<b>USB Audio</b> … WASAPI”. Mikrofon przy głośniku: „Mikrofon …”. Nie wiesz które? Wybierz, przejdź na
+  zakładkę Odbiór, kliknij <b class="przycisk">Słuchaj</b> i patrz na górny pas <i>wejście</i> — przy dobrym
+  wejściu widać na nim sygnał z radia. Pusto — zatrzymaj i wybierz inne.
+  Radio podłączone już po starcie programu? <b class="przycisk">Odśwież listę</b>.
+  <img class="zrzut sredni" src="zrodlo_pl.png" alt="Zakładka Źródło">
+  <br>Ostatnia pozycja listy, <b>Nagranie odtwarzane jak z radia</b>, puszcza zapisany plik WAV przez dekoder
+  na żywo — np. żeby sprawdzić, jak nowa wersja czyta to samo nagranie.
+</div></div>
+
+<div class="krok"><div class="nr">7</div><div class="tresc">
+  <b>Zakładka Ustawienia</b>
+  <img class="zrzut sredni" src="ustawienia_pl.png" alt="Zakładka Ustawienia">
+  <table>
+    <tr><td>Twój znak</td><td>Dekoder łatwiej składa go w całość, gdy ktoś Cię woła; wpisuje się też sam do zgłoszeń problemów.</td></tr>
+    <tr><td>Język / Language</td><td>Polski albo English — zmienia się po ponownym uruchomieniu programu.</td></tr>
+    <tr><td>Folder nagrań i ustawień</td><td>Dokumenty\DekoderCW: sesje, raporty, słownik osobisty, ustawienia.
+        <b class="przycisk">Otwórz folder</b> pokazuje go w Eksploratorze.</td></tr>
+    <tr><td>CI-V (Icom)</td><td>Tylko radia Icom z kablem CI-V/USB: zaznacz i wybierz port COM (szybkość jak w menu radia,
+        zwykle 115200). Program czyta wtedy częstotliwość, tryb, ton CW i S-metr — tylko odczyt, niczego w radiu
+        nie przestawia. S liczone wg normy (S9 = −73 dBm, 6 dB na jednostkę) z uwzględnieniem przedwzmacniacza;
+        dokładnie tylko dla IC-7300MK2 (sprawdzone generatorem), dla innych Icomów przybliżone („≈”).
+        Inne radia: zostaw niezaznaczone.</td></tr>
+    <tr><td>Ton CW ręcznie</td><td>Wysokość tonu CW ustawiona w radiu („CW pitch”), np. 600.
+        Nie wiesz — zostaw puste, program sam znajdzie stację.</td></tr>
+    <tr><td>Tłumienie fałszywych znaków</td><td>Zostaw włączone. Program pisze tylko tam, gdzie słychać rytm
+        telegrafii — stała nośna, szum, mowa i AM go nie mają i nie dają przypadkowych liter.</td></tr>
+    <tr><td>Zapisuj sesje</td><td>Zostaw włączone — dzięki temu można zgłosić problem z nagraniem.</td></tr>
+    <tr><td>Sprawdzaj nowszą wersję</td><td>Przy starcie program pyta GitHub, czy jest nowa wersja (punkt 7).</td></tr>
+    <tr><td>Edytuj słownik</td><td>Otwiera <i>slownik_osobisty.txt</i>: imiona, QTH, znaki znajomych —
+        dekoder rozpozna je w całości i pokaże na zielono.</td></tr>
+  </table>
+  Wszystko zapisuje się od razu — następnym razem wystarczy kliknąć <b class="przycisk">Słuchaj</b>.
+</div></div>
+
+<h2 class="strona">4. Okno odbioru</h2>
+<img class="zrzut" src="okno_pl.png" alt="Zakładka Odbiór w czasie odbioru">
 <table>
-  <tr><td>Górny pasek</td><td>Poziom dźwięku, ton stacji, tempo (WPM). Przyciski: <b>Wyczyść</b> (tylko ekran), <b>Otwórz nagranie…</b>,
-      <b>Zgłoś problem z dekodowaniem…</b></td></tr>
-  <tr><td>„ton nad szumem”</td><td>Zielony pasek: jak mocno stacja wystaje ponad szum.</td></tr>
-  <tr><td>„S-metr”</td><td>Siła sygnału z S-metra radia, np. „S7 (−85 dBm)” — do raportu RST. Działa, gdy radio
-      jest podłączone kablem USB z odczytem CI-V (Icom); bez tego pasek jest szary i podpowiada, czego brakuje.</td></tr>
-  <tr><td>„raport RST”</td><td>Sugerowany raport, liczony z ostatnich ok. 25 znaków stacji (zmienia się razem
-      z warunkami). <b>R</b> — z pewności dekodera: im bardziej sygnał odbiega od idealnego, tym niżej.
+  <tr><td>Słuchaj / Zatrzymaj</td><td>Odbiór na żywo ze źródła wybranego na zakładce Źródło. Start trwa 2–3 s.
+      Linijka obok pokazuje poziom, ton stacji i tempo (WPM).</td></tr>
+  <tr><td>Otwórz plik…</td><td>Czyta cały zapisany plik naraz (punkt 5).</td></tr>
+  <tr><td>tempo</td><td>Szybkość odtwarzania nagrania „jak z radia”: 1× jak na żywo, 2×, 4×, max.</td></tr>
+  <tr><td>Zgłoś problem</td><td>Raport do autora, gdy program źle czyta (punkt 6).</td></tr>
+  <tr><td>ton nad szumem</td><td>Zielony pasek: jak mocno stacja wystaje ponad szum.</td></tr>
+  <tr><td>próg blokady</td><td>Gdy w przerwach pojawiają się same E, I, T (szum czytany jako kropki) — przesuń w prawo
+      (przy silnej stacji 15–20 dB). Przy słabej stacji trzymaj nisko (0 dB = wyłączona).</td></tr>
+  <tr><td>S-metr</td><td>Siła sygnału z S-metra radia, np. „S7 (−85 dBm)”. Działa przy połączeniu CI-V (Icom);
+      bez niego pole jest ciemne.</td></tr>
+  <tr><td>raport</td><td>Sugerowany RST, liczony z ostatnich ok. 25 znaków stacji (zmienia się razem z warunkami).
+      <b>R</b> — z pewności dekodera: im bardziej sygnał odbiega od idealnego, tym niżej.
       <b>S</b> — z S-metra (bez CI-V kreska). <b>T</b> — z tętnienia zasilania nadajnika (modulacja 50/100 Hz):
       do 5 % T9, 10 % T8, 15 % T7, 25 % T6, 40 % T5, 60 % T4, więcej T3; przerwy w nadawaniu (zasilanie bez
-      prostowania) T1-T2. „?” — szum za duży, żeby tętnienie zmierzyć. To podpowiedź, raport daje operator.</td></tr>
-  <tr><td>Suwak „blokada szumów”</td><td>Gdy w przerwach pojawiają się same E, I, T (szum czytany jako
-      kropki) — przesuń w prawo (przy silnej stacji 15-20). Przy słabej stacji trzymaj nisko (0 = wyłączona).</td></tr>
-  <tr><td>Górny wodospad</td><td>Dźwięk z radia — kreski i kropki to nadawanie.</td></tr>
-  <tr><td>Dolny wodospad</td><td>To samo po oczyszczeniu: inne stacje usunięte, odbierana stacja na środku.</td></tr>
-  <tr><td>Tekst</td><td><b>Jasny</b> — odczyt pewny. <b style="color:#6c7078">Szary</b> — odczyt wstępny, może się
-      jeszcze zmienić. <b style="color:#3fa34d">Zielony</b> — znane słowo, znak wywoławczy albo raport RST.<br>Pasek z prawej przewija tekst. Zaznaczenie myszą i <b>Ctrl+C</b>
-      (albo prawy przycisk myszy) kopiuje.</td></tr>
+      prostowania) T1–T2. „?” — szum za duży, żeby tętnienie zmierzyć. To podpowiedź, raport daje operator.</td></tr>
+  <tr><td>Pasy z sygnałem</td><td>Ta sama chwila na wszystkich pasach, najnowsze z prawej:
+      <b>wejście</b> — dźwięk z radia; <b>po obróbce</b> — po oczyszczeniu, odbierana stacja przestrojona na 750 Hz;
+      <b>oczami sieci</b> — to, co widzi sieć neuronowa; <b>P(klucz)</b> — jak pewna jest sieć, że klucz jest
+      wciśnięty; <b>regenerat</b> — kropki i kreski odtworzone z odczytanych liter.
+      Przycisk <b class="przycisk">pasy ▾</b> wybiera, które pasy widać.</td></tr>
+  <tr><td>Tekst</td><td><b>Czarny</b> — odczyt zatwierdzony. <b style="color:#6c7078">Szary</b> — odczyt wstępny, może się
+      jeszcze zmienić. <b style="color:#3fa34d">Zielony</b> — znane słowo, znak wywoławczy albo raport RST
+      (wokół nich poprawiane są spacje). Liter program nigdy nie poprawia: co widzisz, to zdekodował.</td></tr>
+  <tr><td>A+ A− Wyczyść Kopiuj Zapisz…</td><td>Wielkość liter (też Ctrl + kółko myszy); <b>Wyczyść</b> czyści tylko
+      ekran — zapis sesji i raport zostają pełne; <b>Kopiuj</b> — zaznaczenie, a bez zaznaczenia cały tekst;
+      <b>Zapisz…</b> — do pliku HTML z kolorami (otworzy go każda przeglądarka i Word) albo zwykłego tekstu.</td></tr>
 </table>
 
-<h2>5. Zgłoś problem z dekodowaniem — to bardzo pomaga!</h2>
-<p>Gdy program źle czyta stację, którą dobrze słychać, kliknij <b class="przycisk">Zgłoś problem z dekodowaniem…</b>.
-Nic nie trzeba wpisywać — pola są nieobowiązkowe. Można dopisać swój znak, co było nadane
-i <b>transceiver</b>: najpierw producent, potem model z listy. Gdy Twojego modelu nie ma na liście, wpisz go —
+<h2>5. Otwórz plik — pomiar sygnału jak na oscyloskopie</h2>
+<p><b class="przycisk">Otwórz plik…</b> czyta cały zapisany plik (np. sesję z folderu <i>sesje</i>) w kilka sekund
+i pokazuje go na pasach — można się po nim przesuwać i mierzyć. Ten sam widok działa podczas odbioru na żywo.</p>
+<img class="zrzut" src="plik_pl.png" alt="Odczyt pliku z pomiarem">
+<table>
+  <tr><td>Mysz</td><td><b>kółko</b> — lupa (więcej albo mniej czasu na ekranie); <b>lewy, ciągnij</b> — przesuwanie
+      w czasie; <b>prawy, ciągnij</b> — pomiar odcinka w milisekundach (np. długość kropki);
+      <b>dwuklik</b> albo <b class="przycisk">na żywo</b> — z powrotem do najnowszych danych.</td></tr>
+  <tr><td>lupa</td><td>Ile sekund mieści się na ekranie (to samo co kółko myszy).</td></tr>
+  <tr><td>zbocza po regeneracji</td><td>Żółte pionowe linie przez wszystkie pasy: początki i końce kropek i kresek
+      odtworzone z odczytanych liter. Gdy leżą na brzegach śladów na wodospadach — dekoder trafia.</td></tr>
+  <tr><td>grzebień</td><td>Cienkie białe linie: siatka rytmu nadawania (co jedną kropkę), tam gdzie program ją
+      uchwycił. Ręka albo klucz z nierównym rytmem rozjeżdża się z grzebieniem.</td></tr>
+  <tr><td>Kropki na pasie regenerat</td><td>Odchyłka zbocza z sieci od zbocza odtworzonego: <b style="color:#3c8be0">niebieska</b> —
+      wcześniej, <b style="color:#e04040">czerwona</b> — później. Opis pasa podaje rozrzut w ms i w jednostkach (kropkach).</td></tr>
+  <tr><td>kursory</td><td>Dwa kursory czasu A i B na każdym pasie, na każdym dwie kropki do przesuwania góra–dół:
+      czas między A i B, poziom w % i częstotliwość w miejscu kropki — szerokość sygnału, stosunek sygnału do tła,
+      dryf tonu. <b>przyciągaj do linii</b> — kursor przyskakuje do najbliższego zbocza albo zęba grzebienia.</td></tr>
+</table>
+
+<h2>6. Zgłoś problem z dekodowaniem — to bardzo pomaga!</h2>
+<p>Gdy program źle czyta stację, którą dobrze słychać, kliknij <b class="przycisk">Zgłoś problem</b> — w trakcie
+odbioru albo zaraz po nim (raport bierze nagranie z bieżącej sesji, więc zapis sesji musi być włączony).
+Nic nie trzeba wpisywać — pola są nieobowiązkowe. Można dopisać swój znak, co było nadane i <b>radio</b>:
+najpierw producent, potem model z listy. Gdy Twojego modelu nie ma na liście, wpisz go —
 w następnej wersji będzie już do wybrania. Program zapamięta wybór.</p>
 <img class="zrzut maly" src="zglos_pl.png" alt="Zgłoszenie">
-<p>Kliknij <b class="przycisk">Utwórz raport i wyślij</b>. Pojawi się okno wysyłki:</p>
+<p>Kliknij <b class="przycisk">Utwórz raport</b>. Po kilku sekundach okno pokaże:</p>
 <img class="zrzut maly" src="wysylka_pl.png" alt="Wysyłka">
 <ul>
   <li><b>Masz program pocztowy</b> (Outlook, Thunderbird): kliknij <b class="przycisk">Wyślij pocztą</b> —
@@ -150,24 +202,32 @@ w następnej wersji będzie już do wybrania. Program zapamięta wybór.</p>
       <b class="przycisk">Kopiuj</b> przenieś adres i temat, kliknij <b class="przycisk">Pokaż plik raportu</b>
       i przeciągnij pokazany plik do wiadomości. Wyślij.</li>
 </ul>
-<p>Adres: <b>programmer.bvn@gmail.com</b>. Każde zgłoszenie jest analizowane — dostaniesz odpowiedź,
+<p>W raporcie jest ostatnie 15 min nagrania, odczyt, wersja programu, ustawienia i stan radia — nic więcej.
+Adres: <b>programmer.bvn@gmail.com</b>. Każde zgłoszenie jest analizowane — dostaniesz odpowiedź,
 co było przyczyną.</p>
 
-<h2>6. Gdy coś nie działa</h2>
+<div style="break-inside: avoid"><h2>7. Nowa wersja</h2>
+<p>Gdy na GitHubie jest nowsza wersja, nad zakładkami pojawia się czerwony pasek:</p>
+<img class="pasek" src="nowa_wersja_pl.png" alt="Pasek nowej wersji"></div>
+<p><b class="przycisk">Pobierz nową wersję</b> otwiera stronę pobierania — dalej jak w punkcie 1.
+<b class="przycisk">Później</b> chowa pasek do następnego uruchomienia. Numer Twojej wersji jest zawsze
+widoczny przy przyciskach na zakładce Odbiór.</p>
+
+<h2>8. Gdy coś nie działa</h2>
 <table>
-  <tr><td>Nie pojawiają się żadne litery</td><td>Inna karta dźwiękowa (punkt 3) albo za cicho — podgłośnij radio
-      lub wyjście audio. Na górnym wodospadzie musi być widać sygnał.</td></tr>
+  <tr><td>Nie pojawiają się żadne litery</td><td>Inne wejście na zakładce Źródło albo za cicho — podgłośnij radio
+      lub wyjście audio. Na pasie <i>wejście</i> musi być widać sygnał.</td></tr>
   <tr><td>Dużo pojedynczych E, I, T</td><td>Szum albo rozmowa w pokoju (mikrofon) czytane jako kropki —
-      przesuń suwak blokady szumów w prawo.</td></tr>
+      przesuń w prawo suwak „próg blokady”.</td></tr>
   <tr><td>Zła stacja</td><td>Dostrój radio tak, żeby odbierana stacja była jedyna albo najmocniejsza;
       wpisz ton CW w ustawieniach.</td></tr>
   <tr><td>Program się nie uruchamia</td><td>Przyślij plik <b>Dokumenty\DekoderCW\dziennik.txt</b> na
       programmer.bvn@gmail.com.</td></tr>
 </table>
 
-<h2>7. Transceivery i odbiorniki, na których program już pracował</h2>
+<h2>9. Transceivery i odbiorniki, na których program już pracował</h2>
 <p>Dekoder potrzebuje tylko dźwięku z radia — działa z każdym odbiornikiem CW. Połączenie z radiem (CI-V)
-jest dodatkiem i na razie obsługuje tylko Icoma. Lista rośnie z każdym zgłoszeniem, w którym podasz model (punkt 5).</p>
+jest dodatkiem i na razie obsługuje tylko Icoma. Lista rośnie z każdym zgłoszeniem, w którym podasz model (punkt 6).</p>
 <!-- RADIA: tools/radia.py -->
 <table>
   <tr><td>Icom IC-7300MK2</td><td>kabel USB: dźwięk i ton CW przez CI-V</td></tr>
@@ -179,7 +239,7 @@ jest dodatkiem i na razie obsługuje tylko Icoma. Lista rośnie z każdym zgłos
 <!-- /RADIA -->
 
 <p class="stopka">Pliki programu: Dokumenty\DekoderCW — <i>sesje</i> (nagrania), <i>raporty</i>,
-<i>slownik_osobisty.txt</i> (Twoje słowa na zielono: imię, QTH, znajomi). Kod źródłowy (GPL-3.0):
-github.com/programmer-bvn/cw-decoder-dsp. 73, SQ2BVN.</p>
+<i>slownik_osobisty.txt</i> (Twoje słowa na zielono: imię, QTH, znajomi), <i>ustawienia.ini</i>,
+<i>dziennik.txt</i>. Kod źródłowy (GPL-3.0): github.com/programmer-bvn/cw-decoder-dsp. 73, SQ2BVN.</p>
 </body>
 </html>

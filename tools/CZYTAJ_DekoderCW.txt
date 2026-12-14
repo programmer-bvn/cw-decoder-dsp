@@ -1,5 +1,6 @@
 DEKODER CW SQ2BVN — odczyt telegrafii na żywo (sieć neuronowa + Viterbi)
 Wersja próbna do testów. Nagrania, których program nie odczytał, bardzo pomagają!
+Pełna instrukcja z obrazkami: Instrukcja.pdf (obok tego pliku i w menu Start).
 
 INSTALACJA
 Uruchom DekoderCW_setup_<wersja>.exe. Windows może pokazać „System Windows
@@ -7,54 +8,64 @@ ochronił ten komputer” (program bez podpisu wydawcy) — kliknij „Więcej
 informacji”, potem „Uruchom mimo to”. Instalacja nie wymaga uprawnień
 administratora. Każda wersja instaluje się OBOK poprzednich (osobny skrót z
 numerem wersji) — można porównać, jak stara i nowa czytają to samo.
-Ustawienia i nagrania są wspólne. Starą wersję usuwa się w „Dodaj lub usuń
-programy”. Działa też ze zwykłym mikrofonem przy głośniku radia.
+Ustawienia i nagrania są wspólne; wersja 0.10 przejmuje ustawienia z 0.9.
+Starą wersję usuwa się w „Dodaj lub usuń programy”. Działa też ze zwykłym
+mikrofonem przy głośniku radia.
 
 PIERWSZE URUCHOMIENIE
-W oknie ustawień wybierz język i kartę dźwiękową, na którą przychodzi dźwięk
-z radia (zwykle „USB Audio … WASAPI” przy radiu z USB, albo wejście liniowe
-karty komputera). Ton CW:
-- radio Icom z kablem CI-V/USB: zaznacz „Ton CW z radia przez CI-V” i wybierz
-  port COM (program TYLKO odczytuje częstotliwość, tryb i ton CW — niczego nie
-  przestawia i nie kluczuje),
-- inne radio: wpisz ręcznie ton CW (CW pitch) w Hz, np. 600,
-- puste pole: program sam szuka najmocniejszej kluczowanej stacji
-  (w 400–1200 Hz; gdy tam nic nie ma, a stacja jest wyżej lub niżej —
-  w 300–3000 Hz).
-Ustawienia, położenie okna i próg blokady program zapamiętuje.
-Pierwsze ok. 20 s po starcie program się ładuje.
+Okno ma trzy zakładki: Odbiór, Źródło, Ustawienia.
+- Źródło: kliknij wejście, na które przychodzi dźwięk z radia (zwykle
+  „USB Audio … WASAPI” przy radiu z USB, albo wejście liniowe karty).
+  Ostatnia pozycja listy odtwarza zapisane nagranie jak z radia.
+- Ustawienia: Twój znak, język, ton CW:
+  - radio Icom z kablem CI-V/USB: zaznacz „CI-V (Icom)” i wybierz port COM
+    (program TYLKO odczytuje częstotliwość, tryb, ton CW i S-metr — niczego
+    nie przestawia i nie kluczuje),
+  - inne radio: wpisz ręcznie ton CW (CW pitch) w Hz, np. 600,
+  - puste pole: program sam szuka najmocniejszej kluczowanej stacji.
+  „Tłumienie fałszywych znaków” i „Zapisuj sesje” zostaw włączone.
+Potem zakładka Odbiór i „Słuchaj”. Wszystko zapisuje się od razu.
 
-OKNO
-- Tekst jasny: odczyt zatwierdzony. Szary: odczyt wstępny (jeszcze może się
+ZAKŁADKA ODBIÓR
+- Tekst czarny: odczyt zatwierdzony. Szary: odczyt wstępny (jeszcze może się
   zmienić). Zielony: słowo ze słownika krótkofalarskiego, znak wywoławczy albo
   raport RST — wokół nich poprawiane są spacje. Liter program NIGDY nie
   poprawia: co widzisz, to zdekodował dekoder.
-- Tekst można przewijać (pasek z prawej; przewinięty w górę zostaje na
-  miejscu), zaznaczyć i skopiować (Ctrl+C, Ctrl+A albo prawy przycisk myszy).
-  „Wyczyść” czyści tylko ekran — zapis sesji i raport zostają pełne.
-- Wodospady: górny — dźwięk z radia; dolny — sygnał po oczyszczeniu (obce
-  stacje odjęte, odbierana stacja na 750 Hz), tak jak widzi go sieć.
-- „Ton nad szumem” i suwak blokady szumów: w przerwach szum potrafi dawać
+- A+/A− wielkość liter, „Wyczyść” czyści tylko ekran (zapis sesji i raport
+  zostają pełne), „Kopiuj” do schowka, „Zapisz…” do pliku HTML albo tekstu.
+- Pasy z sygnałem, najnowsze z prawej: wejście (dźwięk z radia), po obróbce
+  (stacja przestrojona na 750 Hz), oczami sieci, P(klucz), regenerat
+  (kropki i kreski odtworzone z liter). Kółko myszy — lupa, lewy przycisk —
+  przesuwanie, prawy — pomiar czasu w ms, dwuklik — z powrotem na żywo.
+- „Ton nad szumem” i suwak „próg blokady”: w przerwach szum potrafi dawać
   pojedyncze E/I/T. Suwak blokuje odczyt poniżej progu; 0 = wyłączona.
   Przy silnej stacji ok. 15-20 dB, przy słabej trzymaj nisko.
+- „Raport”: sugerowany RST (R z pewności dekodera, S z S-metra przez CI-V,
+  T z tętnienia zasilania nadajnika) — podpowiedź, raport daje operator.
 
-OTWÓRZ NAGRANIE
-„Otwórz nagranie…” czyta zapisaną sesję (sesje\*.wav) zamiast radia — np. to samo
-nagranie w nowej wersji programu, żeby sprawdzić, czy zgłoszenie pomogło.
-Tempo 1× jak na żywo, 2×/4×/max szybciej. „Wróć do radia” przełącza z powrotem.
+OTWÓRZ PLIK
+„Otwórz plik…” czyta cały zapisany plik (np. sesje\*.wav) w kilka sekund
+i pokazuje go na pasach do pomiaru: zbocza, grzebień rytmu, kursory A/B.
+Szczegóły w Instrukcja.pdf, punkt 5.
 
-ZGŁOŚ PROBLEM Z DEKODOWANIEM
-Gdy program źle czyta stację, którą dobrze słychać — kliknij „Zgłoś problem
-z dekodowaniem…”, wpisz co było nadane (jeśli wiesz) i krótki opis. Program
-przygotuje raport (ostatnie 15 min nagrania + odczyt) i otworzy wiadomość
-e-mail. Jeśli plik nie dołączy się sam, przeciągnij go do wiadomości.
+ZGŁOŚ PROBLEM
+Gdy program źle czyta stację, którą dobrze słychać — kliknij „Zgłoś problem”
+w trakcie odbioru albo zaraz po nim. Pola są nieobowiązkowe (znak, radio, co
+było nadane, uwagi). „Utwórz raport” przygotuje plik (ostatnie 15 min
+nagrania + odczyt), potem „Wyślij pocztą” albo — przy poczcie
+w przeglądarce — skopiuj adres i temat i przeciągnij plik do wiadomości.
 Wymaga włączonego zapisu sesji (domyślnie włączony).
 Adres na raporty: programmer.bvn@gmail.com (temat: [CW-DECODER] RAPORT ...).
+
+NOWA WERSJA
+Gdy na GitHubie jest nowsza wersja, nad zakładkami pojawia się czerwony
+pasek z przyciskiem „Pobierz nową wersję”.
 
 PLIKI (Dokumenty\DekoderCW)
 - sesje — dźwięk i odczyt każdej sesji,
 - raporty — przygotowane raporty,
 - slownik_osobisty.txt — Twoje słowa (imię, QTH, znajomi) na zielono,
+- ustawienia.ini — ustawienia programu,
 - dziennik.txt — przebieg pracy programu (przydaje się przy błędach).
 
 Program tylko ODBIERA. Zamknięcie okna kończy i zapisuje sesję.

@@ -5641,3 +5641,15 @@ WERSJA_APLIKACJI 0.10.0. Pomiar: budowa 324 s, DekoderCW_setup_0.10.0.exe
 102 MB (0.9.9: 84 MB), zip 152 MB. Próba 40 s: LA3WAA x4 i początek kolejnej
 stacji z pileupu (F5*YE) — nagranie ma 180 s, okno próby sięga dalej niż
 13.12. Nie wydane: instrukcja (PDF) i CZYTAJ.txt opisują jeszcze okno tkinter.
+
+Uzupełnienie 15.12 — instrukcja i CZYTAJ pod okno Qt. instrukcja_pl.html
+przepisana: trzy zakładki, Źródło, Ustawienia (znak, język, bramka taktu,
+słownik), Odbiór (pasy, raport RST), nowy punkt 5 „Otwórz plik — pomiar
+sygnału” (lupa, zbocza, grzebień, kropki odchyłek, kursory A/B — znaczenie
+kolorów sprawdzone w widok_sygnalu.py), raport w dwóch krokach, czerwony
+pasek nowej wersji. Zrzuty z programu na nagraniu sesji operatora
+(sesja_20261023_204213, CQ DE SQ2BVN) — ścieżka folderu na zrzutach
+zastąpiona przykładową. PDF 9 stron (pierwsza próba 12 — kroki z obrazkami
+przeskakiwały w całości na następną stronę). CZYTAJ.txt i README_EN.txt
+pod okno Qt. Nie zmieniony: zrzut strony GitHuba (pokazuje 0.9.2) —
+nowy dopiero po wydaniu 0.10.
