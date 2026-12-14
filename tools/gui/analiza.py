@@ -164,6 +164,27 @@ def odchylki(pz: np.ndarray, zbocza: np.ndarray, u: float) -> dict:
     return wynik
 
 
+def znaki_z_odcinkow(odc) -> list[tuple[str, float, float]]:
+    """Odcinki Viterbiego [(nazwa, od, do)] w ramkach -> [(znak, od_s, do_s)]
+    jak w odbiorze na żywo (wejście dsp/slownik.koloruj); spacja z czasem przerwy."""
+    from dsp.grzebien import _ODWROTNY, NIEZNANY
+    zn, kod, a0, b0 = [], "", 0.0, 0.0
+    for n, a, b in odc:
+        if n in ("K1", "K3"):
+            if not kod:
+                a0 = a * V.DT
+            kod += "." if n == "K1" else "-"
+            b0 = b * V.DT
+        else:
+            if n in ("PL", "PS", "CI") and kod:
+                zn.append((_ODWROTNY.get(kod, NIEZNANY), a0, b0)); kod = ""
+            if n in ("PS", "CI"):
+                zn.append((" ", a * V.DT, b * V.DT))
+    if kod:
+        zn.append((_ODWROTNY.get(kod, NIEZNANY), a0, b0))
+    return zn
+
+
 def analizuj(sciezka: Path, siec=None, ton_cw: float | None = None, takt: bool = True) -> dict:
     """siec — gotowa sieć numpy; takt — bramka taktu przed Viterbim.
     'p' w wyniku to surowe P sieci (pas P(klucz)); grzebień, regenerat
@@ -182,9 +203,12 @@ def analizuj(sciezka: Path, siec=None, ton_cw: float | None = None, takt: bool =
     u_c, _ = V.jednostka_cepstrum(pz)
     u_g = odczyt.jednostka_grzebienia(pz)
     tekst, u, _ = V.dekoduj_najlepiej(pz, [u_c, u_g])
+    # 15.12: znaki z czasem do słownika (spacje, zielone słowa) — do tej pory
+    # plik dostawał goły tekst Viterbiego: „S Q2BVN” szare, na żywo „SQ2BVN” zielone
+    znaki = znaki_z_odcinkow(V.dekoduj(pz, u)[1]) if np.isfinite(u) else []
     wej, hz = widmo(surowe)
     dos, _ = widmo(a)
     nk = nakladki(pz, u)
     return dict(wej=wej, dos=dos, siec=Z.obraz_zboczy(a), p=p_siec, hz=hz, hz_mel=hz_mel(),
-                tekst=tekst, u=u, ton=ton, dl_s=surowe.size / C.SR, **nk,
+                tekst=tekst, znaki=znaki, u=u, ton=ton, dl_s=surowe.size / C.SR, **nk,
                 regen=regenerat(nk["zbocza"], pz.size), odchylki=odchylki(pz, nk["zbocza"], u))

@@ -65,7 +65,10 @@ class SMetrWidok(QWidget):
         q.setFont(QFont(self.font().family(), 8))
         if self.sm is None:
             q.setPen(QColor("#9aa0a8"))
-            q.drawText(self.rect(), 0x84, self.opis)          # AlignCenter
+            # wąskie okno: wielokropek zamiast tekstu uciętego z obu stron (15.12)
+            from PySide6.QtCore import Qt
+            t = q.fontMetrics().elidedText(self.opis, Qt.ElideRight, w - 8)
+            q.drawText(self.rect(), 0x84, t)          # AlignCenter
             return
         s9 = -93.0 if self.sm.get("mhz") and self.sm["mhz"] > 30 else -73.0
         pol = 0.55 * w
@@ -126,6 +129,7 @@ class Odbior(QObject):
         if self.smetr is not None:
             self.smetr.stop()
             self.smetr = None
+        opis_smetra(self.dek.smetr)
         p = self.proc
         if p is None:
             return
@@ -270,6 +274,15 @@ class Odbior(QObject):
         if rst.get("tetnienie_proc") is not None:
             czesci.append(T("raport_t", t=f"{rst['tetnienie_proc']:.0f}", s=f"{rst['tlo_proc']:.0f}"))
         d.okno.findChild(QWidget, "lblRaportOpis").setText(", ".join(czesci) if czesci else T("raport_czeka"))
+
+
+def opis_smetra(w: SMetrWidok) -> None:
+    """Pole S-metra poza odbiorem (15.12): w 0.9.x podpowiadało, czego brakuje,
+    w oknie Qt było ciemne bez słowa — użytkownik nie wiedział, czemu pusto."""
+    from tools.gui.ustawienia import ustawienia
+    civ = ustawienia().value("aplikacja/civ", False, type=bool)
+    w.sm, w.opis = None, komunikat("smetr_odbior" if civ else "smetr_brak")
+    w.update()
 
 
 def wlasny_znak() -> frozenset:

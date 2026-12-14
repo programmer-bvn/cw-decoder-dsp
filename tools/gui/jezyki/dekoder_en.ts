@@ -30,7 +30,7 @@
     </message>
     <message>
         <location filename="../dekoder.py" line="57"/>
-        <location filename="../dekoder.py" line="339"/>
+        <location filename="../dekoder.py" line="343"/>
         <source>(ton przestrojony na 750 Hz)</source>
         <translation>(tone shifted to 750 Hz)</translation>
     </message>
@@ -75,84 +75,84 @@
         <translation>Saved: {p}</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="225"/>
+        <location filename="../dekoder.py" line="229"/>
         <source>Język zmieni się po ponownym uruchomieniu programu</source>
         <translation>The language will change after restarting the program</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="247"/>
+        <location filename="../dekoder.py" line="251"/>
         <source>Nagranie odtwarzane jak z radia (tempo na zakładce Odbiór)…</source>
         <translation>Recording played as if from the radio (speed on the Receive tab)…</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="264"/>
+        <location filename="../dekoder.py" line="268"/>
         <source>Przy „Słuchaj” program zapyta o plik; nagranie idzie przez dekoder na żywo jak dźwięk z radia.</source>
         <translation>On “Listen” the program asks for a file; the recording goes through the live decoder like sound from the radio.</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="267"/>
+        <location filename="../dekoder.py" line="271"/>
         <source>Wejście: {n}. Radio przez USB to zwykle „USB Audio … WASAPI”. Program tylko słucha — nic do radia nie wysyła.</source>
         <translation>Input: {n}. A radio over USB is usually “USB Audio … WASAPI”. The program only listens — it sends nothing to the radio.</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="299"/>
+        <location filename="../dekoder.py" line="303"/>
         <source>Zatrzymaj</source>
         <translation>Stop</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="299"/>
+        <location filename="../dekoder.py" line="303"/>
         <source>Słuchaj</source>
         <translation>Listen</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="308"/>
+        <location filename="../dekoder.py" line="312"/>
         <source>Zatrzymane</source>
         <translation>Stopped</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="318"/>
+        <location filename="../dekoder.py" line="322"/>
         <source>Nagranie odtwarzane jak z radia</source>
         <translation>Recording played as if from the radio</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="320"/>
-        <location filename="../dekoder.py" line="396"/>
+        <location filename="../dekoder.py" line="324"/>
+        <location filename="../dekoder.py" line="400"/>
         <source>Dźwięk</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="320"/>
-        <location filename="../dekoder.py" line="396"/>
+        <location filename="../dekoder.py" line="324"/>
+        <location filename="../dekoder.py" line="400"/>
         <source>Wszystkie</source>
         <translation>All files</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="395"/>
+        <location filename="../dekoder.py" line="399"/>
         <source>Plik do odczytu</source>
         <translation>File to decode</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="406"/>
+        <location filename="../dekoder.py" line="410"/>
         <source>Liczę: {p}…</source>
         <translation>Decoding: {p}…</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="427"/>
+        <location filename="../dekoder.py" line="441"/>
         <source>Błąd: {b}</source>
         <translation>Error: {b}</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="440"/>
+        <location filename="../dekoder.py" line="454"/>
         <source>— zbocza P od regeneratu: rozrzut {r} ms = {ru} u, waga {w} ms ({n} zboczy)</source>
         <translation>— edges of P vs regenerated: spread {r} ms = {ru} u, weight {w} ms ({n} edges)</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="451"/>
+        <location filename="../dekoder.py" line="465"/>
         <source>{p} — {d} s nagrania, odczyt {c} s</source>
         <translation>{p} — {d} s of recording, decoded in {c} s</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="456"/>
+        <location filename="../dekoder.py" line="470"/>
         <source>grzebień: {n} okien po ~8 s, średnia pewność {p}; lewy: przesuwanie, kółko: lupa, dwuklik: koniec pliku</source>
         <translation>comb: {n} windows of ~8 s, mean confidence {p}; left: pan, wheel: zoom, double-click: end of file</translation>
     </message>
@@ -252,16 +252,26 @@
     </message>
     <message>
         <location filename="../jezyk.py" line="43"/>
+        <source>bez CI-V — włącz w Ustawieniach</source>
+        <translation>no CI-V — turn on in Settings</translation>
+    </message>
+    <message>
+        <location filename="../jezyk.py" line="44"/>
+        <source>CI-V: w czasie odbioru</source>
+        <translation>CI-V: during reception</translation>
+    </message>
+    <message>
+        <location filename="../jezyk.py" line="45"/>
         <source>sugerowany — liczę po ~10 s odbioru</source>
         <translation>suggested — calculated after ~10 s of reception</translation>
     </message>
     <message>
-        <location filename="../jezyk.py" line="44"/>
+        <location filename="../jezyk.py" line="46"/>
         <source>pewność {p} %</source>
         <translation>certainty {p} %</translation>
     </message>
     <message>
-        <location filename="../jezyk.py" line="45"/>
+        <location filename="../jezyk.py" line="47"/>
         <source>tętnienie {t} % (tło {s} %)</source>
         <translation>ripple {t} % (background {s} %)</translation>
     </message>

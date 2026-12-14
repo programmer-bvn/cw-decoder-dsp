@@ -5653,3 +5653,16 @@ zastąpiona przykładową. PDF 9 stron (pierwsza próba 12 — kroki z obrazkami
 przeskakiwały w całości na następną stronę). CZYTAJ.txt i README_EN.txt
 pod okno Qt. Nie zmieniony: zrzut strony GitHuba (pokazuje 0.9.2) —
 nowy dopiero po wydaniu 0.10.
+
+Uzupełnienie 15.12 — dwie poprawki przed wydaniem 0.10 (wyszły przy zrzutach
+do instrukcji, operator: „popraw przed wydaniem”).
+- Odczyt pliku bez słownika: „Otwórz plik” wstawiał goły tekst Viterbiego —
+  szary, bez spacji ze słownika („S Q2BVN”), a na żywo to samo nagranie dawało
+  „SQ2BVN” na zielono. Teraz analiza zwraca znaki z czasem (znaki_z_odcinkow,
+  jak pomiar standardowy) i okno przepuszcza je przez SL.koloruj z własnym
+  znakiem — jak Odbior._wstaw. Sesja 23.10: CQ CMT CQ CQ CQ CQ DE SQ2BVN x3
+  PSE K… — wszystko poza CMT zielone; LA3WAA: znaki i ON4AMC zielone.
+- Pole S-metra bez CI-V było ciemne bez słowa (w 0.9.x podpowiadało). Teraz
+  „bez CI-V — włącz w Ustawieniach”, przy włączonym CI-V poza odbiorem
+  „CI-V: w czasie odbioru”; tekst za długi skraca się wielokropkiem (pierwsza
+  wersja podpowiedzi nie mieściła się w polu — sprawdzone zrzutem PL i EN).

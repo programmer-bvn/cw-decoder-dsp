@@ -190,6 +190,10 @@ class Dekoder:
             c = o.findChild(QAbstractButton, nazwa)
             c.setChecked(u.value(f"aplikacja/{klucz}", dom, type=bool))
             c.toggled.connect(zap(klucz))
+        from tools.gui.odbior import opis_smetra
+        o.findChild(QAbstractButton, "chkCiv").toggled.connect(
+            lambda _v: None if self.odbior.smetr is not None else opis_smetra(self.smetr))
+        opis_smetra(self.smetr)
         cp = o.findChild(QComboBox, "cmbPort")
         porty = porty_com()
         cp.addItems(porty)
@@ -421,6 +425,16 @@ class Dekoder:
 
         threading.Thread(target=licz, daemon=True).start()
 
+    def _tekst_pliku(self, r) -> None:
+        """Plik jak odbiór na żywo (15.12): słownik ustawia spacje i zieleni
+        znane słowa, echo znaków i własny znak operatora — jak w Odbior._wstaw."""
+        from dsp import slownik as SL
+        from tools.gui.odbior import wlasny_znak
+        if r.get("znaki") and np.isfinite(r["u"]) and r["u"] > 0:
+            _wstaw_slowa(self.tekst, SL.koloruj(r["znaki"], r["u"], {}, wlasny_znak()))
+        else:
+            self.tekst.setPlainText(r["tekst"])
+
     def pokaz(self, sciezka: Path, r, czas: float):
         self.btn.setEnabled(True)
         if isinstance(r, Exception):
@@ -447,7 +461,7 @@ class Dekoder:
         w.prawy_s = min(4.0, r["dl_s"])                 # plik czyta się od początku
         w.update()
         self.zrodlo = sciezka
-        self.tekst.setPlainText(r["tekst"])
+        self._tekst_pliku(r)
         self.stan.setText(tr("{p} — {d} s nagrania, odczyt {c} s").format(
             p=sciezka.name, d=f"{r['dl_s']:.0f}", c=f"{czas:.0f}"))
         okna = r["okna"]
@@ -456,6 +470,17 @@ class Dekoder:
             self.pasek.showMessage(tr("grzebień: {n} okien po ~8 s, średnia pewność {p}; "
                                       "lewy: przesuwanie, kółko: lupa, dwuklik: koniec pliku").format(
                 n=len(okna), p=f"{pew:.2f}"))
+
+
+def _wstaw_slowa(tekst, slowa) -> None:
+    from PySide6.QtGui import QTextCharFormat, QTextCursor
+    from tools.gui.odbior import ZIELONY
+    tekst.clear()
+    c = QTextCursor(tekst.document())
+    zwykly, zielony = QTextCharFormat(), QTextCharFormat()
+    zielony.setForeground(ZIELONY)
+    for s, znane in slowa:
+        c.insertText(s + " ", zielony if znane else zwykly)
 
 
 def slownik_osobisty() -> Path:

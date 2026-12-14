@@ -40,6 +40,8 @@ KOMUNIKATY = {
     "odtwarzam": QT_TRANSLATE_NOOP("Komunikaty", "odtwarzam nagranie: {p}"),
     "smetr_czeka": QT_TRANSLATE_NOOP("Komunikaty", "łączę z radiem (CI-V)…"),
     "smetr_cisza": QT_TRANSLATE_NOOP("Komunikaty", "radio nie odpowiada (CI-V)"),
+    "smetr_brak": QT_TRANSLATE_NOOP("Komunikaty", "bez CI-V — włącz w Ustawieniach"),
+    "smetr_odbior": QT_TRANSLATE_NOOP("Komunikaty", "CI-V: w czasie odbioru"),
     "raport_czeka": QT_TRANSLATE_NOOP("Komunikaty", "sugerowany — liczę po ~10 s odbioru"),
     "raport_r": QT_TRANSLATE_NOOP("Komunikaty", "pewność {p} %"),
     "raport_t": QT_TRANSLATE_NOOP("Komunikaty", "tętnienie {t} % (tło {s} %)"),
