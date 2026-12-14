@@ -186,8 +186,6 @@ stare/
 # --- aplikacja (budowa_exe.bat): PyInstaller, odtwarzalne jednym klikiem ---
 build/
 dist/
-build_qt/
-dist_qt/
 *.spec
 wersja.txt
 

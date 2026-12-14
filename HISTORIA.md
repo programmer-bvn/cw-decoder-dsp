@@ -5633,3 +5633,11 @@ Gdzie mieszka. tools/gui/jezyk.py, tlumaczenia.py, linguist.bat, jezyki/,
 raport.py, raport.ui, okno.ui (ramkaNowaWersja, grpOperator), dekoder.py
 (_wersja, main), budowa_exe_qt.bat; tools/aplikacja.py (_zbuduj_raport,
 _dziennik z folderem).
+
+Uzupełnienie 14.12 — instalator. budowa_exe.bat buduje już okno Qt
+(budowa_exe_qt.bat usunięty — jedna droga budowy), z próbą exe w środku
+(LA3WAA, bez sprawdzania wersji — testy nie nabijają licznika startów);
+WERSJA_APLIKACJI 0.10.0. Pomiar: budowa 324 s, DekoderCW_setup_0.10.0.exe
+102 MB (0.9.9: 84 MB), zip 152 MB. Próba 40 s: LA3WAA x4 i początek kolejnej
+stacji z pileupu (F5*YE) — nagranie ma 180 s, okno próby sięga dalej niż
+13.12. Nie wydane: instrukcja (PDF) i CZYTAJ.txt opisują jeszcze okno tkinter.
