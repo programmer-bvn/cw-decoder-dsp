@@ -5694,3 +5694,23 @@ na 106 nagraniach. Mieszka: dsp/slownik.py (WLASNE, znane), tools/gui/odbior.py
 (imie_operatora), okno.ui (edtImie). Stanowisko pomiaru: scratchpad tempo/
 (stanowisko.py, kolor.py) — do przeniesienia do tools/, gdy będzie potrzebne
 drugi raz.
+
+
+## Diagnoza zgłoszeń: „tempo poza zakresem” tylko przy słabym odczycie (16.12)
+
+Objaw: zgłoszenie SQ2MMX 15.12 (LZ6D w zawodach, 37,5 WPM) — automatyczna
+diagnoza „tempo poza zakresem treningu”, a odczyt był dobry (TEST LZ6D,
+LY3KA, DL8QS). Przyczyna: próg samego tempa (> 35 WPM), bez patrzenia na
+odczyt. Pomiar na 61 zgłoszeniach SQ2MMX: udział znanych słów (słownik, słowa
+2+ litery) przy 35–38 WPM 0,12–0,63, przy 21–30 WPM 0,01–0,73 — tempo samo
+słabego odczytu nie przewiduje. Teraz analiza zapisuje znane_slowa, a tempo
+jest przyczyną tylko przy znane_slowa < 0,3 (mediana zgłoszeń): z pięciu
+zgłoszeń > 35 WPM zostają trzy (0,12 / 0,27 / 0,28), LZ6D (0,63) i EA6/EA3M
+(0,34) już nie. Mieszka: tools/zgloszenia.py (diagnoza, ZNANE_SLABO).
+
+Przy okazji: sesja.log ma piątą kolumnę — jednostka [ms] z każdego kroku
+(Sesja.krok, tools/na_zywo.py). Przy sklejeniach 14–15.12 brakowało jej, żeby
+z samego raportu rozstrzygnąć, czy winne tempo; trzeba było puszczać nagrania
+przez silnik. Odczyt raportu (aplikacja._zbuduj_raport) bierze kolumnę 2 —
+bez zmian. Sprawdzone: LA3WAA 30 s, 62 z 68 kroków z jednostką (45 ms), pierwsze
+kroki przed jednostką puste.

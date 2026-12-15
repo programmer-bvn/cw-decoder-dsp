@@ -684,7 +684,9 @@ class Sesja:
             f"tor:           {zrodlo}\n"
             f"dekoder:       {_wersja()}\n", encoding="utf-8")
         self.log = open(self.sciezka.with_suffix(".log"), "w", encoding="utf-8", buffering=1)
-        self.log.write("# dźwięk [s]\tliczenie [s]\tzatwierdzone\twstępne\n")
+        # jednostka [ms] z każdego kroku (16.12): przy sklejeniach w zgłoszeniach
+        # SQ2MMX nie dało się z samego raportu rozstrzygnąć, czy winne tempo
+        self.log.write("# dźwięk [s]\tliczenie [s]\tzatwierdzone\twstępne\tjednostka [ms]\n")
         print(f"sesja: {self.sciezka}", flush=True)
 
     def dzwiek(self, x: np.ndarray) -> None:
@@ -697,7 +699,8 @@ class Sesja:
             self.od_zrzutu = 0
 
     def krok(self, d: "OdczytNaZywo", nowe: str) -> None:
-        self.log.write(f"{d.n / d.sr:.3f}\t{d.czasy[-1]:.3f}\t{nowe}\t{d.wstepny}\n")
+        u = f"{d.u * 1000:.1f}" if np.isfinite(d.u) else ""
+        self.log.write(f"{d.n / d.sr:.3f}\t{d.czasy[-1]:.3f}\t{nowe}\t{d.wstepny}\t{u}\n")
 
     def uwaga(self, d: "OdczytNaZywo", tekst: str) -> None:
         if self.wav is not None:

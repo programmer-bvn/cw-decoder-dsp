@@ -169,6 +169,10 @@ def analizuj(kat: Path, model) -> dict:
     if slowa:
         # pojedyncze E/T/I = szum albo mowa w przerwach czytane jako kropki
         wynik["pojedyncze_et"] = round(sum(len(x) == 1 and x in "ETI" for x in slowa) / len(slowa), 2)
+        dluzsze = [x for x in slowa if len(x) >= 2]
+        if dluzsze:
+            from dsp import slownik as SL
+            wynik["znane_slowa"] = round(sum(SL.znane(x) for x in dluzsze) / len(dluzsze), 2)
     nad_txt = meta.get("nadane", "").strip().upper()
     # SQ2MMX 27.10: w „nadane” opis („Dane do uczenia algorytmów”, to samo co w uwagach)
     # -> „743 błędy na 23 znaki”. Liczymy tylko tekst, który da się nadać Morse'em.
@@ -186,6 +190,9 @@ def analizuj(kat: Path, model) -> dict:
     return {"meta": meta, "analiza": wynik}
 
 
+ZNANE_SLABO = 0.3      # mediana znanych słów w zgłoszeniach SQ2MMX (16.12) ok. 0,3
+
+
 def diagnoza(w: dict) -> list[str]:
     """Najbardziej prawdopodobne przyczyny — progi z pomiarów projektu
     (HISTORIA): Viterbi czyta do ~0 dB S/N; QRM bliżej niż ~60 Hz +6 dB boli;
@@ -201,8 +208,13 @@ def diagnoza(w: dict) -> list[str]:
                  f"nasza {w['ton_hz']:.0f} Hz)")
     if w["dryf_hz"] is not None and w["dryf_hz"] > 30:
         d.append(f"ton pływa o {w['dryf_hz']} Hz (dryf / chirp?)")
-    if w["wpm"] is not None and (w["wpm"] > 35 or w["wpm"] < 8):
-        d.append(f"tempo poza zakresem treningu: {w['wpm']} WPM")
+    # Samo tempo spoza 12–32 WPM (zakres treningu) nie przewiduje słabego odczytu
+    # (16.12, 61 zgłoszeń SQ2MMX): przy 35–38 WPM znanych słów 0,12–0,63, przy
+    # 21–30 WPM 0,01–0,73. LZ6D 37,5 WPM (0,63) i OR7K 33 WPM czytały się dobrze,
+    # a alarm mówił „tempo”. Przyczyną tempo jest tylko przy słabym odczycie.
+    if w["wpm"] is not None and (w["wpm"] > 35 or w["wpm"] < 8) and w.get("znane_slowa", 0) < ZNANE_SLABO:
+        d.append(f"tempo poza zakresem treningu: {w['wpm']} WPM, a odczyt słaby "
+                 f"({w.get('znane_slowa', 0):.0%} znanych słów)")
     if w["rozrzut_przerw_liter"] is not None and w["rozrzut_przerw_liter"] > 0.3:
         d.append(f"nierówne przerwy (ręka?): rozrzut {w['rozrzut_przerw_liter']}")
     if w.get("pojedyncze_et", 0) > 0.3:
@@ -256,7 +268,7 @@ DIAG_EN = [("brak odczytu — sygnał nie znaleziony (za słaby, zły ton, inna 
            ("słaby sygnał", "weak signal"), ("dB nad szumem", "dB above noise"),
            ("obce stacje blisko", "other stations close"), ("nasza", "ours"),
            ("ton pływa o", "pitch drifts by"), ("dryf / chirp?", "drift / chirp?"),
-           ("tempo poza zakresem treningu", "speed outside the training range"),
+           ("tempo poza zakresem treningu", "speed outside the training range"), ("a odczyt słaby", "and the reading is weak"), ("znanych słów", "known words"),
            ("nierówne przerwy (ręka?): rozrzut", "uneven spacing (hand keying?): spread"),
            ("bardzo cichy dźwięk na wejściu", "very low input level"),
            ("przesterowanie wejścia", "input overload"),
