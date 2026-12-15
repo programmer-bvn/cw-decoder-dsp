@@ -170,9 +170,20 @@ _STANOW = 6
 _JAK = {NIEZN: 0, KROTKIE: 1, DLUGIE_Z: 2, SZUM_Z: 0, POJ: 1, JAK_SZUM: 1}
 
 
+# Imię operatora z Ustawień okna Qt (16.12, zgłoszenia SQ2MMX 14–15.12): imion
+# nie ma w słowniku, a korespondent pisze je w każdym QSO, często z przerwami
+# słów jak liter — „GLDRJACEKES”, „GADROMJACEK” (przerwy 150–215 ms przy
+# u 53 ms; żadna jednostka tego nie rozdzieli, sprawdzone u = 40–56 ms).
+# Odbiór na żywo, 4 nagrania SQ2MMX, okno po słowniku: sklejeń 6 -> 3,
+# znanych słów 203 -> 216 z „JACEK” w słowniku.
+WLASNE: set[str] = set()
+
+
 def znane(w: str) -> bool:
     if len(w) == 1:
         return w in POJEDYNCZE
+    if w in WLASNE:
+        return True
     if len(w) == 2:
         return w in DWULITEROWE
     return w in SLOWA or bool(ZNAK.match(w)) or bool(RST.match(w))

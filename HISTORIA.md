@@ -5666,3 +5666,31 @@ do instrukcji, operator: „popraw przed wydaniem”).
   „bez CI-V — włącz w Ustawieniach”, przy włączonym CI-V poza odbiorem
   „CI-V: w czasie odbioru”; tekst za długi skraca się wielokropkiem (pierwsza
   wersja podpowiedzi nie mieściła się w polu — sprawdzone zrzutem PL i EN).
+
+
+## Sklejone słowa w odbiorze na żywo — to nie tempo, to imiona (16.12)
+
+Objaw: zgłoszenia SQ2MMX 14–15.12 (RX6FJ, R3PJN, TF3DC; 0.9.9) — na żywo
+słowa sklejone: „GADROMJACEK”, „GLDRJACEKES”, „SOLIDCPYAN”. 14.12 uznałem
+to za skutek zmiany tempa RX6FJ (u 53 -> 40 ms) i zaplanowałem na 0.10.1
+kandydatkę jednostki z ostatnich 8 s obok 20 s.
+Pomiar (odbiór na żywo bez tempa rzeczywistego, analiza w procesie, sieć
+zboczy_5 numpy, bramka taktu; 4 nagrania, 465 słów): kandydatka 8 s łapie
+zmianę tempa ok. 2 s szybciej, sklejeń surowo 8 -> 8, krok 316 -> 342 ms.
+Nie weszła. Przyczyna sklejeń: nadawcy stawiają między słowami przerwy jak
+między literami — „GL DR JACEK” 150–215 ms przy u 53 ms; „GADROMJACEK” zostaje
+sklejone przy każdym u od 45 do 56 ms, rozdziela się dopiero przy 40 ms, ale
+wtedy rozpada się reszta („RX 6 FJ”, „DROM”). Z czasu tego się nie rozstrzygnie
+— tylko słownik, a ten imion nie zna.
+Co pomogło: pole „Twoje imię” w Ustawieniach okna Qt (aplikacja/imie w
+ustawienia.ini) -> dsp/slownik.WLASNE, zawsze znane słowo (kilka wariantów po
+spacji). Okno po słowniku (kawałki 20 s, echo, znak SQ2MMX): sklejeń 6 -> 3,
+znanych słów 203 -> 216 z „JACEK”; „ES BEST DX GL DR JACEK ES HPE CUAGN” całe
+zielone. Puste pole niczego nie zmienia (bez imienia słownik działa jak
+przedtem). Imię idzie też do raportu zgłoszenia (ust.imie) — widać, czy było.
+Zostały SOLIDCPYAN, PERFECTCPYANDRE (TF3DC): SOLID/PERFECT nie ma w słowniku
+ogólnym; dopisywać tylko z listy zwrotów, nie z tych nagrań, i z pomiarem
+na 106 nagraniach. Mieszka: dsp/slownik.py (WLASNE, znane), tools/gui/odbior.py
+(imie_operatora), okno.ui (edtImie). Stanowisko pomiaru: scratchpad tempo/
+(stanowisko.py, kolor.py) — do przeniesienia do tools/, gdy będzie potrzebne
+drugi raz.

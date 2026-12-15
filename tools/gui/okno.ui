@@ -220,6 +220,8 @@ QPushButton#btnNowaWersjaPozniej:hover { background: rgba(255,255,255,40); }</st
            <item row="0" column="1"><widget class="QLineEdit" name="edtZnak"><property name="maximumWidth"><number>160</number></property><property name="placeholderText"><string>np. SQ2BVN</string></property><property name="toolTip"><string>Twój znak — dekoder łatwiej składa go w całość (echo słownika), wpisuje się też do zgłoszeń problemów</string></property></widget></item>
            <item row="0" column="2"><widget class="QLabel" name="lblJezyk"><property name="text"><string>Język / Language</string></property></widget></item>
            <item row="0" column="3"><widget class="QComboBox" name="cmbJezyk"><property name="toolTip"><string>Zmiana działa po ponownym uruchomieniu programu</string></property></widget></item>
+           <item row="1" column="0"><widget class="QLabel" name="lblImie"><property name="text"><string>Twoje imię</string></property></widget></item>
+           <item row="1" column="1"><widget class="QLineEdit" name="edtImie"><property name="maximumWidth"><number>160</number></property><property name="placeholderText"><string>np. MARIUSZ</string></property><property name="toolTip"><string>Imię, którym przedstawiasz się w QSO — korespondenci piszą je w każdej łączności, często bez odstępu od sąsiednich słów; dekoder rozdzieli je i pokaże na zielono. Kilka wariantów oddziel spacją.</string></property></widget></item>
            <item row="0" column="4"><spacer name="odstepOperator"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
           </layout>
          </widget>

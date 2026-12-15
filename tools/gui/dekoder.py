@@ -219,6 +219,12 @@ class Dekoder:
         ez.setText(str(u.value("aplikacja/znak", "") or ""))
         ez.editingFinished.connect(lambda: (ez.setText(ez.text().strip().upper()),
                                             u.setValue("aplikacja/znak", ez.text())))
+        from tools.gui.odbior import imie_operatora
+        ei = o.findChild(QLineEdit, "edtImie")
+        ei.setText(str(u.value("aplikacja/imie", "") or ""))
+        ei.editingFinished.connect(lambda: (ei.setText(ei.text().strip().upper()),
+                                            u.setValue("aplikacja/imie", ei.text()), imie_operatora()))
+        imie_operatora()
         cj = o.findChild(QComboBox, "cmbJezyk")
         for kod in jezyk.dostepne():
             cj.addItem(jezyk.NAZWY.get(kod, kod), kod)

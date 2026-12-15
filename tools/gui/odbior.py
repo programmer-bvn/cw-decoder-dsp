@@ -294,6 +294,16 @@ def wlasny_znak() -> frozenset:
     return frozenset([z]) if z and SL.jest_znakiem(z) else frozenset()
 
 
+def imie_operatora() -> None:
+    """Imię operatora z Ustawień -> zawsze znane słowo słownika (kilka wariantów
+    po spacji lub przecinku: „MARIUSZ MARIUS”)."""
+    import re
+    from dsp import slownik as SL
+    from tools.gui.ustawienia import ustawienia
+    t = str(ustawienia().value("aplikacja/imie", "") or "").upper()
+    SL.WLASNE = {w for w in re.split(r"[\s,;]+", t) if len(w) >= 2 and re.fullmatch(r"[A-Z0-9]+", w)}
+
+
 def cfg_karty(nazwa: str, u) -> dict:
     """Ustawienia z zakładek -> cfg procesu dekodera (jak aplikacja 0.9.x)."""
     from tools.gui import analiza as A
