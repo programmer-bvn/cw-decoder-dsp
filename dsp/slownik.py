@@ -121,6 +121,18 @@ QRL QRM QRN QRO QRP QRQ QRR QRRR QRS QRSS QRT QRU QRV QRW QRX QRY QRZ QSA QSB
 QSD QSI QSK QSL QSLL QSLN QSM QSN QSO QSP QSQ QSR QSS QST QSU QSUF QSV QSW QSX
 QSY QSZ QTA QTB QTC QTG QTH QTN QTR QTS QTT QTU QTV QTX
 """
+# Zwroty z typowej rozmowy na CW (16.12, zgłoszenia SQ2MMX: „SOLIDCPYAN”,
+# „PERFECTCPYANDRE” u TF3DC — SOLID / PERFECT nie było). Spisane z przebiegu
+# QSO (raport, odbiór, sprzęt, pogoda, życzenia), nie z nagrań; tylko 4+ litery
+# — trzyliterowe (SEE, YOU, DAY, NET) łatwo rozcinają znaki wywoławcze.
+ZWROTY = """
+SOLID PERFECT COPY COPIED RCVD RECEIVED SIGNAL SIGNALS NOISE FADING PLEASE
+AGAIN THANK YOUR MEET HOPE SOON REGARDS WISHES MERRY XMAS CHRISTMAS HAPPY
+YEAR WEATHER ANTENNA RADIO POWER GRID UPLOAD CLEAR WITH INVERTED MOBILE
+PORTABLE HOME CITY TOWN NEAR GREAT LOUD WIND RETIRED LICENSED SINCE YEARS
+FAMILY WORK HOBBY PADDLE STRAIGHT KEYER LOVE ENJOY LUCK TOMORROW TODAY
+TONIGHT MORNING EVENING NIGHT
+"""
 OSOBISTY = Path(__file__).with_name("slownik_osobisty.txt")
 
 ZNAK = re.compile(r"^(?:[A-Z]{1,2}|[0-9][A-Z]|[A-Z][0-9])[0-9]{1,2}[A-Z]{1,4}"
@@ -130,7 +142,7 @@ LITERA = re.compile(r"[A-Z0-9/]")
 
 
 def _slowa() -> set[str]:
-    s = set(OGOLNY.split()) | set(SLANG.split()) | set(QKODY.split())
+    s = set(OGOLNY.split()) | set(SLANG.split()) | set(QKODY.split()) | set(ZWROTY.split())
     if OSOBISTY.exists():
         for w in OSOBISTY.read_text(encoding="utf-8").splitlines():
             w = w.split("#", 1)[0].strip().upper()

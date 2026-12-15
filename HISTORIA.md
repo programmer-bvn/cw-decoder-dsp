@@ -5714,3 +5714,19 @@ z samego raportu rozstrzygnąć, czy winne tempo; trzeba było puszczać nagrani
 przez silnik. Odczyt raportu (aplikacja._zbuduj_raport) bierze kolumnę 2 —
 bez zmian. Sprawdzone: LA3WAA 30 s, 62 z 68 kroków z jednostką (45 ms), pierwsze
 kroki przed jednostką puste.
+
+
+## Zwroty rozmowy CW w słowniku (16.12)
+
+Objaw: po polu imienia zostały sklejenia TF3DC „SOLIDCPYAN”,
+„PERFECTCPYANDRE” (zgłoszenie SQ2MMX 15.12) — SOLID i PERFECT nie było
+w słowniku, więc słownik nie miał czym rozdzielić. Co pomogło: dsp/slownik.ZWROTY
+— ok. 60 słów z przebiegu zwykłego QSO (raport, odbiór, sprzęt, pogoda,
+życzenia), spisanych z praktyki, nie z nagrań; tylko 4+ litery (trzyliterowe
+SEE, YOU, DAY, NET rozcinałyby znaki wywoławcze — nie dodane, nie mierzone).
+Pomiar (tools/pomiar_standardowy, zbocza_5, P z out/pomiar/p_z5_stary):
+zbiór testowy 1387 / 1295 (całe pliki / okna 20 s) bez zmian; zgłoszenia
+SQ2MMX 4011 -> 4046 znanych słów (część do oceny 1340 -> 1350), 15 lepiej,
+0 gorzej. Odbiór na żywo, 4 nagrania 14–15.12, okno po słowniku: sklejeń
+6 -> 5, z imieniem JACEK 3 -> 2 (zostały GADROMJACEK-podobne i „CPYANDRE”
+— ANDRE to imię korespondenta).
