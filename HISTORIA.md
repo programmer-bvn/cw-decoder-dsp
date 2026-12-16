@@ -5751,3 +5751,21 @@ zapamiętany z innego interfejsu przechodzi na to samo wejście przez WASAPI
 „Miks stereo … — MME” -> „Miks stereo … — Windows WASAPI”; brak WASAPI ->
 napis i sam plik. Z podłączonym radiem nie sprawdzone. Mieszka:
 tools/gui/dekoder.py (_zakladka_zrodla).
+
+
+## Kursory tylko na stojącym przebiegu (17.12)
+
+Objaw: operator na 0.10.1 włączył kursory przy płynącym wodospadzie
+(odbiór na żywo) — kursory odjeżdżają z obrazem, pomiar bez sensu, a widok
+skończył zatrzymany na 0:00.000, pusty, z odczytami „nan%”. Dokładnej drogi
+do pustego widoku nie odtworzyłem; hipoteza: zatrzymanie widoku (klik
+w przebieg albo „na żywo”) tuż po starcie, zanim przyszły dane — powrót
+przyciskiem „na żywo” albo podwójnym kliknięciem. Co zmieniono (decyzja
+operatora): przycisk „kursory” jest nieaktywny, gdy przebieg płynie (na żywo
+i odbiór trwa); aktywny po zatrzymaniu widoku albo odbioru; przebieg rusza
+znowu -> kursory skasowane, przycisk odznaczony i nieaktywny. Sprawdzone
+w oknie z nagraniem LA3WAA odtwarzanym jak z radia (DEKODER_KATALOG w kopii):
+płynie -> nieaktywny i nie da się włączyć; stop widoku -> kursory A/B
+działają; znowu na żywo -> znikają; Zatrzymaj odbiór -> aktywny.
+Mieszka: tools/gui/widok_sygnalu.py (w_ruchu, _ruch, ruch_zmieniony),
+tools/gui/podglad.py (polacz_lupe).

@@ -66,7 +66,19 @@ def polacz_lupe(okno, widok: WidokSygnalu) -> None:
     for nazwa, pole in (("chkZbocza", "pokaz_zbocza"), ("chkGrzebien", "pokaz_grzebien")):
         okno.findChild(QAbstractButton, nazwa).toggled.connect(
             lambda v, pole=pole: (setattr(widok, pole, v), widok.update()))
-    okno.findChild(QAbstractButton, "chkKursory").toggled.connect(widok.ustaw_kursory)
+    kur = okno.findChild(QAbstractButton, "chkKursory")
+    def kursory(v):
+        widok.ustaw_kursory(v)
+        if v and not widok.kursory_wl:      # odmowa (przebieg płynie): przycisk wraca
+            kur.setChecked(False)
+    kur.toggled.connect(kursory)
+
+    def ruch(v):                            # płynący przebieg: kursory wyłączone i nieaktywne
+        if v:
+            kur.setChecked(False)
+        kur.setEnabled(not v)
+    widok.ruch_zmieniony.connect(ruch)
+    ruch(widok.w_ruchu())
     okno.findChild(QAbstractButton, "chkPrzyciagaj").toggled.connect(widok.ustaw_przyciaganie)
     zyw.toggled.connect(widok.ustaw_na_zywo)
     widok.na_zywo_zmienione.connect(lambda v: (zyw.blockSignals(True), zyw.setChecked(v),

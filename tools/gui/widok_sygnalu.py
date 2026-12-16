@@ -170,6 +170,7 @@ def _ladny_krok(s: float) -> float:
 class WidokSygnalu(QWidget):
     lupa_zmieniona = Signal(float)          # widoczny odcinek w s
     na_zywo_zmienione = Signal(bool)
+    ruch_zmieniony = Signal(bool)           # przebieg płynie (na żywo i odbiór trwa)
 
     def __init__(self, pasma: list[tuple[str, str, int, float]], pamiec_s: float = 120.0,
                  parent=None):
@@ -283,7 +284,19 @@ class WidokSygnalu(QWidget):
             self._zegar.start(KLATKA_MS)
         else:
             self._zegar.stop()
+        self._ruch()
         self.update()
+
+    def w_ruchu(self) -> bool:
+        return self.na_zywo and self.plynnie
+
+    def _ruch(self) -> None:
+        """Kursory tylko na stojącym przebiegu (operator 17.12: włączone przy
+        płynącym wodospadzie odjeżdżają z obrazem, pomiar nie ma sensu).
+        Przebieg rusza -> kursory znikają, przycisk nieaktywny."""
+        if self.w_ruchu() and self.kursory_wl:
+            self.ustaw_kursory(False)
+        self.ruch_zmieniony.emit(self.w_ruchu())
 
     def _klatka(self) -> None:
         teraz = time.monotonic()
@@ -312,12 +325,17 @@ class WidokSygnalu(QWidget):
         if tak != self.na_zywo:
             self.na_zywo = tak
             self.na_zywo_zmienione.emit(tak)
+            self._ruch()
         self.update()
 
     def ustaw_kursory(self, tak: bool) -> None:
         """Włączenie stawia A i B na 1/3 i 2/3 widoku (tam, gdzie się patrzy),
         kropki na połowie i na 1/5 wysokości pasa."""
+        tak = tak and not self.w_ruchu()
         self.kursory_wl = tak
+        self._chwyt = None
+        for p in self.pasma:
+            p.kursory = []
         if tak:
             lewy = self._prawy() - self.widok_s
             for p in self.pasma:
