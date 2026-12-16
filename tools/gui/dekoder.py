@@ -259,7 +259,9 @@ class Dekoder:
                 it.setFlags(Qt.NoItemFlags)
                 self.lista.addItem(it)
             for n in nazwy:
-                it = QListWidgetItem(("📻  " if "USB Audio" in n else "🎤  ") + n)
+                # na liście sama nazwa jak w Windows (operator 17.12: użytkownik
+                # nie zna podsystemów dźwięku); pełna „nazwa — API” w ustawieniach
+                it = QListWidgetItem(("📻  " if "USB Audio" in n else "🎤  ") + n.split(" — ")[0])
                 it.setData(Qt.UserRole, n)
                 self.lista.addItem(it)
             it = QListWidgetItem("📼  " + tr("Nagranie odtwarzane jak z radia (tempo na zakładce Odbiór)…"))
@@ -289,7 +291,7 @@ class Dekoder:
                                 "na żywo jak dźwięk z radia."))
             else:
                 opis.setText(tr("Wejście: {n}. Radio przez USB to zwykle „USB Audio …”. "
-                                "Program tylko słucha — nic do radia nie wysyła.").format(n=n))
+                                "Program tylko słucha — nic do radia nie wysyła.").format(n=n.split(" — ")[0]))
 
         self.lista.currentItemChanged.connect(lambda *_: zmiana())
         wypelnij()

@@ -5769,3 +5769,7 @@ płynie -> nieaktywny i nie da się włączyć; stop widoku -> kursory A/B
 działają; znowu na żywo -> znikają; Zatrzymaj odbiór -> aktywny.
 Mieszka: tools/gui/widok_sygnalu.py (w_ruchu, _ruch, ruch_zmieniony),
 tools/gui/podglad.py (polacz_lupe).
+
+Dopisek 17.12 (operator): na liście i w opisie sama nazwa wejścia, jak
+w Windows — bez „— Windows WASAPI”; pełna nazwa z API zostaje w ustawienia.ini
+(aplikacja/karta) i w raporcie.
