@@ -248,8 +248,16 @@ class Dekoder:
         opis = o.findChild(QLabel, "lblZrodloOpis")
 
         def wypelnij():
+            # Tylko WASAPI (operator 16.12): ta sama lista co w ustawieniach
+            # dźwięku Windows. Pełna lista PortAudio u operatora: 11 pozycji dla
+            # 2 wejść — każde przez MME, DirectSound, WASAPI i WDM-KS, do tego
+            # gniazda WDM-KS, których Windows nie pokazuje jako wejść.
             self.lista.clear()
-            nazwy = [n for _, n in karty()]
+            nazwy = [n for _, n in karty() if n.endswith("WASAPI")]
+            if not nazwy:
+                it = QListWidgetItem("⚠  " + tr("Brak wejść dźwięku — tylko odczyt z pliku"))
+                it.setFlags(Qt.NoItemFlags)
+                self.lista.addItem(it)
             for n in nazwy:
                 it = QListWidgetItem(("📻  " if "USB Audio" in n else "🎤  ") + n)
                 it.setData(Qt.UserRole, n)
@@ -258,7 +266,11 @@ class Dekoder:
             it.setData(Qt.UserRole, self.PLIK_JAK_RADIO)
             self.lista.addItem(it)
             pam = u.value("aplikacja/karta", "")
-            dom = next((n for n in nazwy if "USB Audio" in n and "WASAPI" in n), nazwy[0] if nazwy else "")
+            dom = next((n for n in nazwy if "USB Audio" in n), nazwy[0] if nazwy else self.PLIK_JAK_RADIO)
+            # wybór z 0.9.x / 0.10.0 przez MME itp. -> to samo wejście przez WASAPI;
+            # MME obcina nazwy do 31 znaków, stąd porównanie początku
+            rdzen = pam.split(" — ")[0]
+            pam = next((n for n in nazwy if rdzen and n.split(" — ")[0].startswith(rdzen)), pam)
             cel = pam if pam in nazwy + [self.PLIK_JAK_RADIO] else dom
             for i in range(self.lista.count()):
                 if self.lista.item(i).data(Qt.UserRole) == cel:
@@ -269,12 +281,14 @@ class Dekoder:
             if it is None:
                 return
             n = it.data(Qt.UserRole)
+            if n is None:                        # napis „Brak wejść dźwięku”
+                return
             u.setValue("aplikacja/karta", n)
             if n == self.PLIK_JAK_RADIO:
                 opis.setText(tr("Przy „Słuchaj” program zapyta o plik; nagranie idzie przez dekoder "
                                 "na żywo jak dźwięk z radia."))
             else:
-                opis.setText(tr("Wejście: {n}. Radio przez USB to zwykle „USB Audio … WASAPI”. "
+                opis.setText(tr("Wejście: {n}. Radio przez USB to zwykle „USB Audio …”. "
                                 "Program tylko słucha — nic do radia nie wysyła.").format(n=n))
 
         self.lista.currentItemChanged.connect(lambda *_: zmiana())

@@ -5730,3 +5730,24 @@ SQ2MMX 4011 -> 4046 znanych słów (część do oceny 1340 -> 1350), 15 lepiej,
 0 gorzej. Odbiór na żywo, 4 nagrania 14–15.12, okno po słowniku: sklejeń
 6 -> 5, z imieniem JACEK 3 -> 2 (zostały GADROMJACEK-podobne i „CPYANDRE”
 — ANDRE to imię korespondenta).
+
+
+## Lista źródeł: tylko wejścia z Windows (16.12)
+
+Objaw: zakładka Źródło okna Qt pokazywała u operatora 11 pozycji, choć
+ustawienia dźwięku Windows mają 3 wejścia (Mikrofon, Miks stereo, radio USB
+— to ostatnie wyłączone w chwili sprawdzania). Przyczyna: lista szła wprost
+z PortAudio (aplikacja._karty, jeszcze z okna 0.9.x) — każde wejście po
+cztery razy (MME, DirectSound, WASAPI, WDM-KS), do tego przekierowania na
+domyślne wejście i gniazdo „Wejście liniowe” widoczne tylko przez WDM-KS.
+Co pomogło (decyzja operatora): na liście tylko WASAPI, czyli dokładnie
+wejścia, które pokazuje Windows; bez przełącznika „wszystkie interfejsy” —
+żadnego zmierzonego przypadku, gdzie WASAPI nie wystarcza, a odbiór na żywo
+i próba na kluczu 16.12 i tak szły przez WASAPI. Gdy WASAPI nie da żadnego
+wejścia, lista mówi „Brak wejść dźwięku — tylko odczyt z pliku”. Wybór
+zapamiętany z innego interfejsu przechodzi na to samo wejście przez WASAPI
+(po początku nazwy — MME obcina nazwy do 31 znaków). Sprawdzone zrzutami
+(DEKODER_KATALOG w kopii): zwykły start 2 wejścia + plik; zapamiętane
+„Miks stereo … — MME” -> „Miks stereo … — Windows WASAPI”; brak WASAPI ->
+napis i sam plik. Z podłączonym radiem nie sprawdzone. Mieszka:
+tools/gui/dekoder.py (_zakladka_zrodla).

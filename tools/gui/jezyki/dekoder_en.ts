@@ -30,7 +30,7 @@
     </message>
     <message>
         <location filename="../dekoder.py" line="57"/>
-        <location filename="../dekoder.py" line="349"/>
+        <location filename="../dekoder.py" line="363"/>
         <source>(ton przestrojony na 750 Hz)</source>
         <translation>(tone shifted to 750 Hz)</translation>
     </message>
@@ -80,79 +80,84 @@
         <translation>The language will change after restarting the program</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="257"/>
+        <location filename="../dekoder.py" line="258"/>
+        <source>Brak wejść dźwięku — tylko odczyt z pliku</source>
+        <translation>No signal inputs — sound file input mode only</translation>
+    </message>
+    <message>
+        <location filename="../dekoder.py" line="265"/>
         <source>Nagranie odtwarzane jak z radia (tempo na zakładce Odbiór)…</source>
         <translation>Recording played as if from the radio (speed on the Receive tab)…</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="274"/>
+        <location filename="../dekoder.py" line="288"/>
         <source>Przy „Słuchaj” program zapyta o plik; nagranie idzie przez dekoder na żywo jak dźwięk z radia.</source>
         <translation>On “Listen” the program asks for a file; the recording goes through the live decoder like sound from the radio.</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="277"/>
-        <source>Wejście: {n}. Radio przez USB to zwykle „USB Audio … WASAPI”. Program tylko słucha — nic do radia nie wysyła.</source>
-        <translation>Input: {n}. A radio over USB is usually “USB Audio … WASAPI”. The program only listens — it sends nothing to the radio.</translation>
+        <location filename="../dekoder.py" line="291"/>
+        <source>Wejście: {n}. Radio przez USB to zwykle „USB Audio …”. Program tylko słucha — nic do radia nie wysyła.</source>
+        <translation>Input: {n}. A radio over USB is usually “USB Audio …”. The program only listens — it sends nothing to the radio.</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="309"/>
+        <location filename="../dekoder.py" line="323"/>
         <source>Zatrzymaj</source>
         <translation>Stop</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="309"/>
+        <location filename="../dekoder.py" line="323"/>
         <source>Słuchaj</source>
         <translation>Listen</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="318"/>
+        <location filename="../dekoder.py" line="332"/>
         <source>Zatrzymane</source>
         <translation>Stopped</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="328"/>
+        <location filename="../dekoder.py" line="342"/>
         <source>Nagranie odtwarzane jak z radia</source>
         <translation>Recording played as if from the radio</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="330"/>
-        <location filename="../dekoder.py" line="406"/>
+        <location filename="../dekoder.py" line="344"/>
+        <location filename="../dekoder.py" line="420"/>
         <source>Dźwięk</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="330"/>
-        <location filename="../dekoder.py" line="406"/>
+        <location filename="../dekoder.py" line="344"/>
+        <location filename="../dekoder.py" line="420"/>
         <source>Wszystkie</source>
         <translation>All files</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="405"/>
+        <location filename="../dekoder.py" line="419"/>
         <source>Plik do odczytu</source>
         <translation>File to decode</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="416"/>
+        <location filename="../dekoder.py" line="430"/>
         <source>Liczę: {p}…</source>
         <translation>Decoding: {p}…</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="447"/>
+        <location filename="../dekoder.py" line="461"/>
         <source>Błąd: {b}</source>
         <translation>Error: {b}</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="460"/>
+        <location filename="../dekoder.py" line="474"/>
         <source>— zbocza P od regeneratu: rozrzut {r} ms = {ru} u, waga {w} ms ({n} zboczy)</source>
         <translation>— edges of P vs regenerated: spread {r} ms = {ru} u, weight {w} ms ({n} edges)</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="471"/>
+        <location filename="../dekoder.py" line="485"/>
         <source>{p} — {d} s nagrania, odczyt {c} s</source>
         <translation>{p} — {d} s of recording, decoded in {c} s</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="476"/>
+        <location filename="../dekoder.py" line="490"/>
         <source>grzebień: {n} okien po ~8 s, średnia pewność {p}; lewy: przesuwanie, kółko: lupa, dwuklik: koniec pliku</source>
         <translation>comb: {n} windows of ~8 s, mean confidence {p}; left: pan, wheel: zoom, double-click: end of file</translation>
     </message>
