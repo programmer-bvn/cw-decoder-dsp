@@ -6214,3 +6214,46 @@ RG6G 26 bez zmian. Zysk w zgłoszeniach jest prawdziwy w tekście („9* CB M"
 Koszt: Viterbi 56 -> 232 ms na okno 20 s (stanów 10 -> ok. 130; pomiar
 przy obciążonej maszynie, stosunek ok. 4x). Do decyzji operatora: wpięcie
 do dsp/viterbi.py i sprawdzenie odczytu na żywo (czas!).
+
+## Wibrograf tempa, prostowanie czasu, trzaski, atomy — kolejka 20.12, pkt 6/7/9/16
+
+**Wibrograf tempa (pkt 6, pomysł operatora — jak wibrograf do kalibracji
+stoperów w wojsku).** `tools/wibrograf.py`: próbka jednostki z pary
+element + następna przerwa ((d_el + d_prz)/(k_el + k_prz) — stałe DELTA się
+znosi), śledzenie w log z odrzucaniem odstających i skokiem po 3 odstających
+w tę samą stronę. Obrazy: `out/wibrograf_LZ1ZF_0-30s.png`,
+`out/wibrograf_RG6G_150-180s.png`. Prostokąt jest: LZ1ZF 34 WPM, na
+„TEST" (1,7 s, 25,5 s) i „5NN" (8,3 s) skok do ok. 45 WPM i powrót; RG6G
+34 WPM, wstawki 40-57 WPM. Są też fałszywe dołki do ok. 28 WPM tam, gdzie
+P słabo oddziela elementy (hipoteza: zła klasa elementu).
+
+**Prostowanie czasu (pkt 7, pomysł operatora): NIE.** P przepróbkowane
+czasem własnym tau = całka k/u(t) dt z wibrografu, Viterbi z jedną
+jednostką. Pomiar standardowy (program: test 1293, SQ2MMX 4331/ocena 1376,
+negatywy nośna 1,03 AM 5,16 pokój 1,00):
+- tylko prostowane: test 1263, SQ2MMX 3832 (1186), nośna 3,17 AM 6,17 pokój 1,85;
+- prostowane w obie strony: 1266, 3601 (1127), 3,09 / 6,17 / 2,12;
+- prostowane i zwykłe konkurują: 1293, 4316 (1362), 2,30 / 5,49 / 1,79.
+Kamera: RG6G 26 -> 28-31 (TU 0 -> 3), LZ1ZF 59 -> 47-53. Przyczyna:
+wibrograf na szumie i słabych fragmentach „widzi" tempo i rozciąga szum
+w elementy („MTMT TTTT" w zgłoszeniach), halucynacje x2-3. Stany szybkie
+w Viterbim robią to samo bezpieczniej (zmiana tempa ma koszt).
+
+**Trzaski (pkt 9): obecnej sieci nie szkodzą.** Syntetycznie: 30 tekstów
+prawdy zbioru testowego, synth_cw 20-35 WPM, szum biały 0,06 i 0,15,
+trzaski `radio.add_qrn` 0/1/3/10 na sekundę, amplituda x1 i x3 tonu.
+Słowa: szum 0,06 — 396 bez trzasków, 396-397 z trzaskami (każda
+gęstość); szum 0,15 — 399 wszędzie. Sam szum + 10 trzasków/s x3:
+0 znaków (bramka). Zastrzeżenie: to trzaski tego samego rodzaju co
+w treningu i dokładane za filtrem, bez ARW radia. Prawdziwy test: linia
+110 kV i wyładowania (ARW pompowane trzaskiem może wygaszać elementy).
+Detektor QRN — na razie jako wskaźnik dla operatora, nie dla dekodera.
+
+**Atomy (pkt 16, prototyp).** Surowy dźwięk, ramka 64 ms co 10 ms, pasemko
+ton +-150 Hz, matching pursuit garbem okna Hanna (do 4 na ramkę, > 8 dB nad
+podłogą). `out/atomy_radio1.png` (dwie stacje 55 Hz): stacja 789 Hz pod
+naszą 845 Hz widoczna jako ciągły pas „QRM niżej" — dobrze. Ale „QRM wyżej"
+kopiuje dokładnie rytm naszej: to boczne prążki NASZEGO kluczowania, nie
+obca stacja; znacznik QRN odpala na zboczach naszej silnej stacji (trzaski
+klucza). Do zrobienia: atom zsynchronizowany z naszym i słabszy = nasze
+pasmo boczne; QRN tylko poza zboczami naszego.
