@@ -223,37 +223,37 @@
         <translation>CW Decoder report attached ({plik}).</translation>
     </message>
     <message>
-        <location filename="../pas.py" line="111"/>
+        <location filename="../pas.py" line="112"/>
         <source>Próg blokady</source>
         <translation>Noise gate</translation>
     </message>
     <message>
-        <location filename="../pas.py" line="176"/>
+        <location filename="../pas.py" line="180"/>
         <source>auto</source>
         <translation>auto</translation>
     </message>
     <message>
-        <location filename="../pas.py" line="184"/>
+        <location filename="../pas.py" line="188"/>
         <source>blokada wyłączona</source>
         <translation>gate off</translation>
     </message>
     <message>
-        <location filename="../pas.py" line="184"/>
+        <location filename="../pas.py" line="188"/>
         <source>zapas {z:+.0f} dB</source>
         <translation>margin {z:+.0f} dB</translation>
     </message>
     <message>
-        <location filename="../pas.py" line="267"/>
+        <location filename="../pas.py" line="271"/>
         <source>S-metr</source>
         <translation>S-meter</translation>
     </message>
     <message>
-        <location filename="../pas.py" line="333"/>
+        <location filename="../pas.py" line="337"/>
         <source>brak radia</source>
         <translation>no radio</translation>
     </message>
     <message>
-        <location filename="../pas.py" line="357"/>
+        <location filename="../pas.py" line="361"/>
         <source>Sugerowany RST</source>
         <translation>Suggested RST</translation>
     </message>
