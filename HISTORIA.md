@@ -6079,3 +6079,12 @@ Co pomogło: `smetr.s_radia(civ)` — skala z opisu CI-V (0 = S0, 120 = S9,
 RST (wizja pasa: „radio podaje S9, wskazówka staje na S9”). dBm po
 kalibracji zostają w zapisie sesji i raporcie. Sprawdzone rysunkiem dla
 CI-V 13/67/120/180/241 -> S1/S5/S9/S9+30/S9+60; z radiem — u operatora.
+
+
+## S-metr zegar czytelniejszy (0.10.2, 20.12)
+
+Operator po instalacji: „istotne dane bez koncentracji”. Łuk spłaszczony
+(promień 2,2 szerokości panelu, łuk na całą szerokość), liczby skali
+i odczyt 16 pt zamiast 8, linie 2× grubsze (łuk 4,8, kreski 2,8, wskazówka
+4,4). Przy S1–S9 na 60 % łuku „+20+40+60” w 16 pt się sklejały — teraz
+połowa łuku na S1–S9, połowa na +60 dB.

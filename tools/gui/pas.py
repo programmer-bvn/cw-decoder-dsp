@@ -23,7 +23,7 @@ import math
 
 import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import (QBrush, QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen,
+from PySide6.QtGui import (QBrush, QColor, QFont, QFontMetricsF, QLinearGradient, QPainter, QPainterPath, QPen,
                            QRadialGradient)
 from PySide6.QtWidgets import QHBoxLayout, QWidget
 
@@ -216,8 +216,7 @@ def _panel_rect(widget: QWidget) -> QRectF:
 
 # ------------------------------------------------------------------- S-metr
 S9_DBM_HF = -73.0                    # S9 na KF; powyżej 30 MHz −93 (jak SMetrWidok)
-KAT_OD, KAT_DO = 140.0, 40.0         # łuk skali w stopniach (od lewej do prawej)
-DZIAL_S9 = 0.6                       # S1–S9 na 60 % łuku, +60 dB na reszcie
+DZIAL_S9 = 0.5                       # S1–S9 na połowie łuku, +60 dB na reszcie (20.12: przy 0,6 i czcionce 16 pt „+20+40+60” sklejone)
 
 
 class SMetrZegar(QWidget):
@@ -263,12 +262,20 @@ class SMetrZegar(QWidget):
         q.setRenderHint(QPainter.Antialiasing)
         jest = bool(self.sm)
         r = _panel(q, QRectF(self.rect()), tr("S-metr"))
-        # środek łuku pod panelem — widać górną część tarczy jak w radiu
-        R = min(r.width() / 2 / math.cos(math.radians(KAT_DO)) * 0.80, r.height() * 1.55)
-        c = QPointF(r.center().x(), r.top() + R + 14)
+        # 20.12 operator po pierwszej wersji: łuk płaski (duży promień), napisy
+        # i linie 2× grubsze — odczyt bez koncentracji. Promień 2,2 szerokości,
+        # łuk na całą szerokość panelu; środek daleko pod panelem.
+        f_skala = QFont(self.font().family(), 16, QFont.DemiBold)
+        fm = QFontMetricsF(f_skala)
+        pol = r.width() / 2 - fm.horizontalAdvance("+60") / 2 - 2
+        R = 2.2 * r.width()
+        kat = math.degrees(math.asin(min(0.99, pol / R)))
+        od_k, do_k = 90.0 + kat, 90.0 - kat
+        gora = r.top() + fm.height() + 4                   # nad łukiem pas na liczby
+        c = QPointF(r.center().x(), gora + R)
 
         def pkt(ul: float, rr: float) -> QPointF:
-            a = math.radians(KAT_OD + (KAT_DO - KAT_OD) * ul)
+            a = math.radians(od_k + (do_k - od_k) * ul)
             return QPointF(c.x() + rr * math.cos(a), c.y() - rr * math.sin(a))
 
         bialy = QColor("#e6e8ea") if jest else NAPIS_SZARY
@@ -277,42 +284,48 @@ class SMetrZegar(QWidget):
             sc = QPainterPath(pkt(od, R))
             for i in range(1, 41):
                 sc.lineTo(pkt(od + (do - od) * i / 40, R))
-            q.setPen(QPen(kol, 2.4))
+            q.setPen(QPen(kol, 4.8, Qt.SolidLine, Qt.FlatCap))
             q.drawPath(sc)
-        q.setFont(QFont(self.font().family(), 8, QFont.DemiBold))
+        q.setFont(f_skala)
+        wys = fm.height()
+        pod = R + 4 + wys / 2                              # środek liczby nad łukiem
+
+        def liczba(ul: float, t: str) -> None:
+            p0 = pkt(ul, pod)
+            sz = fm.horizontalAdvance(t) + 4
+            q.drawText(QRectF(p0.x() - sz / 2, p0.y() - wys / 2, sz, wys), Qt.AlignCenter, t)
         for s in range(1, 10):
             ul = (s - 1) / 8 * DZIAL_S9
-            q.setPen(QPen(bialy, 1.4))
-            q.drawLine(pkt(ul, R), pkt(ul, R - (7 if s % 2 else 4)))
+            q.setPen(QPen(bialy, 2.8))
+            q.drawLine(pkt(ul, R), pkt(ul, R - (14 if s % 2 else 8)))
             if s % 2:
-                q.drawText(QRectF(pkt(ul, R + 10) - QPointF(8, 7), pkt(ul, R + 10) + QPointF(8, 7)),
-                           Qt.AlignCenter, str(s))
+                liczba(ul, "S1" if s == 1 else str(s))
         for d in (20, 40, 60):
             ul = DZIAL_S9 + d / 60 * (1 - DZIAL_S9)
-            q.setPen(QPen(czerw, 1.4))
-            q.drawLine(pkt(ul, R), pkt(ul, R - 7))
-            q.drawText(QRectF(pkt(ul, R + 11) - QPointF(14, 7), pkt(ul, R + 11) + QPointF(14, 7)),
-                       Qt.AlignCenter, f"+{d}")
-        q.setFont(QFont(self.font().family(), 9, QFont.Bold))
-        q.setPen(bialy)
-        q.drawText(QRectF(pkt(0.0, R + 24) - QPointF(8, 8), pkt(0.0, R + 24) + QPointF(8, 8)),
-                   Qt.AlignCenter, "S")
+            q.setPen(QPen(czerw, 2.8))
+            q.drawLine(pkt(ul, R), pkt(ul, R - 14))
+            liczba(ul, f"+{d}")
 
-        # wskazówka (od dołu panelu, nie od środka łuku — środek jest poza panelem)
+        # wskazówka (od dołu panelu w stronę środka łuku — środek jest daleko pod panelem)
         ul = self._ulamek if jest else 0.0
-        a = math.radians(KAT_OD + (KAT_DO - KAT_OD) * ul)
+        a = math.radians(od_k + (do_k - od_k) * ul)
         kon = pkt(ul, R + 4)
-        t = (r.bottom() + 4 - c.y()) / -math.sin(a)          # przecięcie promienia z dołem panelu
+        t = (r.bottom() + 4 - c.y()) / -math.sin(a)
         pocz = QPointF(c.x() + t * math.cos(a), c.y() - t * math.sin(a))
-        q.setPen(QPen(QColor("#ff3b30") if jest else QColor("#4d5157"), 2.2, Qt.SolidLine, Qt.RoundCap))
+        q.setPen(QPen(QColor("#ff3b30") if jest else QColor("#4d5157"), 4.4, Qt.SolidLine, Qt.RoundCap))
         q.drawLine(pocz, kon)
 
-        q.setFont(QFont(self.font().family(), 8))
-        q.setPen(NAPIS if jest else NAPIS_SZARY)
-        opis = ((self.sm["s_radia"][1] if self.sm.get("s_radia") else self.sm.get("s", "")) if jest
-                else (self.opis or tr("brak radia")))
-        opis = q.fontMetrics().elidedText(opis, Qt.ElideRight, int(r.width() * 0.7))
-        q.drawText(QRectF(self.rect()).adjusted(10, 5, -10, 0), Qt.AlignRight | Qt.AlignTop, opis)
+        # odczyt: z radiem duży (to jest dana dla operatora), bez radia mała podpowiedź
+        if jest:
+            opis = self.sm["s_radia"][1] if self.sm.get("s_radia") else self.sm.get("s", "")
+            q.setFont(QFont(self.font().family(), 16, QFont.Bold))
+            q.setPen(NAPIS)
+            q.drawText(QRectF(self.rect()).adjusted(10, 1, -10, 0), Qt.AlignRight | Qt.AlignTop, opis)
+        else:
+            q.setFont(QFont(self.font().family(), 8))
+            q.setPen(NAPIS_SZARY)
+            opis = q.fontMetrics().elidedText(self.opis or tr("brak radia"), Qt.ElideRight, int(r.width() * 0.7))
+            q.drawText(QRectF(self.rect()).adjusted(10, 5, -10, 0), Qt.AlignRight | Qt.AlignTop, opis)
 
 
 # --------------------------------------------------------------------- RST
