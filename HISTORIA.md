@@ -6342,3 +6342,13 @@ i tylko gdy obie nadają. Rozkład na atomy sam pokazał zniekształcenie toru.
 na 5NN widać), użycie do prostowania czasu szkodzi (wpis wyżej): zamknięty.
 **Pkt 13 (czynnik wstawek dla znaku)** — nie do zmierzenia na zbiorze
 testowym; czeka na nagrania zawodów z wieloma QSO tej samej stacji.
+
+**Pkt 17 — pomiar wybitności (21.12): to nie próg, tylko fizyka.** Wybitność
+szczytów w +-25 Hz od tonu radia (sąsiedzi 50 Hz, +12 dB, 4 nagrania):
+jeden sąsiad — mediana 4,9-7,3 dB (ponad pierścień 15-40 Hz), dwóch — ok.
+0 dB (25. centyl pierścienia zamiast mediany: 0,7-1,3 dB). Pierścień jest
+w całości pod spódnicami widm kluczowania dwóch silnych stacji: na naszej
+częstotliwości ich pasma boczne mają tyle co nasza. Obniżenie progu tego
+nie rozwiąże (szum przy tonie radia 4,2 dB, wpis 08.11). Do rozdzielenia
+potrzebna inna cecha — rytm (nasza kluczuje inaczej niż spódnice sąsiadów)
+albo atomy (pkt 16). Zostaje otwarte.
