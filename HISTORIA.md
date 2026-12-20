@@ -6117,3 +6117,26 @@ LZ1ZF 59 -> 60/65, R5DC 21 -> 21/27.
 Wniosek: cel trafiony (pierwsze szybkie 5NN RG6G) i mniej śmieci, ale
 ocena SQ2MMX −2,5 %. Do programu na razie NIE (decyzja operatora); model
 w runs/zbocza_5s, logi out/zbocza/bieg_5s.log i pomiar_zb5s.txt (na W:).
+
+
+## Wyrocznia tempa: ile da lepsze śledzenie jednostki (20.12)
+
+Pytanie operatora: CLL (pętla na szczycie cepstrum) albo sieć rozpoznająca
+zmiany tempa? Najpierw górna granica: tools/wyrocznia_tempa.py wybiera
+jednostkę ZNAJĄC prawdę (siatka 25-150 ms co 4 % + kandydaci programu, obie
+tabele), okna składa ta sama funkcja co program. Zbiór testowy (106 plików,
+1675 słów), P zbocza_5, bramka taktu:
+  całe pliki  1387 -> 1405 (+1,3 %)
+  okna 20 s   1293 -> 1326 (+2,6 %)
+  okna 8 s    1123 -> 1155 (śledzenie co 8 s gorsze od okien 20 s nawet z wyrocznią)
+Zysk rozłożony po 1-2 słowa na plik; jednostka programu > 15 % od wyroczni
+w 14 plikach, prawie same klucz ręczny (program 0,64 jednostki wyroczni).
+Szybkie wstawki: przy znanym czynniku RG6G 0,6 — 35/44 zamiast 33 (wcześniej 20.12).
+
+Wniosek: na tym zbiorze tempo nie ogranicza — żaden estymator nie da więcej
+niż ~2-3 %. CLL / sieć tempa odłożone; wrócić, gdy będą nagrania pile-upów
+z prawdą (tam tempo skacze między stacjami — w zbiorze ich prawie nie ma).
+Rozmowa z operatorem: pochodna jednostki nie nadaje się do skoku tempa
+(makro w programie zawodów: 5NN/TU szybciej); skok = tempo stałe w kawałkach,
+a to robi już Viterbi (dwa tempa, zmiana na PL z karą 4). Pomysł na później:
+czynnik wstawek zapamiętany per znak wywoławczy (makro stacji jest stałe).
