@@ -101,7 +101,8 @@ def keying_envelope(text: str, wpm: float = C.WPM, sr: int = C.SR,
                     rng: np.random.Generator | None = None,
                     return_spans: bool = False,
                     waga: float = 0.0,
-                    rytm_pasma: bool = False):
+                    rytm_pasma: bool = False,
+                    szybkie: tuple | None = None):
     """Obwiednia kluczowania w zakresie [0, 1], próbkowana z sr.
 
     Timing: pozycje granic elementów liczone są w jednostkach, a na próbki
@@ -175,6 +176,29 @@ def keying_envelope(text: str, wpm: float = C.WPM, sr: int = C.SR,
                 u = max(u, C.GAP_MIN_T * (1.0 + slow[i]))
             out.append((is_m, u, tag))
         seq = out
+
+    # SZYBKIE (20.12): znaki od..do (numery jak w tagach) z jednostką x czynnik —
+    # keyery w zawodach przyspieszają „5NN”, „TU”, „TEST” (RG6G 0,6, LZ1ZF
+    # 0,75; R5DC dokleja szybkie TEST do znaku przerwą międzyznakową). Przerwa
+    # MIĘDZY szybkimi znakami też szybka; na granicy temp — zwykła. Przed wagą:
+    # waga dodawana w zwykłych jednostkach = stała w ms, jak w nadajniku
+    # (zmierzone 20.12: RG6G +10 ms i w wolnym, i w szybkim tempie).
+    if szybkie is not None:
+        od_, do_, cz_ = szybkie
+        znaki = [t_ for (m_, _, t_) in seq]
+        poprz_z, nast_z = [-1] * len(seq), [-1] * len(seq)
+        z = -1
+        for i, t_ in enumerate(znaki):
+            if t_ >= 0:
+                z = t_
+            poprz_z[i] = z
+        z = -1
+        for i in range(len(seq) - 1, -1, -1):
+            if znaki[i] >= 0:
+                z = znaki[i]
+            nast_z[i] = z
+        seq = [(m_, u_ * cz_ if (od_ <= poprz_z[i] <= do_ and od_ <= nast_z[i] <= do_) else u_, t_)
+               for i, (m_, u_, t_) in enumerate(seq)]
 
     # WAGA (17.10): znak dłuższy o `waga` jednostki, przerwa po nim krótsza
     # o tyle samo — takt (znak + przerwa) bez zmian. Tak robią ustawienie
@@ -276,7 +300,8 @@ def synth_cw(text: str, wpm: float = C.WPM, tone: float = C.TONE_CENTER,
              return_spans: bool = False,
              waga: float = 0.0,
              return_env: bool = False,
-             rytm_pasma: bool = False):
+             rytm_pasma: bool = False,
+             szybkie: tuple | None = None):
     """Tekst -> nadanie CW jako float32. Bez szumu — szum dodaje generator.
 
     DWA RÓŻNE ZJAWISKA CZĘSTOTLIWOŚCIOWE, których nie wolno mieszać:
@@ -298,7 +323,8 @@ def synth_cw(text: str, wpm: float = C.WPM, tone: float = C.TONE_CENTER,
     """
     out = keying_envelope(text, wpm, sr, ramp_ms, fist=fist,
                           drift=fist_drift, gap_jitter=gap_jitter, rng=rng,
-                          return_spans=return_spans, waga=waga, rytm_pasma=rytm_pasma)
+                          return_spans=return_spans, waga=waga, rytm_pasma=rytm_pasma,
+                          szybkie=szybkie)
     env, spans = out if return_spans else (out, [])
     klucz = env.copy() if return_env else None
     if env.size == 0:

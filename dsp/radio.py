@@ -488,6 +488,9 @@ def szum_prawdziwy(n: int, rng: np.random.Generator, srodek_hz: float,
 # --------------------------------------------------------------------------
 # Cały tor: stacja + kanał + odbiornik
 # --------------------------------------------------------------------------
+SZYBKIE_MAKS_WPM = 60.0         # szybka wstawka najwyżej tyle (20.12)
+
+
 def receive(text: str, rng: np.random.Generator,
             n_samples: int = C.CLIP_SAMPLES,
             sr: int = C.SR,
@@ -561,6 +564,21 @@ def receive(text: str, rng: np.random.Generator,
             nad["gap_jitter"] = 0.0
             nad["rytm_pasma"] = True
             meta["rytm_pasma"] = 1.0
+        # SZYBKIE_WSTAWKI (20.12): (udział, (czynnik min, max)) — część znaków
+        # klipu szybciej, tym samym nadajnikiem (morse.keying_envelope). Sieć
+        # uczona do 40 WPM nie widziała szybkich wstawek z zawodów (RG6G 5NN
+        # ok. 52 WPM, LZ1ZF ok. 44): piątki 5NN nie rozdzielała. Szybka część
+        # najwyżej SZYBKIE_MAKS_WPM.
+        if realism and "SZYBKIE_WSTAWKI" in zak_ and text.strip():
+            udz, (cz_min, cz_max) = zak_["SZYBKIE_WSTAWKI"]
+            n_zn = sum(1 for ch in text.upper() if ch in C.MORSE_DICT)
+            if n_zn >= 2 and rng.random() < udz:
+                cz = float(rng.uniform(max(cz_min, clip_wpm / SZYBKIE_MAKS_WPM), cz_max))
+                if cz < 1.0:
+                    dl = int(rng.integers(1, n_zn))          # 1 .. n-1 znaków
+                    od = int(rng.integers(0, n_zn - dl + 1))
+                    nad["szybkie"] = (od, od + dl - 1, cz)
+                    meta["szybkie"] = cz
         fist, fist_drift, gap_jit = (nad["fist"], nad["fist_drift"],
                                      nad["gap_jitter"])
         drift, chirp, sag, hum = (nad["drift_hz"], nad["chirp_hz"],

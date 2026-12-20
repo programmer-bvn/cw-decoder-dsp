@@ -62,8 +62,13 @@ PRZEDZIALY_SN = ((-3, 3), (3, 10), (10, 20), (20, 31), (31, 46))
 # --------------------------------------------------------------------------
 # generowanie
 # --------------------------------------------------------------------------
+# Tempo szybkich wstawek względem zwykłego (20.12, zmierzone na obwiedni):
+# RG6G 0,6, LZ1ZF 0,75, R5DC ok. 0,8.
+SZYBKIE_CZYNNIK = (0.55, 0.8)
+
+
 def _kawalek(arg):
-    i, n, seed, wersja, rytm = arg
+    i, n, seed, wersja, rytm, szybkie = arg
     rng = np.random.default_rng([seed, i])
     X = np.zeros((n, Z.RAMKI_ZBOCZA, C.N_MELS), np.uint8)
     X2 = np.zeros((n, Z.RAMKI_ZBOCZA, Z.DROBNY_PRAZKI), np.uint8) if wersja >= 5 else None
@@ -82,6 +87,8 @@ def _kawalek(arg):
             zak = Z.ZAKRESY_ZBOCZY_6 if wersja == 6 else Z.ZAKRESY_ZBOCZY_5
             if rytm > 0:            # 11.12: rytm przerw z pasma w części klipów
                 zak = {**zak, "RYTM_PASMA": rytm}
+            if szybkie > 0:         # 20.12: szybkie wstawki (5NN, TU, TEST w zawodach)
+                zak = {**zak, "SZYBKIE_WSTAWKI": (szybkie, SZYBKIE_CZYNNIK)}
             img, drob, kl, m = Z.klip_zboczy_5(rng, zakresy=zak)
             NEG[j] = NAZWY_NEG.index(m.get("negatyw", ""))
             X2[j] = np.round(np.clip(drob, 0, 1) * 255)
@@ -96,11 +103,11 @@ def _kawalek(arg):
 
 
 def generuj(wyj: Path, n: int, seed: int, procesy: int | None, wersja: int = 3,
-            rytm: float = 0.0) -> None:
+            rytm: float = 0.0, szybkie: float = 0.0) -> None:
     import concurrent.futures as cf
     procesy = procesy or max(1, (os.cpu_count() or 4) - 1)
     per = 250
-    kaw = [(i, min(per, n - i * per), seed, wersja, rytm) for i in range((n + per - 1) // per)]
+    kaw = [(i, min(per, n - i * per), seed, wersja, rytm, szybkie) for i in range((n + per - 1) // per)]
     Xs, X2s, X3s, Ks, Ms, NEGs = [], [], [], [], [], []
     t0 = time.time()
     with cf.ProcessPoolExecutor(max_workers=procesy) as ex:
@@ -121,7 +128,7 @@ def generuj(wyj: Path, n: int, seed: int, procesy: int | None, wersja: int = 3,
             dodatkowe["X3"] = np.concatenate(X3s)
         np.savez(f, X=np.concatenate(Xs), K=np.concatenate(Ks), **dodatkowe,
                  **{k: np.concatenate([m[k] for m in Ms]) for k in POLA},
-                 meta=f"n={n};seed={seed};hop={Z.HOP_ZBOCZA};nfft={Z.N_FFT_ZBOCZA};wersja={wersja};rytm={rytm}")
+                 meta=f"n={n};seed={seed};hop={Z.HOP_ZBOCZA};nfft={Z.N_FFT_ZBOCZA};wersja={wersja};rytm={rytm};szybkie={szybkie}")
         f.flush()
         os.fsync(f.fileno())
     os.replace(tymczasowy, wyj)
@@ -473,6 +480,8 @@ def main() -> None:
     g.add_argument("--wersja", type=int, default=3, choices=[3, 5, 6, 7, 8, 9])
     g.add_argument("--rytm", type=float, default=0.0,
                    help="udział klipów z rytmem przerw z pasma (11.12; wersje 5-6)")
+    g.add_argument("--szybkie", type=float, default=0.0,
+                   help="udział klipów z szybką wstawką (20.12; wersje 5-6)")
     t = sub.add_parser("trenuj")
     t.add_argument("zbior", type=Path); t.add_argument("katalog", type=Path)
     t.add_argument("--epoki", type=int, default=20)
@@ -493,7 +502,7 @@ def main() -> None:
     o.add_argument("--konst", action="store_true", help="klipy konstelacji (zbiór 7)")
     a = ap.parse_args()
     if a.cmd == "generuj":
-        generuj(a.wyj, a.n, a.seed, a.procesy, a.wersja, a.rytm)
+        generuj(a.wyj, a.n, a.seed, a.procesy, a.wersja, a.rytm, a.szybkie)
     elif a.cmd == "trenuj":
         trenuj(a.zbior, a.katalog, a.epoki, a.batch, a.bez_iq, a.ziarno, a.dolacz)
     elif a.cmd == "z_biblioteki":

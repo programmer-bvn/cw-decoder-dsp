@@ -7,6 +7,9 @@
 #            rytm — udział klipów z rytmem przerw z pasma (11.12; 0 = jak dawniej)
 #   11.12: wsl -u root -- bash tools/bieg_zboczy.sh 5 80000 20 2 5r75 0.75
 #   — jak zboczy_5, tylko rytm przerw; na końcu pomiar standardowy obu modeli.
+#            szybkie — udział klipów z szybką wstawką (20.12; 0 = bez; 8. pozycja,
+#            bib można dać "" ); CW_PROCESY=n — mniej procesów generatora
+#   20.12: wsl -u root -- bash tools/bieg_zboczy.sh 5 80000 20 2 5s 0 "" 0.3
 #            bib — katalog z oknami z biblioteki próbek (13.12; tools.zbocza_trening
 #            z_biblioteki), dołączany do treningu obok syntetyków; brak = bez
 #   13.12: wsl -u root -- bash tools/bieg_zboczy.sh 5 80000 20 2 5b 0 out/zbocza/bib
@@ -26,17 +29,19 @@ CZESCI=${4:-2}
 NAZWA=${5:-$WERSJA}
 RYTM=${6:-0}
 BIB=${7:-}
+SZYBKIE=${8:-0}
 cd "$(dirname "$0")/.." || { echo "BŁĄD: brak katalogu projektu"; exit 1; }
 LOG=out/zbocza/bieg_${NAZWA}.log
 ZBIOR=out/zbocza/z${WERSJA}
 [ "$RYTM" != "0" ] && ZBIOR=out/zbocza/z${WERSJA}r${RYTM}
+[ "$SZYBKIE" != "0" ] && ZBIOR=${ZBIOR}s${SZYBKIE}
 RUN=runs/zbocza_${NAZWA}
 NEG=${CW_NEGATYWY:-/mnt/w/nagrania_cw/negatywy}
 mkdir -p out/zbocza "$ZBIOR"
 exec > >(tee -a "$LOG") 2>&1
 # 13.12: blokada W:\_noc_trwa (12.12 bieg 5r75 wyłączony przez strażnika innego projektu)
 source srodowisko/noc_trwa.sh && noc_trwa_start "zbocza_${NAZWA}" "$LOG"
-echo "start $(date)  bieg $NAZWA, wersja $WERSJA, rytm $RYTM, zbiór $ZBIOR${BIB:+ + $BIB}, $N klipów x $CZESCI, $EPOKI epok, kod $(git rev-parse --short HEAD 2>/dev/null)$(git diff --quiet 2>/dev/null || echo ' + zmiany')"
+echo "start $(date)  bieg $NAZWA, wersja $WERSJA, rytm $RYTM, szybkie $SZYBKIE, zbiór $ZBIOR${BIB:+ + $BIB}, $N klipów x $CZESCI, $EPOKI epok, kod $(git rev-parse --short HEAD 2>/dev/null)$(git diff --quiet 2>/dev/null || echo ' + zmiany')"
 
 source srodowisko/rtx3050_setenv.sh || { echo "BŁĄD: setenv.sh"; exit 1; }
 python -c "import tensorflow as tf; print('karty:', tf.config.list_physical_devices('GPU'))" 2>&1 | grep karty
@@ -48,7 +53,7 @@ for i in $(seq 0 $((CZESCI - 1))); do
     echo "część $i jest — pomijam generowanie"
   else
     krok "zbiór, część $i"
-    python -m tools.zbocza_trening generuj "$ZBIOR/czesc_$i.npz" "$N" --seed $((i + 1)) --wersja "$WERSJA" --rytm "$RYTM" \
+    python -m tools.zbocza_trening generuj "$ZBIOR/czesc_$i.npz" "$N" --seed $((i + 1)) --wersja "$WERSJA" --rytm "$RYTM" --szybkie "$SZYBKIE" ${CW_PROCESY:+--procesy "$CW_PROCESY"} \
       || { echo "BŁĄD: generowanie części $i"; exit 1; }
   fi
 done
