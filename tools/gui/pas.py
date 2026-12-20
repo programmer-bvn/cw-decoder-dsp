@@ -271,7 +271,10 @@ class SMetrZegar(QWidget):
         R = 2.2 * r.width()
         kat = math.degrees(math.asin(min(0.99, pol / R)))
         od_k, do_k = 90.0 + kat, 90.0 - kat
-        gora = r.top() + fm.height() + 4                   # nad łukiem pas na liczby
+        # podziałka NAD łukiem, jak w radiu (operator 20.12): łuk zsunięty w dół
+        # o pas liczb i długość kresek
+        KRESKA, KRESKA_M = 12.0, 7.0
+        gora = r.top() + fm.height() + KRESKA + 2
         c = QPointF(r.center().x(), gora + R)
 
         def pkt(ul: float, rr: float) -> QPointF:
@@ -288,7 +291,7 @@ class SMetrZegar(QWidget):
             q.drawPath(sc)
         q.setFont(f_skala)
         wys = fm.height()
-        pod = R + 4 + wys / 2                              # środek liczby nad łukiem
+        pod = R + KRESKA + 1 + wys / 2                     # środek liczby nad kreskami
 
         def liczba(ul: float, t: str) -> None:
             p0 = pkt(ul, pod)
@@ -297,19 +300,19 @@ class SMetrZegar(QWidget):
         for s in range(1, 10):
             ul = (s - 1) / 8 * DZIAL_S9
             q.setPen(QPen(bialy, 2.8))
-            q.drawLine(pkt(ul, R), pkt(ul, R - (14 if s % 2 else 8)))
+            q.drawLine(pkt(ul, R), pkt(ul, R + (KRESKA if s % 2 else KRESKA_M)))
             if s % 2:
                 liczba(ul, "S1" if s == 1 else str(s))
         for d in (20, 40, 60):
             ul = DZIAL_S9 + d / 60 * (1 - DZIAL_S9)
             q.setPen(QPen(czerw, 2.8))
-            q.drawLine(pkt(ul, R), pkt(ul, R - 14))
+            q.drawLine(pkt(ul, R), pkt(ul, R + KRESKA))
             liczba(ul, f"+{d}")
 
         # wskazówka (od dołu panelu w stronę środka łuku — środek jest daleko pod panelem)
         ul = self._ulamek if jest else 0.0
         a = math.radians(od_k + (do_k - od_k) * ul)
-        kon = pkt(ul, R + 4)
+        kon = pkt(ul, R + KRESKA)
         t = (r.bottom() + 4 - c.y()) / -math.sin(a)
         pocz = QPointF(c.x() + t * math.cos(a), c.y() - t * math.sin(a))
         q.setPen(QPen(QColor("#ff3b30") if jest else QColor("#4d5157"), 4.4, Qt.SolidLine, Qt.RoundCap))
