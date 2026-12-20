@@ -6098,3 +6098,22 @@ dekoder nic nie pokaże. 34 dB nie mogło przyjść ze starego suwaka (maks.
 przenosiło kreskę w to miejsce. Teraz ruszyć można tylko chwyconą kreskę
 lub kulkę (±10 px); sprawdzone QTest: klik daleko — próg bez zmian,
 ciągnięcie kreski — nowy próg po puszczeniu.
+
+
+## Sieć zboczy z szybkimi wstawkami (zbocza_5s, 20.12)
+
+Po filmach RG6G: szybkie 5NN/TU/CQ to 0,6 tempa (kropka 27-29 ms), poza
+zakresem treningu (10-40 WPM). Bieg `tools/bieg_zboczy.sh 5 80000 20 2 5s 0
+'' 0.3`: 30 % klipów z wstawką 0,55-0,8 tempa (generator e010f0d), 2×80 000
+próbek, 18 epok (13:53-20:02), najlepsza val_loss 0,0575 (ep. 17).
+
+Pomiar standardowy, ten sam Viterbi (7fc588e), zbocza_5 -> zbocza_5s:
+zbiór testowy 1387/1293 -> 1378/1287; SQ2MMX 4331 (ocena 1376) -> 4155
+(ocena 1341); negatywy z bramką [zn/min] nośna 1,03 -> 0,32, AM 5,16 -> 3,26,
+SSB 1,90 -> 0,70, pokój 1,00 -> 0,26. Bez bramki nośna gorzej (25,8 -> 47,8).
+Nagrania z kamerą (okna 20 s): RG6G 26 -> 32/44 (5NN 0 -> 3, TU 0 -> 3),
+LZ1ZF 59 -> 60/65, R5DC 21 -> 21/27.
+
+Wniosek: cel trafiony (pierwsze szybkie 5NN RG6G) i mniej śmieci, ale
+ocena SQ2MMX −2,5 %. Do programu na razie NIE (decyzja operatora); model
+w runs/zbocza_5s, logi out/zbocza/bieg_5s.log i pomiar_zb5s.txt (na W:).
