@@ -6158,3 +6158,39 @@ Wniosek do sprawdzenia: nie pięć pasm, tylko lustro stanów szybkich —
 pasmo wolne ×1,4; razem trzy pasma 0,7 / 1 / 1,4 pokrywają ok. 0,55–2.
 Sumy słów są zawyżone (okno oceniane wobec prawdy całego pliku);
 porównywać tylko kształt.
+
+## Pasmo wolne x1,4 i częstość liter w Viterbim: dwie próby bez wdrożenia (20.12)
+
+**Pasmo wolne.** Z pomiaru tolerancji (wpis wyżej) wynikało lustro stanów
+szybkich: trzeci komplet stanów K1/K3/PZ/PL z jednostką x1,4, kara 0,5 za
+element, zmiana tempa jak dla szybkich. Pomiar standardowy zbocza_5
+(p_z5_stary), Viterbi podmieniony w locie, repozytorium nietknięte:
+zbiór testowy 1387/1293 -> 1387/1293, SQ2MMX 4331 (ocena 1376) -> 4328
+(1377), negatywy z bramką nośna 1,03 -> 0,95, AM 5,16 -> 5,12, SSB 1,90,
+pokój 1,00 -> 0,91; nagrania z kamery (LZ1ZF 59/65, R5DC 21/27, RG6G 26/44)
+bez zmian; czas +9 %. Zysku brak -- nie wprowadzone.
+
+**Częstość liter (pomysł operatora).** Viterbi ze stanami znającymi pozycję
+w drzewie kodu (`tools/proba_drzewa_kodow.py`): ostatni element litery
+wchodzi do wspólnego stanu KE1/KE3, tam dochodzi LAM*log(P*K). Częstości
+z prawdy zbioru testowego bez bieżącego pliku (leave-one-out); najczęstsze
+S, N, Q, E -- nie książkowe E, T, A, jak operator przewidział.
+
+| LAM | okna 20 s | całe | SQ2MMX (ocena) | negatywy nośna/AM/SSB/pokój | LZ1ZF |
+|---|---|---|---|---|---|
+| program | 1293 | 1387 | 4331 (1376) | 1,03/5,16/1,90/1,00 | 59 |
+| 0 | 1283 | 1388 | 4638 (1443) | 1,11/5,25/1,90/1,00 | -- |
+| 0,5 | 1282 | 1388 | 4693 (1454) | 1,27/5,47/2,00/1,21 | -- |
+| 1 | 1281 | 1389 | 4730 (1478) | 1,43/5,72/2,00/1,26 | 54 |
+| 2 | 1282 | 1388 | 4730 (1497) | 1,43/6,02/2,30/1,68 | 52 |
+
+Sama częstość (LAM > 0) szkodzi: więcej halucynacji, LZ1ZF gubi 5NN
+(7 -> 3 -> 1, „SENN": piątka rzadka, S częste), w tekście mnożą się E.
+Ciekawe jest LAM 0 -- samo drzewo, czyli tylko kody z tabeli, bez „*":
+zgłoszenia SQ2MMX +307 słów (ocena +67, +4,9 %), np. „9* CB M" ->
+„9A1CBM", „DEF*SZF*SZPSE" -> „DE F4FS ZF4FSZ PSE". Znak spoza tabeli
+rozbijał słowa; z drzewem Viterbi wybiera najbliższy istniejący kod.
+Ale zbiór testowy -10 słów w oknach. Hipoteza: tam „*" działał jak
+bezpiecznik dla śmieci. Do zbadania, które pliki tracą, zanim LAM 0
+pójdzie do programu. Wniosek ogólny: wiedza językowa na poziomie zwrotów
+(5NN, TU, znaki), nie pojedynczych liter.
