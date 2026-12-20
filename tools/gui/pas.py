@@ -29,6 +29,7 @@ from PySide6.QtWidgets import QHBoxLayout, QWidget
 
 from tools.gui.jezyk import tr
 
+KULKA_R = 6.0                        # promień kulki progu [px]
 ZAKRES_DB = 40.0                     # jak MiernikTonu (odbior.ZAKRES_TONU_DB)
 TLO = QColor("#14181d")
 RAMKA = QColor("#2b3138")
@@ -99,7 +100,7 @@ class ProgNaWidmie(QWidget):
     # geometria -------------------------------------------------------
     def _wykres(self) -> QRectF:
         r = _panel_rect(self)
-        return r.adjusted(30, 0, -14, 0)          # miejsce na skalę % po lewej i uchwyt po prawej
+        return r.adjusted(30, 0, -20, 0)          # skala % po lewej; kulka i trójkąt tonu po prawej
 
     def _y(self, proc: float, w: QRectF) -> float:
         return w.bottom() - proc / 100.0 * w.height()
@@ -154,7 +155,10 @@ class ProgNaWidmie(QWidget):
         yt = self._y(db_na_proc(self.nad_db), w)
         q.setPen(Qt.NoPen)
         q.setBrush(QColor("#e8c25a"))
-        q.drawPolygon([QPointF(w.left() - 1, yt), QPointF(w.left() - 8, yt - 4), QPointF(w.left() - 8, yt + 4)])
+        # trójkąt po prawej, grot na pionie stycznym do prawej krawędzi kulki progu
+        # (operator 20.12: po lewej zasłaniał napisy skali %)
+        xg = w.right() + 4 + KULKA_R
+        q.drawPolygon([QPointF(xg, yt), QPointF(xg + 7, yt - 4), QPointF(xg + 7, yt + 4)])
         if self.ton_idx is not None and self.widmo is not None and 0 <= self.ton_idx < len(self.widmo):
             xt = w.left() + self.ton_idx / max(1, len(self.widmo) - 1) * w.width()
             q.drawEllipse(QPointF(xt, yt), 3, 3)
@@ -168,7 +172,7 @@ class ProgNaWidmie(QWidget):
         kula.setColorAt(1, kol.darker(115))
         q.setBrush(QBrush(kula))
         q.setPen(QPen(kol.darker(160), 1))
-        q.drawEllipse(QPointF(w.right() + 4, y), 6, 6)
+        q.drawEllipse(QPointF(w.right() + 4, y), KULKA_R, KULKA_R)
 
         # wartość i zapas nad szumem (prawy górny róg)
         q.setFont(QFont(self.font().family(), 8))
