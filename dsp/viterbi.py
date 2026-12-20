@@ -90,6 +90,14 @@ POPRZEDNICY = {
 # 5NN u RG6G dalej 0 z 6 (piątki 65-80 WPM sieć nie rozdziela). None = wyłączone.
 SZYBKIE: float | None = 0.7
 KARA_SZYBKICH = 0.5
+# Zmiana tempa także na przerwie między znakami (20.12, film R5DC 12:29): keyer
+# dokleja szybsze „TEST” do znaku przerwą 108 ms (nie słowną) — ICOM „R5DCTEST”,
+# program „R5DCT ST”: by przejść na szybkie tempo, Viterbi wstawiał przerwę
+# słowną w miejscu „E” (w P wyraźne, 40 ms). Bez kary: SQ2MMX 4331 -> 4269,
+# więcej śmieci; z karą 4 (i 8) pomiar standardowy jak bez zmiany (ocena 1376),
+# wzorzec R5DC 19 -> 27/27 (wynik ten sam dla kar 0-8).
+ZMIANA_NA_PL = True
+KARA_ZMIANY_PL = 4.0
 _SZYBKIE_STANY = ("K1", "K3", "PZ", "PL")
 
 
@@ -103,6 +111,11 @@ def _gramatyka(szybkie: bool):
                       "PZs": ["K1s", "K3s"], "PLs": ["K1s", "K3s"]})
         for n in ("PS", "CI"):
             poprz[n] = poprz[n] + ["K1s", "K3s"]
+        if ZMIANA_NA_PL:
+            poprz["K1s"] = poprz["K1s"] + ["PL"]
+            poprz["K3s"] = poprz["K3s"] + ["PL"]
+            for n in ("K1", "K3"):
+                poprz[n] = poprz[n] + ["PLs"]
     return nazwy, poprz
 
 
@@ -153,7 +166,7 @@ def dekoduj_najlepiej(p: np.ndarray, kandydaci: list[float]) -> tuple[str, float
 # w exe (PyInstaller) nie ma plików .py — pamięć podręczna numba nie ma gdzie
 # się zaczepić; kompilacja przy starcie (1-2 s, w rozgrzewce)
 @njit(cache=not getattr(sys, "frozen", False))
-def _naprzod(cm, cg, znak, d, kara, granice, poprz, start):
+def _naprzod(cm, cg, znak, d, kara, granice, poprz, pkara, start):
     """Przebieg w przód Viterbiego po odcinkach. 22.10 (szybszy odczyt na
     żywo): w Pythonie/numpy 0,44 s na 12 s przebiegu (pętla po ramkach x
     stanach), tu ~100x mniej — te same działania w tej samej kolejności,
@@ -179,8 +192,9 @@ def _naprzod(cm, cg, znak, d, kara, granice, poprz, start):
                     p = poprz[s, q]
                     if p < 0:
                         break
-                    if jp < 0 or delta[a, p] > bp:
-                        bp, jp = delta[a, p], p
+                    w0 = delta[a, p] + pkara[s, q]
+                    if jp < 0 or w0 > bp:
+                        bp, jp = w0, p
                 od_startu = False
                 if a == 0 and start[s] >= bp:
                     bp = start[s]
@@ -263,11 +277,16 @@ def dekoduj(p: np.ndarray, u: float, z_wynikiem: bool = False, odcinki: list | N
     poprz = np.full((S, S), -1, np.int64)
     for s, n in enumerate(nazwy):
         poprz[s, :len(poprzednicy[n])] = [idx[x] for x in poprzednicy[n]]
+    pkara = np.zeros((S, S))                      # kara za przejście (zmiana tempa na PL)
+    for s, n in enumerate(nazwy):
+        for q, x in enumerate(poprzednicy[n]):
+            if x[:2] == "PL" and (x[-1] == "s") != (n[-1] == "s"):
+                pkara[s, q] = -KARA_ZMIANY_PL
     start = np.zeros(S); start[[idx[n] for n in nazwy if n[:2] in ("K1", "K3")]] = -2.0   # można zacząć od czegokolwiek
     granice = np.r_[0, np.cumsum([d.size for _, d, _ in par])].astype(np.int64)
     delta, skad_d, skad_s = _naprzod(
         cm, cg, np.array([z for z, _, _ in par]), np.concatenate([d for _, d, _ in par]).astype(np.int64),
-        np.concatenate([k for _, _, k in par]), granice, poprz, start)
+        np.concatenate([k for _, _, k in par]), granice, poprz, pkara, start)
     # powrót
     s = int(np.argmax(delta[T])); t = T
     odc = []

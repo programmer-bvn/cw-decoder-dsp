@@ -1,0 +1,29 @@
+# OPIS PRÓBKI — tę część wypełniasz ręcznie, narzędzie jej nie nadpisuje.
+
+nadane:        R5DC R5DC TEST R5DC R5DC TEST R5DC R5DC TEST R5DC R5DC TEST R5DC R5DC TEST R5DC R5DC TEST R5DC R5DC TEST R5DC R5DC TEST R5DC R5DC TEST
+nadajnik:      NIEZNANY — R5DC w zawodach, wołanie bez CQ
+odbiornik:     IC-7300MK2  (odbior wlasny)
+klucz:         keyer zawodniczy; TEST doklejony do znaku przerwą międzyznakową (108 ms) i szybszy
+tempo zadane:  znak: kropka 50, przerwa 30, kreska 131 ms; TEST: kropka 41, przerwa w S 20, przerwy między literami 79 ms
+pasmo:         14.0140 MHz, CW-R (sesja 12:19 na 14,013981 MHz)
+filtr:         FIL3 (odczyt CI-V przed sesją)
+tor:           USB audio z IC-7300MK2, okno Qt dekodera 0.10.1
+uwagi:         fragment 1172,3-1227,3 s sesji sesja_20261220_121936 (12:39:08-12:40:03), film z kamery 20.12 12:29:43: dekoder radia czyta R5DC R5DCTEST. 9 pełnych powtórzeń policzonych z obwiedni (15 + 21 elementów). Program 0.10.1 z poprawką DELTA czytał R5DCT ST — zmiana tempa była dozwolona tylko na granicy słów.
+
+# ---- PONIŻEJ MIERZONE AUTOMATYCZNIE, NIE EDYTUJ ----
+# zmierzone dla config: SR=8000, pasmo 400-1200 Hz,
+#                       ton 750+/-80 Hz,
+#                       tempo 12-32 WPM
+
+zrodlo:        8000 Hz, 1 kan., 55.0 s
+szczyt obrazu: 29.0 dB   (korekta poziomu -12.0 dB do celu 17 dB)
+tlo:           4.7 dB   kontrast 24.4 dB
+szerokosc:     125 Hz (5 z 32 pasm w granicach 10 dB)
+ton:           mediana 752 Hz, zakres 752-752 Hz, w zakresie czytelnym 100% czasu
+tempo:         20.0 WPM (najkrotszy element 60 ms)
+elementy [ms]: 10pct 60, mediana 60, 90pct 140   stosunek 2.33
+elementow:     298, klucz 49% czasu
+
+ocena:
+  - PRZESTEROWANE: szczyt 29.0 dB dochodzi do DB_MAX=24; potrzeba -12 dB
+  - niski kontrast 24 dB (tło 5 dB)
