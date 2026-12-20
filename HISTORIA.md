@@ -6088,3 +6088,13 @@ Operator po instalacji: „istotne dane bez koncentracji”. Łuk spłaszczony
 i odczyt 16 pt zamiast 8, linie 2× grubsze (łuk 4,8, kreski 2,8, wskazówka
 4,4). Przy S1–S9 na 60 % łuku „+20+40+60” w 16 pt się sklejały — teraz
 połowa łuku na S1–S9, połowa na +60 dB.
+
+
+## Próg przestawiany kliknięciem w widmo (0.10.2, 20.12)
+
+Zrzut operatora 18:41: próg 85 % (34 dB), stacja 12 dB, „zapas −22 dB” —
+dekoder nic nie pokaże. 34 dB nie mogło przyjść ze starego suwaka (maks.
+30), więc z nowego pasa. Hipoteza: kliknięcie gdziekolwiek w panel widma
+przenosiło kreskę w to miejsce. Teraz ruszyć można tylko chwyconą kreskę
+lub kulkę (±10 px); sprawdzone QTest: klik daleko — próg bez zmian,
+ciągnięcie kreski — nowy próg po puszczeniu.

@@ -185,10 +185,13 @@ class ProgNaWidmie(QWidget):
 
     # mysz ------------------------------------------------------------
     def _przy_kresce(self, y: float) -> bool:
-        return abs(y - self._y(self.proc, self._wykres())) <= 8
+        return abs(y - self._y(self.proc, self._wykres())) <= 10
 
     def mousePressEvent(self, e):
-        if self.auto or e.button() != Qt.LeftButton:
+        # tylko chwycona kreska albo kulka — 20.12 zrzut operatora: próg 85 %
+        # (34 dB, wszystko zablokowane); kliknięcie gdziekolwiek w widmo
+        # przestawiało próg bez ostrzeżenia (hipoteza, skąd te 34 dB)
+        if self.auto or e.button() != Qt.LeftButton or not self._przy_kresce(e.position().y()):
             return
         self._ciagnie = True
         self._przesun(e.position().y())
