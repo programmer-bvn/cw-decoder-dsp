@@ -6039,3 +6039,29 @@ ODRZUCONE (zysk na jednej stacji, strata na danych do oceny). Zostaje 0,7.
 5 w szybkim 5NN RG6G dalej nieczytelne (sieć nie rozdziela kropek 27 ms
 z przerwami 18 ms). Do rozważenia: gramatyka zwrotów (?NN po znaku -> 5NN)
 albo trening z szybkimi wstawkami.
+
+
+## Pas pod oknem: próg na widmie, S-metr zegar, sugerowany RST (0.10.2, 20.12)
+
+Wizja operatora 20.12 (pomysly/front_pas/POMYSL.md, przekazana z sesji
+COBRA1 3D): zmian w silniku nikt nie widzi, wygląd ma pokazać, że projekt
+żyje (latest.json: 12 pobrań, 71 uruchomień). Zamiast wiersza „ton nad
+szumem / suwak progu / S-metr paskiem / raport literami” — trzy panele 1:1:1
+(tools/gui/pas.py, ramka `ramkaPas` w okno.ui).
+
+Pułapka sprawdzona przed rysowaniem: suwak nie ustawiał poziomu prążka FFT,
+tylko próg blokady `prog_db` w dekoderze — ile dB ton nad podłogą
+(`nad_szumem_db` z obwiedni, na_zywo). Linia progu na zwykłym widmie
+wyglądałaby dobrze, a znaczyła co innego. Dlatego: widmo rysowane w dB nad
+szumem w filtrze (pas „wejście”, analiza.skala_wejscia), a złota kropka
+i trójkąt to `nad_szumem_db` dekodera — TA wielkość idzie do porównania.
+Kreska ciągnięta liniowo w %, 0-100 % = 0-40 dB; do dekodera dopiero po
+puszczeniu myszy (decyzja operatora 20.12). Widmo z u8 pasa „wejście” sięga
+tylko 22 dB nad szumem (0,55 skali) — silna stacja ma płaski wierzchołek,
+kropka dekodera i tak pokazuje prawdę.
+
+Sprawdzone w oknie ze źródeł na LZ1ZF (11:14): próg 0 % — tekst jak w 0.10.1;
+30 dB (ton 23 dB) — zero znaków, „zapas −7 dB”; 12 dB — „OZF TEST RW3AI 5NN
+28 E TU LZ1ZF CQ LZ1ZF LT”. Bez CI-V zegar i RST szare (tak chciał
+operator: RST tylko z S z radia). Z radiem przez CI-V — nie sprawdzone,
+czeka na operatora.

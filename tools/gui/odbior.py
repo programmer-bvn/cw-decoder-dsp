@@ -4,8 +4,8 @@ Dekoder ten sam co w aplikacji 0.9.x: tools/na_zywo._praca_okna w OSOBNYM
 PROCESIE (24.10: w wątku przeliczenia co 2 s zatrzymywały okno), wyniki
 przez kolejkę. Z cfg["widok"] proces dokłada kolumny 5 ms dla widoku sygnału
 (tools/gui/strumien.py). Tu: start/stop procesu, odbiór kolejki co 50 ms,
-tekst (zatwierdzony, słownik na zielono, wstępny szary), miernik tonu nad
-szumem z progiem blokady, raport RST, S-metr przez CI-V (tylko odczyt).
+tekst (zatwierdzony, słownik na zielono, wstępny szary), pas pod oknem
+(tools/gui/pas.py: próg na widmie, S-metr przez CI-V — tylko odczyt, RST).
 
 Logika tekstu jak w na_zywo.okno: końcówka (ostatnie OTWARTE znaków) co krok
 rysowana od nowa — słownik może jeszcze przestawić spacje; starsza część
@@ -23,63 +23,14 @@ from pathlib import Path
 
 import numpy as np
 from PySide6.QtCore import QObject, QTimer
-from PySide6.QtGui import QColor, QFont, QPainter, QTextCharFormat, QTextCursor
-from PySide6.QtWidgets import QWidget
+from PySide6.QtGui import QColor, QTextCharFormat, QTextCursor
 
 from dsp import config as C, zbocza as Z
+from tools.gui import analiza as A
 from tools.gui.jezyk import komunikat
 
 OTWARTE = 120
-ZAKRES_TONU_DB = 40.0                # jak miernik w okienku tkinter
 ZIELONY, SZARY = QColor("#2f9e4f"), QColor("#8a9099")
-
-
-class MiernikTonu(QWidget):
-    """Ton nad szumem [dB] z kreską progu blokady; szary, gdy pod progiem."""
-
-    def __init__(self):
-        super().__init__()
-        self.nad, self.prog = 0.0, 0.0
-
-    def paintEvent(self, _):
-        q = QPainter(self)
-        q.fillRect(self.rect(), QColor("#22262b"))
-        w = self.width()
-        kol = "#3fa34d" if self.prog <= 0 or self.nad >= self.prog else "#5a6068"
-        q.fillRect(0, 0, int(w * np.clip(self.nad / ZAKRES_TONU_DB, 0, 1)), self.height(), QColor(kol))
-        x = int(w * self.prog / ZAKRES_TONU_DB)
-        q.fillRect(x - 1, 0, 2, self.height(), QColor("#e05050"))
-
-
-class SMetrWidok(QWidget):
-    """Skala jak w radiu: S1–S9 na 55 % szerokości, S9+60 dB na reszcie
-    (na_zywo.okno, 03.11). Bez CI-V — szary z podpisem, czego brakuje."""
-
-    def __init__(self):
-        super().__init__()
-        self.sm, self.opis = None, ""
-
-    def paintEvent(self, _):
-        q = QPainter(self)
-        w, h = self.width(), self.height()
-        q.fillRect(self.rect(), QColor("#22262b"))
-        q.setFont(QFont(self.font().family(), 8))
-        if self.sm is None:
-            q.setPen(QColor("#9aa0a8"))
-            # wąskie okno: wielokropek zamiast tekstu uciętego z obu stron (15.12)
-            from PySide6.QtCore import Qt
-            t = q.fontMetrics().elidedText(self.opis, Qt.ElideRight, w - 8)
-            q.drawText(self.rect(), 0x84, t)          # AlignCenter
-            return
-        s9 = -93.0 if self.sm.get("mhz") and self.sm["mhz"] > 30 else -73.0
-        pol = 0.55 * w
-        p = self.sm["dbm"]
-        x = max(0.0, (p - (s9 - 54)) / 54 * pol) if p <= s9 else min(w, pol + (p - s9) / 60 * (w - pol))
-        q.fillRect(0, 0, int(min(x, pol)), h, QColor("#3fa34d"))
-        if x > pol:
-            q.fillRect(int(pol), 0, int(x - pol), h, QColor("#c84a3a"))
-        q.setPen(QColor("#e8e8e8"))
-        q.drawText(self.rect().adjusted(0, 0, -4, 0), 0x82, self.sm["s"])   # AlignRight|VCenter
 
 
 class Odbior(QObject):
@@ -101,6 +52,7 @@ class Odbior(QObject):
         self.blad = False
         self.cel = None                       # widok, do którego idzie obraz (None: okno)
         self._ost = None                      # ostatni stan kroku — do przerysowania tekstu
+        self._hz = A._prazki()[2]                # Hz prążków pasa „wejście” (mini-widmo)
         self.timer = QTimer()
         self.timer.timeout.connect(self._odbierz)
         self.timer.start(50)
@@ -203,6 +155,13 @@ class Odbior(QObject):
         # na ekranie obraz odbioru idzie do widoku ukrytego (dekoder.cien)
         w = self.cel or self.dek.widok
         j0 = o["j0"]
+        if o.get("wej") is not None and o["wej"].size and self.cel is None:
+            # mini-widmo pasa (pas.py): szczyt kolumn kroku, z u8 skali wejścia na dB
+            # nad szumem w filtrze (analiza.skala_wejscia: szum = WEJ_TLO, 40 dB = całość)
+            nad = (o["wej"].max(axis=0) / 255.0 - A.WEJ_TLO) * A.WEJ_ZAKRES_DB
+            ton = o.get("ton_hz")
+            i = int(np.argmin(np.abs(self._hz - ton))) if ton is not None else None
+            self.dek.pas.prog.ustaw_widmo(np.maximum(nad, 0.0), i)
         for klucz, nazwa in (("wej", "wejście"), ("dos", "po obróbce"), ("siec", "oczami sieci")):
             if o.get(klucz) is not None:
                 w.ustaw(nazwa, j0, o[klucz])
@@ -271,8 +230,8 @@ class Odbior(QObject):
             sb.setValue(sb.maximum())
         self.dek.stan.setText(st.replace("(brak taktu)", T("brak_taktu")))   # stan z procesu dekodera po polsku
         self.stan_okna = {"stan_dekodera": st, "ton_nad_szumem_db": round(float(nad), 1)}
-        m = self.dek.miernik
-        m.nad, m.prog = float(nad), float(self.prog.value)
+        m = self.dek.pas.prog
+        m.nad_db = float(nad)
         m.update()
         self._raport(rst or {}, T)
 
@@ -283,17 +242,17 @@ class Odbior(QObject):
         if sm:
             g = re.search(r"S(\d)", sm["s"])
             s = max(1, int(g.group(1))) if g else None
-        for lit, v in (("R", rst.get("r")), ("S", s), ("T", rst.get("t"))):
-            d.okno.findChild(QWidget, f"lbl{lit}").setText("–" if v is None else str(v))
+        d.pas.rst.rst = {"R": rst.get("r"), "S": s, "T": rst.get("t")}
         czesci = []
         if rst.get("pewnosc") is not None:
             czesci.append(T("raport_r", p=f"{100 * rst['pewnosc']:.0f}"))
         if rst.get("tetnienie_proc") is not None:
             czesci.append(T("raport_t", t=f"{rst['tetnienie_proc']:.0f}", s=f"{rst['tlo_proc']:.0f}"))
-        d.okno.findChild(QWidget, "lblRaportOpis").setText(", ".join(czesci) if czesci else T("raport_czeka"))
+        d.pas.rst.setToolTip(", ".join(czesci) if czesci else T("raport_czeka"))
+        d.pas.rst.update()
 
 
-def opis_smetra(w: SMetrWidok) -> None:
+def opis_smetra(w) -> None:
     """Pole S-metra poza odbiorem (15.12): w 0.9.x podpowiadało, czego brakuje,
     w oknie Qt było ciemne bez słowa — użytkownik nie wiedział, czemu pusto."""
     from tools.gui.ustawienia import ustawienia
@@ -334,7 +293,6 @@ def _wersja_exe() -> dict:
 
 def cfg_karty(nazwa: str, u) -> dict:
     """Ustawienia z zakładek -> cfg procesu dekodera (jak aplikacja 0.9.x)."""
-    from tools.gui import analiza as A
     from tools.gui.ustawienia import karty, katalog
     ton =u.value("aplikacja/ton", "")
     try:

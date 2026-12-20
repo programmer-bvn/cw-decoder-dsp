@@ -4,165 +4,165 @@
 <context>
     <name></name>
     <message>
-        <location filename="../dekoder.py" line="61"/>
+        <location filename="../dekoder.py" line="62"/>
         <source>wejście</source>
         <translation>input</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="62"/>
+        <location filename="../dekoder.py" line="63"/>
         <source>po obróbce</source>
         <translation>processed</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="63"/>
+        <location filename="../dekoder.py" line="64"/>
         <source>oczami sieci</source>
         <translation>network&apos;s view</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="64"/>
+        <location filename="../dekoder.py" line="65"/>
         <source>P(klucz)</source>
         <translation>P(key)</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="65"/>
+        <location filename="../dekoder.py" line="66"/>
         <source>regenerat</source>
         <translation>regenerated</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="70"/>
-        <location filename="../dekoder.py" line="456"/>
+        <location filename="../dekoder.py" line="71"/>
+        <location filename="../dekoder.py" line="457"/>
         <source>(ton przestrojony na 750 Hz)</source>
         <translation>(tone shifted to 750 Hz)</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="192"/>
+        <location filename="../dekoder.py" line="194"/>
         <source>Skopiowane do schowka</source>
         <translation>Copied to clipboard</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="197"/>
+        <location filename="../dekoder.py" line="199"/>
         <source>odczyt</source>
         <translation>decoded</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="198"/>
+        <location filename="../dekoder.py" line="200"/>
         <source>Zapisz odczyt</source>
         <translation>Save decoded text</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="199"/>
+        <location filename="../dekoder.py" line="201"/>
         <source>HTML z kolorami</source>
         <translation>HTML with colours</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="199"/>
+        <location filename="../dekoder.py" line="201"/>
         <source>Zwykły tekst</source>
         <translation>Plain text</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="207"/>
+        <location filename="../dekoder.py" line="209"/>
         <source>Zapisane: {p}</source>
         <translation>Saved: {p}</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="270"/>
+        <location filename="../dekoder.py" line="272"/>
         <source>Język zmieni się po ponownym uruchomieniu programu</source>
         <translation>The language will change after restarting the program</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="306"/>
+        <location filename="../dekoder.py" line="308"/>
         <source>Nowe wejście dźwięku: {n}</source>
         <translation>New audio input: {n}</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="307"/>
+        <location filename="../dekoder.py" line="309"/>
         <source>Odłączone wejście dźwięku: {n}</source>
         <translation>Audio input disconnected: {n}</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="317"/>
+        <location filename="../dekoder.py" line="319"/>
         <source>Nagranie odtwarzane jak z radia (tempo na zakładce Odbiór)…</source>
         <translation>Recording played as if from the radio (speed on the Receive tab)…</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="350"/>
+        <location filename="../dekoder.py" line="352"/>
         <source>Wejście: {n}. Radio przez USB to zwykle „USB Audio …”. Program tylko słucha — nic do radia nie wysyła.</source>
         <translation>Input: {n}. A radio over USB is usually “USB Audio …”. The program only listens — it sends nothing to the radio.</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="135"/>
+        <location filename="../dekoder.py" line="137"/>
         <source>wersja {w}</source>
         <translation>version {w}</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="139"/>
+        <location filename="../dekoder.py" line="141"/>
         <source>Dostępna nowa wersja {nowa}</source>
         <translation>New version available: {nowa}</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="141"/>
+        <location filename="../dekoder.py" line="143"/>
         <source>Masz wersję {stara}. Kliknij — strona pobierania.</source>
         <translation>You have version {stara}. Click to open the download page.</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="308"/>
+        <location filename="../dekoder.py" line="310"/>
         <source>Demo — syntetyczne CW w kółko, bez radia</source>
         <translation>Demo — synthetic CW on a loop, no radio needed</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="344"/>
+        <location filename="../dekoder.py" line="346"/>
         <source>Program zapyta o plik; nagranie idzie przez dekoder na żywo jak dźwięk z radia, po końcu nagrania odbiór wraca do poprzedniego źródła.</source>
         <translation>The program asks for a file; the recording goes through the live decoder like sound from the radio. When it ends, reception returns to the previous source.</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="347"/>
+        <location filename="../dekoder.py" line="349"/>
         <source>Demo: nagranie wygenerowane w programie (CW 20 WPM w szumie, S/N 3 dB) leci w kółko — tak wygląda odbiór, zanim podłączysz radio.</source>
         <translation>Demo: a recording generated by the program (CW at 20 WPM in noise, S/N 3 dB) plays on a loop — this is what reception looks like before you connect a radio.</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="425"/>
+        <location filename="../dekoder.py" line="426"/>
         <source>Nagranie odtwarzane jak z radia</source>
         <translation>Recording played as if from the radio</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="427"/>
-        <location filename="../dekoder.py" line="549"/>
+        <location filename="../dekoder.py" line="428"/>
+        <location filename="../dekoder.py" line="550"/>
         <source>Dźwięk</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="427"/>
-        <location filename="../dekoder.py" line="549"/>
+        <location filename="../dekoder.py" line="428"/>
+        <location filename="../dekoder.py" line="550"/>
         <source>Wszystkie</source>
         <translation>All files</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="548"/>
+        <location filename="../dekoder.py" line="549"/>
         <source>Plik do odczytu</source>
         <translation>File to decode</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="569"/>
+        <location filename="../dekoder.py" line="570"/>
         <source>Liczę: {p}…</source>
         <translation>Decoding: {p}…</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="604"/>
+        <location filename="../dekoder.py" line="605"/>
         <source>Błąd: {b}</source>
         <translation>Error: {b}</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="617"/>
+        <location filename="../dekoder.py" line="618"/>
         <source>— zbocza P od regeneratu: rozrzut {r} ms = {ru} u, waga {w} ms ({n} zboczy)</source>
         <translation>— edges of P vs regenerated: spread {r} ms = {ru} u, weight {w} ms ({n} edges)</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="628"/>
+        <location filename="../dekoder.py" line="629"/>
         <source>{p} — {d} s nagrania, odczyt {c} s</source>
         <translation>{p} — {d} s of recording, decoded in {c} s</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="633"/>
+        <location filename="../dekoder.py" line="634"/>
         <source>grzebień: {n} okien po ~8 s, średnia pewność {p}; lewy: przesuwanie, kółko: lupa, dwuklik: koniec pliku</source>
         <translation>comb: {n} windows of ~8 s, mean confidence {p}; left: pan, wheel: zoom, double-click: end of file</translation>
     </message>
@@ -221,6 +221,41 @@
         <location filename="../raport.py" line="132"/>
         <source>Raport z Dekodera CW w załączniku ({plik}).</source>
         <translation>CW Decoder report attached ({plik}).</translation>
+    </message>
+    <message>
+        <location filename="../pas.py" line="111"/>
+        <source>Próg blokady</source>
+        <translation>Noise gate</translation>
+    </message>
+    <message>
+        <location filename="../pas.py" line="176"/>
+        <source>auto</source>
+        <translation>auto</translation>
+    </message>
+    <message>
+        <location filename="../pas.py" line="184"/>
+        <source>blokada wyłączona</source>
+        <translation>gate off</translation>
+    </message>
+    <message>
+        <location filename="../pas.py" line="184"/>
+        <source>zapas {z:+.0f} dB</source>
+        <translation>margin {z:+.0f} dB</translation>
+    </message>
+    <message>
+        <location filename="../pas.py" line="260"/>
+        <source>S-metr</source>
+        <translation>S-meter</translation>
+    </message>
+    <message>
+        <location filename="../pas.py" line="307"/>
+        <source>brak radia</source>
+        <translation>no radio</translation>
+    </message>
+    <message>
+        <location filename="../pas.py" line="332"/>
+        <source>Sugerowany RST</source>
+        <translation>Suggested RST</translation>
     </message>
 </context>
 <context>
@@ -295,7 +330,7 @@
     </message>
     <message>
         <location filename="../okno.ui" line="48"/>
-        <location filename="../okno.ui" line="704"/>
+        <location filename="../okno.ui" line="584"/>
         <source>Odbiór</source>
         <translation>Receive</translation>
     </message>
@@ -345,219 +380,187 @@
         <translation>Report a problem</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="156"/>
-        <source>ton nad szumem</source>
-        <translation>tone above noise</translation>
-    </message>
-    <message>
-        <location filename="../okno.ui" line="178"/>
-        <source>próg blokady</source>
-        <translation>squelch</translation>
-    </message>
-    <message>
-        <location filename="../okno.ui" line="198"/>
-        <source>0 dB</source>
-        <translation>0 dB</translation>
-    </message>
-    <message>
-        <location filename="../okno.ui" line="224"/>
-        <source>S-metr</source>
-        <translation>S-meter</translation>
-    </message>
-    <message>
-        <location filename="../okno.ui" line="248"/>
-        <source>raport</source>
-        <translation>report</translation>
-    </message>
-    <message>
-        <location filename="../okno.ui" line="257"/>
-        <location filename="../okno.ui" line="264"/>
-        <location filename="../okno.ui" line="271"/>
-        <source>–</source>
-        <translation>–</translation>
-    </message>
-    <message>
-        <location filename="../okno.ui" line="328"/>
+        <location filename="../okno.ui" line="208"/>
         <source>lupa</source>
         <translation>zoom</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="312"/>
+        <location filename="../okno.ui" line="192"/>
         <source>Ile czasu mieści się na ekranie (też kółko myszy na wykresie)</source>
         <translation>How much time fits on the screen (also the mouse wheel on the plot)</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="335"/>
+        <location filename="../okno.ui" line="215"/>
         <source>4 s</source>
         <translation>4 s</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="342"/>
+        <location filename="../okno.ui" line="222"/>
         <source>zbocza po regeneracji</source>
         <translation>regenerated edges</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="352"/>
+        <location filename="../okno.ui" line="232"/>
         <source>grzebień</source>
         <translation>comb</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="362"/>
+        <location filename="../okno.ui" line="242"/>
         <source>przyciągaj do linii</source>
         <translation>snap to lines</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="375"/>
+        <location filename="../okno.ui" line="255"/>
         <source>pasy ▾</source>
         <translation>strips ▾</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="372"/>
+        <location filename="../okno.ui" line="252"/>
         <source>Które pasy widać (wybór zapamiętany)</source>
         <translation>Which strips are shown (choice remembered)</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="432"/>
+        <location filename="../okno.ui" line="312"/>
         <source>A+</source>
         <translation>A+</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="429"/>
+        <location filename="../okno.ui" line="309"/>
         <source>Większa czcionka (też Ctrl + kółko)</source>
         <translation>Larger font (also Ctrl + wheel)</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="448"/>
+        <location filename="../okno.ui" line="328"/>
         <source>A−</source>
         <translation>A−</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="445"/>
+        <location filename="../okno.ui" line="325"/>
         <source>Mniejsza czcionka</source>
         <translation>Smaller font</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="464"/>
+        <location filename="../okno.ui" line="344"/>
         <source>Wyczyść</source>
         <translation>Clear</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="461"/>
+        <location filename="../okno.ui" line="341"/>
         <source>Wyczyść bufor tekstu</source>
         <translation>Clear the text buffer</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="480"/>
+        <location filename="../okno.ui" line="360"/>
         <source>Kopiuj</source>
         <translation>Copy</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="477"/>
+        <location filename="../okno.ui" line="357"/>
         <source>Do schowka: zaznaczenie, a bez zaznaczenia cały tekst</source>
         <translation>To the clipboard: the selection, or the whole text if nothing is selected</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="496"/>
+        <location filename="../okno.ui" line="376"/>
         <source>Zapisz…</source>
         <translation>Save…</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="493"/>
+        <location filename="../okno.ui" line="373"/>
         <source>Do pliku: HTML z kolorami (otwiera każda przeglądarka i Word) albo zwykły tekst</source>
         <translation>To a file: HTML with colours (opens in any browser and in Word) or plain text</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="537"/>
+        <location filename="../okno.ui" line="417"/>
         <source>Źródło</source>
         <translation>Source</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="543"/>
+        <location filename="../okno.ui" line="423"/>
         <source>Skąd dekodować — jedno źródło naraz:</source>
         <translation>What to decode — one source at a time:</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="550"/>
+        <location filename="../okno.ui" line="430"/>
         <source>Wejścia dźwiękowe komputera (radio przez USB to zwykle „USB Audio”) i nagranie odtwarzane jak z radia</source>
         <translation>Sound inputs of the computer (a radio over USB is usually “USB Audio”) and a recording played as if from the radio</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="572"/>
+        <location filename="../okno.ui" line="452"/>
         <source>Odśwież listę</source>
         <translation>Refresh list</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="569"/>
+        <location filename="../okno.ui" line="449"/>
         <source>Po podłączeniu radia albo karty USB</source>
         <translation>After connecting a radio or a USB sound card</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="605"/>
+        <location filename="../okno.ui" line="485"/>
         <source>Ustawienia</source>
         <translation>Settings</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="611"/>
+        <location filename="../okno.ui" line="491"/>
         <source>Operator</source>
         <translation>Operator</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="617"/>
+        <location filename="../okno.ui" line="497"/>
         <source>Twój znak</source>
         <translation>Your callsign</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="627"/>
+        <location filename="../okno.ui" line="507"/>
         <source>np. SQ2BVN</source>
         <translation>e.g. SQ2BVN</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="624"/>
+        <location filename="../okno.ui" line="504"/>
         <source>Twój znak — dekoder łatwiej składa go w całość (echo słownika), wpisuje się też do zgłoszeń problemów</source>
         <translation>Your callsign — the decoder puts it together more easily (dictionary echo); it also goes into problem reports</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="634"/>
+        <location filename="../okno.ui" line="514"/>
         <source>Język / Language</source>
         <translation>Język / Language</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="641"/>
+        <location filename="../okno.ui" line="521"/>
         <source>Zmiana działa po ponownym uruchomieniu programu</source>
         <translation>The change takes effect after restarting the program</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="648"/>
+        <location filename="../okno.ui" line="528"/>
         <source>Twoje imię</source>
         <translation>Your name</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="658"/>
+        <location filename="../okno.ui" line="538"/>
         <source>np. MARIUSZ</source>
         <translation>e.g. JOHN</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="655"/>
+        <location filename="../okno.ui" line="535"/>
         <source>Imię, którym przedstawiasz się w QSO — korespondenci piszą je w każdej łączności, często bez odstępu od sąsiednich słów; dekoder rozdzieli je i pokaże na zielono. Kilka wariantów oddziel spacją.</source>
         <translation>The name you give in QSOs — stations send it in every contact, often without a gap from the neighbouring words; the decoder will split it out and show it in green. Separate several variants with spaces.</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="681"/>
+        <location filename="../okno.ui" line="561"/>
         <source>Folder nagrań i ustawień</source>
         <translation>Folder for recordings and settings</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="694"/>
+        <location filename="../okno.ui" line="574"/>
         <source>Otwórz folder</source>
         <translation>Open folder</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="713"/>
+        <location filename="../okno.ui" line="593"/>
         <source>CI-V (Icom)</source>
         <translation>CI-V (Icom)</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="710"/>
+        <location filename="../okno.ui" line="590"/>
         <source>Częstotliwość, tryb i ton CW z radia — tylko odczyt, program nic do radia nie wysyła</source>
         <translation>Frequency, mode and CW pitch from the radio — read only, the program sends nothing to the radio</translation>
     </message>
@@ -572,97 +575,97 @@
         <translation>◀ Back to reception</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="398"/>
+        <location filename="../okno.ui" line="278"/>
         <source>Zatrzymuje obraz i włącza kursory A, B: czas, poziom w %, częstotliwość. Dekodowanie trwa. Drugie kliknięcie — obraz znów płynie.</source>
         <translation>Freezes the picture and turns on cursors A, B: time, level in %, frequency. Decoding goes on. Click again and the picture flows again.</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="401"/>
+        <location filename="../okno.ui" line="281"/>
         <source>Pomiar</source>
         <translation>Measure</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="579"/>
+        <location filename="../okno.ui" line="459"/>
         <source>Czyta cały zapisany plik naraz; wynik na zakładce Odbiór</source>
         <translation>Reads a whole recorded file at once; the result is on the Receive tab</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="582"/>
+        <location filename="../okno.ui" line="462"/>
         <source>Otwórz plik…</source>
         <translation>Open file…</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="722"/>
+        <location filename="../okno.ui" line="602"/>
         <source>port</source>
         <translation>port</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="736"/>
+        <location filename="../okno.ui" line="616"/>
         <source>szybkość</source>
         <translation>baud</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="744"/>
+        <location filename="../okno.ui" line="624"/>
         <source>115200</source>
         <translation>115200</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="749"/>
+        <location filename="../okno.ui" line="629"/>
         <source>19200</source>
         <translation>19200</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="754"/>
+        <location filename="../okno.ui" line="634"/>
         <source>9600</source>
         <translation>9600</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="777"/>
+        <location filename="../okno.ui" line="657"/>
         <source>Ton CW ręcznie [Hz]</source>
         <translation>CW pitch manually [Hz]</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="790"/>
+        <location filename="../okno.ui" line="670"/>
         <source>puste = szukaj sam (albo z CI-V)</source>
         <translation>empty = find it automatically (or from CI-V)</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="800"/>
+        <location filename="../okno.ui" line="680"/>
         <source>Inne</source>
         <translation>Other</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="809"/>
+        <location filename="../okno.ui" line="689"/>
         <source>Tłumienie fałszywych znaków (bramka taktu: znaki tylko tam, gdzie jest rytm telegrafii)</source>
         <translation>Suppress false characters (rhythm gate: characters only where there is a telegraphy rhythm)</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="806"/>
+        <location filename="../okno.ui" line="686"/>
         <source>Włączone: dekoder pisze tylko tam, gdzie cepstrum pokazuje takt (dołki przy u i 3u) — stała nośna, szum, mowa, AM nie mają taktu (nośna z IC-7300: 0,2 zamiast 17 znaków/min, AM: 2 zamiast 36). Cena: ok. 2 % słów, najsłabsze stacje. Wyłączone: jak w wersji 0.9.x.</source>
         <translation>On: the decoder writes only where the cepstrum shows a keying rhythm (dips at u and 3u) — a steady carrier, noise, speech and AM have none (IC-7300 carrier: 0.2 instead of 17 characters/min, AM: 2 instead of 36). Cost: about 2 % of words, the weakest stations. Off: as in version 0.9.x.</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="816"/>
+        <location filename="../okno.ui" line="696"/>
         <source>Zapisuj sesje (WAV i tekst) w podfolderze „sesje”</source>
         <translation>Save sessions (WAV and text) in the “sesje” subfolder</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="823"/>
+        <location filename="../okno.ui" line="703"/>
         <source>Przy starcie sprawdzaj, czy jest nowsza wersja</source>
         <translation>Check for a newer version at start</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="832"/>
+        <location filename="../okno.ui" line="712"/>
         <source>Słownik osobisty: slownik_osobisty.txt w folderze nagrań — znaki i słowa, które dekoder ma rozpoznawać w całości</source>
         <translation>Personal dictionary: slownik_osobisty.txt in the recordings folder — callsigns and words the decoder should recognise as a whole</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="848"/>
+        <location filename="../okno.ui" line="728"/>
         <source>Edytuj słownik</source>
         <translation>Edit dictionary</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="860"/>
+        <location filename="../okno.ui" line="740"/>
         <source>Zmiany zapisują się od razu w pliku ustawienia.ini w folderze nagrań.</source>
         <translation>Changes are saved immediately to ustawienia.ini in the recordings folder.</translation>
     </message>

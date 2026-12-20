@@ -157,16 +157,20 @@ Przy pierwszym uruchomieniu zajrzyj do dwóch ostatnich.</p>
       Odbiór w tym czasie trwa; <b class="przycisk">◀ Wróć do odbioru</b> pokazuje go z powrotem.</td></tr>
   <tr><td>tempo</td><td>Szybkość odtwarzania nagrania „jak z radia”: 1× jak na żywo, 2×, 4×, max.</td></tr>
   <tr><td>Zgłoś problem</td><td>Raport do autora, gdy program źle czyta (punkt 6).</td></tr>
-  <tr><td>ton nad szumem</td><td>Zielony pasek: jak mocno stacja wystaje ponad szum.</td></tr>
-  <tr><td>próg blokady</td><td>Gdy w przerwach pojawiają się same E, I, T (szum czytany jako kropki) — przesuń w prawo
-      (przy silnej stacji 15–20 dB). Przy słabej stacji trzymaj nisko (0 dB = wyłączona).</td></tr>
-  <tr><td>S-metr</td><td>Siła sygnału z S-metra radia, np. „S7 (−85 dBm)”. Działa przy połączeniu CI-V (Icom);
-      bez niego pole podpowiada, gdzie je włączyć.</td></tr>
-  <tr><td>raport</td><td>Sugerowany RST, liczony z ostatnich ok. 25 znaków stacji (zmienia się razem z warunkami).
+  <tr><td>Próg blokady</td><td>Lewy panel. Niebieskie widmo: jak mocno sygnały w filtrze wystają ponad szum
+      (dół = szum, góra = 40 dB nad nim). Złota kropka i trójkąt — odbierana stacja, tyle dB nad szumem, ile
+      mierzy dekoder. <b style="color:#e8413a">Czerwona kreska</b> to próg: chwyć kulkę myszą i przesuń;
+      nowy próg działa po puszczeniu przycisku. Gdy w przerwach pojawiają się same E, I, T (szum czytany jako
+      kropki), podnieś kreskę — ale poniżej złotej kropki, inaczej stacja zostanie zablokowana
+      („zapas” na minusie). Przy słabej stacji trzymaj kreskę na dole (0 % = blokada wyłączona).</td></tr>
+  <tr><td>S-metr</td><td>Środkowy panel: wskazówka pokazuje to, co podaje radio przez CI-V (Icom), np. S9+10.
+      Bez połączenia z radiem tarcza jest szara, wskazówka stoi na S1, a napis w rogu podpowiada, czego brakuje.</td></tr>
+  <tr><td>Sugerowany RST</td><td>Prawy panel, liczony z ostatnich ok. 25 znaków stacji (zmienia się razem z warunkami).
       <b>R</b> — z pewności dekodera: im bardziej sygnał odbiega od idealnego, tym niżej.
-      <b>S</b> — z S-metra (bez CI-V kreska). <b>T</b> — z tętnienia zasilania nadajnika (modulacja 50/100 Hz):
+      <b>S</b> — z S-metra radia. <b>T</b> — z tętnienia zasilania nadajnika (modulacja 50/100 Hz):
       do 5 % T9, 10 % T8, 15 % T7, 25 % T6, 40 % T5, 60 % T4, więcej T3; przerwy w nadawaniu (zasilanie bez
-      prostowania) T1–T2. „?” — szum za duży, żeby tętnienie zmierzyć. To podpowiedź, raport daje operator.</td></tr>
+      prostowania) T1–T2. „?” — szum za duży, żeby tętnienie zmierzyć. Bez S z radia pola są szare.
+      Najechanie myszą pokazuje, skąd wzięły się R i T. To podpowiedź, raport daje operator.</td></tr>
   <tr><td>Pasy z sygnałem</td><td>Ta sama chwila na wszystkich pasach, najnowsze z prawej:
       <b>wejście</b> — dźwięk z radia, w kolorach jak wodospad radia: szum w filtrze zielono-żółty,
       stacja czerwona, wszystko poza filtrem ciemne (gdy w filtrze jest sam szum, stacji tam nie ma); <b>po obróbce</b> — po oczyszczeniu, odbierana stacja przestrojona na 750 Hz;
@@ -234,7 +238,7 @@ wersja, to samo pole pokazuje czerwony napis:</p>
   <tr><td>Nie pojawiają się żadne litery</td><td>Inne wejście na zakładce Źródło albo za cicho — podgłośnij radio
       lub wyjście audio. Na pasie <i>wejście</i> musi być widać sygnał.</td></tr>
   <tr><td>Dużo pojedynczych E, I, T</td><td>Szum albo rozmowa w pokoju (mikrofon) czytane jako kropki —
-      przesuń w prawo suwak „próg blokady”.</td></tr>
+      podnieś czerwoną kreskę progu blokady (punkt 4).</td></tr>
   <tr><td>Zła stacja</td><td>Dostrój radio tak, żeby odbierana stacja była jedyna albo najmocniejsza;
       wpisz ton CW w ustawieniach.</td></tr>
   <tr><td>Program się nie uruchamia</td><td>Przyślij plik <b>Dokumenty\DekoderCW\dziennik.txt</b> na

@@ -74,6 +74,9 @@ class NadawcaWidoku:
                 if i0 >= 0 and i1 <= ob.shape[0]:
                     out["siec"] = _u8(ob[i0:i1])
             self.j = j1
+        an = getattr(d, "analiza", None)                       # ton śledzony przez dekoder (mini-widmo pasa)
+        if an and np.isfinite(an[0]):
+            out["ton_hz"] = float(an[0])
         if d.hist.size:
             k = min(d.hist.size, int(7.0 / Z.HOP_ZBOCZA * C.SR))   # PRZELICZ_S dekodera
             out["p"] = (d.h0 + d.hist.size - k, d.hist[-k:].copy())     # surowe P sieci

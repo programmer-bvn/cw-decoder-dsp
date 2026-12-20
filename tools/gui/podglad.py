@@ -17,33 +17,12 @@ from pathlib import Path
 
 import numpy as np
 from PySide6.QtCore import QFile, QTimer, Qt
-from PySide6.QtGui import QColor, QPainter
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import QApplication, QFrame, QVBoxLayout, QWidget
 
 from tools.gui.widok_sygnalu import KOLUMNA_S, WidokSygnalu  # noqa: E402
 
 UI = Path(__file__).with_name("okno.ui")
-
-
-class Pasek(QWidget):
-    """Poziomy wskaźnik 0..1 (miernik tonu, S-metr) z płynnym dojściem do wartości."""
-
-    def __init__(self, kolor: str):
-        super().__init__()
-        self.kolor, self.cel, self.v = QColor(kolor), 0.0, 0.0
-
-    def ustaw(self, v: float) -> None:
-        self.cel = float(np.clip(v, 0, 1))
-
-    def krok(self) -> None:
-        self.v += 0.25 * (self.cel - self.v)       # wskazówka dochodzi, nie skacze
-        self.update()
-
-    def paintEvent(self, _):
-        p = QPainter(self)
-        p.fillRect(self.rect(), QColor("#22262b"))
-        p.fillRect(0, 0, int(self.width() * self.v), self.height(), self.kolor)
 
 
 def polacz_lupe(okno, widok: WidokSygnalu) -> None:
@@ -145,8 +124,8 @@ def main() -> None:
         ("oczami sieci", "obraz", 32, 2, {"hz": hz_mel, "db": db}),
         ("P(klucz)", "przebieg", 0, 1)]))
     widok.opis = "atrapa · u 60 ms · 20 WPM"
-    ton = wstaw(okno, "ramkaMiernikTonu", Pasek("#4caf50"))
-    sm = wstaw(okno, "ramkaSmetr", Pasek("#e0b050"))
+    from tools.gui.pas import Pas, _widmo_demo
+    pas = wstaw(okno, "ramkaPas", Pas())
     tekst = okno.findChild(QWidget, "txtOdczyt")
     polacz_lupe(okno, widok)
     rng = np.random.default_rng(0)
@@ -174,8 +153,10 @@ def main() -> None:
             tt = np.r_[tt, tt + okres]
             ze(tt[(tt >= t0) & (tt < t1)])
         t = j0 // KOL
-        ton.ustaw(0.55 + 0.25 * np.sin(t / 40)); sm.ustaw(0.5 + 0.2 * np.sin(t / 70))
-        ton.krok(); sm.krok()
+        nad = 20 + 6 * np.sin(t / 40)
+        pas.prog.ustaw_widmo(_widmo_demo(rng, nad), 50); pas.prog.nad_db = nad
+        pas.smetr.sm = {"dbm": -79 + 12 * np.sin(t / 70), "s": "S8", "mhz": 7.03}
+        pas.rst.rst = {"R": 5, "S": 8, "T": 9}
         if t % 25 == 0:
             tekst.insertPlainText((zdanie + "   ")[(t // 25) % (len(zdanie) + 3)])
         if widok.na_zywo:

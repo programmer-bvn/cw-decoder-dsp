@@ -23,14 +23,15 @@ from PySide6.QtCore import QEvent, QFile, QObject, Qt, QUrl, Signal
 from PySide6.QtGui import QDesktopServices, QIcon
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QComboBox, QFileDialog, QLabel,
-                               QLineEdit, QListWidget, QListWidgetItem, QMenu, QSlider,
+                               QLineEdit, QListWidget, QListWidgetItem, QMenu,
                                QStatusBar, QTabWidget, QTextEdit, QToolButton, QWidget)
 
 from dsp import config as C
 from tools.gui.analiza import WEJ_ZAKRES_DB, _prazki, hz_mel
 from tools.gui import jezyk
 from tools.gui.jezyk import tr
-from tools.gui.odbior import MiernikTonu, Odbior, SMetrWidok, cfg_karty
+from tools.gui.odbior import Odbior, cfg_karty
+from tools.gui.pas import Pas
 from tools.gui.podglad import UI, polacz_lupe, wstaw
 from tools.gui.ustawienia import katalog, karty, porty_com, ustawienia
 from tools.gui.widok_sygnalu import WidokSygnalu
@@ -75,8 +76,9 @@ class Dekoder:
         self.pasek = self.okno.findChild(QStatusBar, "pasekStanu")
         self.btn = self.okno.findChild(QAbstractButton, "btnOtworz")
         self.btn.clicked.connect(self.wybierz)
-        self.miernik = wstaw(self.okno, "ramkaMiernikTonu", MiernikTonu())
-        self.smetr = wstaw(self.okno, "ramkaSmetr", SMetrWidok())
+        # pas pod oknem (0.10.2, wizja operatora 20.12): próg na widmie, S-metr zegar, RST
+        self.pas = wstaw(self.okno, "ramkaPas", Pas())
+        self.smetr = self.pas.smetr
         self.odbior = Odbior(self)
         self._pasek_tekstu()
         self._zakladka_ustawien()
@@ -397,19 +399,18 @@ class Dekoder:
         QApplication.instance().installNativeEventFilter(self._filtr_urzadzen[0])
 
     def _prog_blokady(self):
-        """Suwak blokady szumów -> wspólna wartość z procesem dekodera; zapamiętany."""
-        u, o = ustawienia(), self.okno
-        sld, lbl = o.findChild(QSlider, "sldProg"), o.findChild(QLabel, "lblProgWartosc")
+        """Kreska progu na widmie -> wspólna wartość z procesem dekodera; zapamiętana.
+        Operator ciągnie liniowo w %, do dekodera idą dB dopiero po puszczeniu
+        myszy (decyzja 20.12) — pas.ProgNaWidmie.progZmieniony."""
+        u = ustawienia()
 
-        def zmiana(v):
-            self.odbior.prog.value = float(v)
-            lbl.setText(f"{v} dB")
-            u.setValue("okno/prog_blokady", v)
-            self.miernik.prog = float(v)
-            self.miernik.update()
-        sld.valueChanged.connect(zmiana)
-        sld.setValue(int(u.value("okno/prog_blokady", 0)))
-        zmiana(sld.value())
+        def zmiana(db: float):
+            self.odbior.prog.value = float(db)
+            u.setValue("okno/prog_blokady", float(db))
+        self.pas.prog.progZmieniony.connect(zmiana)
+        db = float(u.value("okno/prog_blokady", 0.0))
+        self.pas.prog.ustaw_prog_db(db)
+        zmiana(db)
 
     def polacz(self, n: str | None = None, plik: str | None = None):
         """Dekoder na źródło n (pozycja listy). Poprzedni odbiór się kończy,
