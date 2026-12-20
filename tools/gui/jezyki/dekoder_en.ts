@@ -248,12 +248,12 @@
         <translation>S-meter</translation>
     </message>
     <message>
-        <location filename="../pas.py" line="327"/>
+        <location filename="../pas.py" line="330"/>
         <source>brak radia</source>
         <translation>no radio</translation>
     </message>
     <message>
-        <location filename="../pas.py" line="351"/>
+        <location filename="../pas.py" line="354"/>
         <source>Sugerowany RST</source>
         <translation>Suggested RST</translation>
     </message>
