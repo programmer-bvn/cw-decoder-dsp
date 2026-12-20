@@ -233,27 +233,27 @@
         <translation>auto</translation>
     </message>
     <message>
-        <location filename="../pas.py" line="188"/>
+        <location filename="../pas.py" line="190"/>
         <source>blokada wyłączona</source>
         <translation>gate off</translation>
     </message>
     <message>
-        <location filename="../pas.py" line="188"/>
+        <location filename="../pas.py" line="190"/>
         <source>zapas {z:+.0f} dB</source>
         <translation>margin {z:+.0f} dB</translation>
     </message>
     <message>
-        <location filename="../pas.py" line="271"/>
+        <location filename="../pas.py" line="273"/>
         <source>S-metr</source>
         <translation>S-meter</translation>
     </message>
     <message>
-        <location filename="../pas.py" line="337"/>
+        <location filename="../pas.py" line="339"/>
         <source>brak radia</source>
         <translation>no radio</translation>
     </message>
     <message>
-        <location filename="../pas.py" line="361"/>
+        <location filename="../pas.py" line="363"/>
         <source>Sugerowany RST</source>
         <translation>Suggested RST</translation>
     </message>
