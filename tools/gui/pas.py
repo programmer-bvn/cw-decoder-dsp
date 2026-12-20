@@ -239,6 +239,11 @@ class SMetrZegar(QWidget):
     def _cel(self) -> float:
         if not self.sm:
             return 0.0
+        if self.sm.get("s_radia"):                 # skala radia (smetr.s_radia), nie dBm
+            sr = self.sm["s_radia"][0]
+            if sr <= 9:
+                return float(np.clip((sr - 1) / 8, 0.0, 1.0) * DZIAL_S9)
+            return float(np.clip(DZIAL_S9 + (sr - 9) * 6 / 60 * (1 - DZIAL_S9), DZIAL_S9, 1.0))
         s9 = -93.0 if (self.sm.get("mhz") or 0) > 30 else S9_DBM_HF
         p = float(self.sm["dbm"])
         if p <= s9:
@@ -304,7 +309,8 @@ class SMetrZegar(QWidget):
 
         q.setFont(QFont(self.font().family(), 8))
         q.setPen(NAPIS if jest else NAPIS_SZARY)
-        opis = self.sm.get("s", "") if jest else (self.opis or tr("brak radia"))
+        opis = ((self.sm["s_radia"][1] if self.sm.get("s_radia") else self.sm.get("s", "")) if jest
+                else (self.opis or tr("brak radia")))
         opis = q.fontMetrics().elidedText(opis, Qt.ElideRight, int(r.width() * 0.7))
         q.drawText(QRectF(self.rect()).adjusted(10, 5, -10, 0), Qt.AlignRight | Qt.AlignTop, opis)
 

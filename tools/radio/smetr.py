@@ -79,6 +79,19 @@ def opis(civ: float, pamp: int | None, att_db: int = 0, adres: int = ADRES_IC730
     return f"{z}{s_z_dbm(p, mhz)} ({z}{p:.0f} dBm)"
 
 
+def s_radia(civ: float) -> tuple[float, str]:
+    """Wskazanie z ekranu radia, nie dBm: skala z opisu CI-V (0 = S0, 120 = S9,
+    241 = S9+60). 20.12 operator na 0.10.2: radio S1, zegar S7 — zegar szedł
+    z dBm po kalibracji, a ta przy słabym sygnale daje tylko granicę
+    (bez P.AMP „≤S7 (≤−87 dBm)”, IC-7300 poniżej S9 zaniża). Wizja pasa: zegar
+    pokazuje to, co radio. -> (położenie w S, 9 + dB/6 powyżej S9; napis)."""
+    if civ <= 120:
+        s = civ / 120 * 9
+        return s, f"S{int(round(s))}"
+    db = (civ - 120) / 121 * 60
+    return 9 + db / 6, f"S9+{int(round(db))}"
+
+
 def _bcd(b: bytes) -> int:
     v = 0
     for x in b:
@@ -159,7 +172,8 @@ class SMetr:
                     p, jak = dbm(civ, self._pamp, self._att, adres)
                     self.stan = {"civ": civ, "pamp": self._pamp, "att_db": self._att, "mhz": self._mhz,
                                  "dbm": round(p, 1), "skad": jak,
-                                 "s": opis(civ, self._pamp, self._att, adres, self._mhz)}
+                                 "s": opis(civ, self._pamp, self._att, adres, self._mhz),
+                                 "s_radia": s_radia(civ)}
                     self.blad = None
                     n += 1
             except Exception as e:                   # CI-V nie może zatrzymać odbioru

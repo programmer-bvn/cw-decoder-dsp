@@ -6065,3 +6065,17 @@ Sprawdzone w oknie ze źródeł na LZ1ZF (11:14): próg 0 % — tekst jak w 0.10
 28 E TU LZ1ZF CQ LZ1ZF LT”. Bez CI-V zegar i RST szare (tak chciał
 operator: RST tylko z S z radia). Z radiem przez CI-V — nie sprawdzone,
 czeka na operatora.
+
+
+## S-metr zegar pokazywał S7 przy S1 na radiu (0.10.2, 20.12)
+
+Objaw: operator po instalacji 0.10.2 — radio S1, zegar S7. Przyczyna: zegar
+szedł z dBm po kalibracji IC-7300MK2 (tools/radio/smetr.dbm), a przy słabym
+sygnale kalibracja daje tylko granicę z najniższego zmierzonego punktu:
+bez P.AMP każde CI-V poniżej ~55 to „≤S7 (≤−87 dBm)” (AMP1 ≤S5, AMP2 ≤S4).
+Stary pasek miał ten sam napis, ale wskazówka zrobiła z granicy wartość.
+Co pomogło: `smetr.s_radia(civ)` — skala z opisu CI-V (0 = S0, 120 = S9,
+241 = S9+60), czyli to, co na ekranie radia; z niej zegar i S w sugerowanym
+RST (wizja pasa: „radio podaje S9, wskazówka staje na S9”). dBm po
+kalibracji zostają w zapisie sesji i raporcie. Sprawdzone rysunkiem dla
+CI-V 13/67/120/180/241 -> S1/S5/S9/S9+30/S9+60; z radiem — u operatora.

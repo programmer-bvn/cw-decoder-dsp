@@ -240,7 +240,9 @@ class Odbior(QObject):
         sm = self.smetr.stan if self.smetr is not None else None
         s = None
         if sm:
-            g = re.search(r"S(\d)", sm["s"])
+            # S jak na ekranie radia (smetr.s_radia), nie z dBm po kalibracji —
+            # 20.12: radio S1, raport dawał S7 (granica kalibracji bez P.AMP)
+            g = re.search(r"S(\d)", sm["s_radia"][1] if sm.get("s_radia") else sm["s"])
             s = max(1, int(g.group(1))) if g else None
         d.pas.rst.rst = {"R": rst.get("r"), "S": s, "T": rst.get("t")}
         czesci = []
