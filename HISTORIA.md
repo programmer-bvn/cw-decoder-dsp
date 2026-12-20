@@ -6140,3 +6140,21 @@ Rozmowa z operatorem: pochodna jednostki nie nadaje się do skoku tempa
 (makro w programie zawodów: 5NN/TU szybciej); skok = tempo stałe w kawałkach,
 a to robi już Viterbi (dwa tempa, zmiana na PL z karą 4). Pomysł na później:
 czynnik wstawek zapamiętany per znak wywoławczy (makro stacji jest stałe).
+
+## Tolerancja jednostki: jak daleko od dobrego tempa dekoder jeszcze czyta (20.12)
+
+Pytanie operatora: czy zrobić bank pasm prędkości (jak szereg E rezystorów)
+i dać Viterbiemu wybór. Najpierw tolerancja: jednostka wyroczni w oknie 20 s
+razy f, zbiór testowy, 467 okien (`tools/tolerancja_jednostki.py`, krok 4 %).
+
+Słowa względem jednostki wyroczni: f 0,92 → 96,5 %, 0,89–0,79 → ok. 91 %,
+0,70 → 83 %, 0,62 → 55 %; w górę 1,17 → 96 %, 1,32 → 95 %, 1,43 → 92 %,
+1,55 → 82 %, 1,68 → 63 %. Pasmo 90 %: ok. 0,77–1,46.
+
+Krzywa jest niesymetryczna: za długą jednostkę dekoder znosi lepiej.
+Hipoteza: ratują ją stany szybkie ×0,7 (1/0,7 = 1,43 — tam kończy się
+półka). W dół takiego pasma nie ma, stąd ostrzejszy spadek.
+Wniosek do sprawdzenia: nie pięć pasm, tylko lustro stanów szybkich —
+pasmo wolne ×1,4; razem trzy pasma 0,7 / 1 / 1,4 pokrywają ok. 0,55–2.
+Sumy słów są zawyżone (okno oceniane wobec prawdy całego pliku);
+porównywać tylko kształt.
