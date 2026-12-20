@@ -6257,3 +6257,88 @@ kopiuje dokładnie rytm naszej: to boczne prążki NASZEGO kluczowania, nie
 obca stacja; znacznik QRN odpala na zboczach naszej silnej stacji (trzaski
 klucza). Do zrobienia: atom zsynchronizowany z naszym i słabszy = nasze
 pasmo boczne; QRN tylko poza zboczami naszego.
+
+## Macierz QRM, blokada przeskoku tonu, pętla na dwóch sąsiadach (21.12, kolejka pkt 14/17)
+
+**Macierz prymitywów QRM (pomysł operatora).** `tools/macierz_qrm.py`:
+nagrania kluczownika (17 WPM), szum z banku, S/N 10 dB, ton z radia =
+ton docelowej; sąsiad z lewej / z prawej / z obu stron / z obu bez naszej
+x df x poziom sąsiada. 12 nagrań, 98 słów „tylko naszej" = 100 %:
+
+```
+
+tylko nasza razem: 98 słów (= 100 %)
+
+L: procent słów naszej
+   df\poz    -10 dB    +0 dB    +6 dB   +12 dB
+     10 Hz       81%       0%      19%      19%
+     20 Hz      100%      99%      84%      20%
+     30 Hz      100%     100%     100%      88%
+     50 Hz      100%     100%     100%     100%
+     80 Hz      100%     100%     100%     100%
+    150 Hz      100%     100%     100%     100%
+
+P: procent słów naszej
+   df\poz    -10 dB    +0 dB    +6 dB   +12 dB
+     10 Hz       83%       3%      16%      13%
+     20 Hz      100%     100%     100%      48%
+     30 Hz      100%     100%     100%      93%
+     50 Hz      100%     100%     100%     100%
+     80 Hz      100%     100%     100%     100%
+    150 Hz      100%     100%     100%     100%
+
+LP: procent słów naszej
+   df\poz    -10 dB    +0 dB    +6 dB   +12 dB
+     10 Hz       15%       0%       2%      16%
+     20 Hz      100%      29%      24%      21%
+     30 Hz      100%     100%      98%      21%
+     50 Hz      100%     100%     100%      22%
+     80 Hz      100%     100%     100%     100%
+    150 Hz      100%     100%     100%     100%
+
+LP-: znaki/min bez naszej (halucynacje)
+   df\poz    -10 dB    +0 dB    +6 dB   +12 dB
+     10 Hz      62.0     64.0     64.0     64.9
+     20 Hz      63.8     63.8     64.5     64.2
+     30 Hz      58.2     63.9     63.9     64.2
+     50 Hz      61.4     63.9     63.9     64.1
+     80 Hz      56.4     64.1     64.4     64.4
+    150 Hz      53.8     64.2     64.2     64.2
+```
+
+- Jeden sąsiad: granica ok. 20 Hz przy równym poziomie, 30 Hz przy +12 dB.
+  Fizyczna granica df*u ~ 1 dla 17 WPM (u ok. 70 ms) to ok. 14 Hz —
+  sieć jest blisko niej.
+- Sąsiedzi z obu stron: +12 dB zabiera słowa nawet przy 50 Hz (22 %), choć
+  jeden taki sąsiad nic nie psuje.
+- Bez naszej stacji dekoder czyta sąsiadów (ok. 64 zn/min) nawet 150 Hz
+  obok — tekst obcej stacji w QSO operatora.
+
+**Przyczyna „obie strony, 50 Hz, +12 dB" (pkt 17, do zrobienia).** Diagnoza
+na 4 przypadkach: kasowanie obcych, obcinanie poziomu — bez znaczenia (te
+same słowa); pętla tonu w 96-100 % czasu siedzi na DOLNYM sąsiedzie mimo
+tonu z radia. Hipoteza: test wybitności przy tonie radia (`KL_RADIO_WYBITNOSC_DB`
+8 dB ponad pierścień 15-40 Hz, cichsza strona) — przy dwóch silnych sąsiadach
+ich pasma boczne zapełniają pierścień z obu stron, nasza „nie wystaje",
+pętla bierze najgłośniejszą. Poprawka ostrożnie: ten próg chroni przed
+szumem na tonie radia (HISTORIA, szum przy 760 Hz 4,2 dB); mierzyć test_tonu
++ macierz.
+
+**Blokada przeskoku tonu 60 Hz (decyzja operatora: sprawdzić).** Z tonem
+z radia pętla nie odchodzi dalej niż 60 Hz — dalej trzyma ton radia (słucha
+ciszy). W nagraniach testowych z tonem z radia nasza stacja nie odchodzi od
+niego dalej niż 22 Hz (p95), zgłoszenia SQ2MMX tonu z radia nie mają.
+Wynik: zbiór testowy 1387/1293 = program, kamera 59/21/26 = program,
+macierz bez zmian, a bez naszej stacji: sąsiedzi 80 Hz 0-6 zn/min, 150 Hz
+0-1 (było ok. 64). Kandydat do programu bez kosztów (dsp/tune.track_tone).
+
+**Atomy v2 (pkt 16).** Odrzucone atomy > 12 dB słabsze od naszej w tej samej
+ramce i QRN w +-2 ramki od zbocza naszej. Pas „QRM wyżej" w radio1 został —
+to nie pasmo boczne, tylko intermodulacja: nasza 845, sąsiad 789 Hz,
+nagranie przesterowane (mikrofon) -> 2*845-789 = 901 Hz, dokładnie tam
+i tylko gdy obie nadają. Rozkład na atomy sam pokazał zniekształcenie toru.
+
+**Pkt 8 (CUSUM)** — wykrywanie punktu zmiany jest w wibrografie (prostokąt
+na 5NN widać), użycie do prostowania czasu szkodzi (wpis wyżej): zamknięty.
+**Pkt 13 (czynnik wstawek dla znaku)** — nie do zmierzenia na zbiorze
+testowym; czeka na nagrania zawodów z wieloma QSO tej samej stacji.
