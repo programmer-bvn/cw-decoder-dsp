@@ -2,9 +2,10 @@
 
 Zakładki: „Odbiór" (widok sygnału, tekst), „Źródło" (skąd dekodować — jedno
 naraz: wejście dźwiękowe albo nagranie odtwarzane jak z radia), „Ustawienia"
-(CI-V, ton, zapis sesji). „Słuchaj" — dekoder na żywo (tools/gui/odbior.py,
-ten sam co w aplikacji 0.9.x, w osobnym procesie). „Otwórz plik…" — cały
-plik naraz (tools/gui/analiza.py): widok od początku, tekst do skopiowania
+(CI-V, ton, zapis sesji). Dekoder na żywo (tools/gui/odbior.py, ten sam co
+w aplikacji 0.9.x, w osobnym procesie) działa od startu bez przerwy — demo
+albo wejście z ustawienia.ini (operator 18.12). „Otwórz plik…" — cały plik
+naraz (tools/gui/analiza.py), odbiór w tle trwa; tekst do skopiowania
 (dla SN2HQ: WAV z zawodów -> tekst).
 
     python -m tools.gui.dekoder [PLIK.wav]
@@ -26,7 +27,7 @@ from PySide6.QtWidgets import (QAbstractButton, QApplication, QComboBox, QFileDi
                                QStatusBar, QTabWidget, QTextEdit, QToolButton, QWidget)
 
 from dsp import config as C
-from tools.gui.analiza import _prazki, hz_mel
+from tools.gui.analiza import WEJ_ZAKRES_DB, _prazki, hz_mel
 from tools.gui import jezyk
 from tools.gui.jezyk import tr
 from tools.gui.odbior import MiernikTonu, Odbior, SMetrWidok, cfg_karty
@@ -42,18 +43,30 @@ class _Most(QObject):
 
 
 class Dekoder:
-    def __init__(self):
+    def __init__(self, auto: bool = True):
+        """auto: od razu odbiór ze źródła z ustawienia.ini i powrót do niego po
+        nagraniu „jak z radia”; --proba wyłącza (czyta tylko swoje nagranie)."""
+        self.auto = auto
+        self.gotowy = False                      # źródło łączy się dopiero po zbudowaniu okna
+        self.karta_odbioru = None                # źródło, z którym dekoder połączony
+        self.poprzednie = None                   # źródło sprzed nagrania „jak z radia”
         f = QFile(str(UI)); f.open(QFile.ReadOnly)
         self.okno = QUiLoader().load(f); f.close()
         db = (C.DB_MIN, C.DB_MAX)
         hz = _prazki()[2]
         # nazwy pasów to klucze (kod, ustawienia.ini), etykiety w języku okna
-        self.widok = wstaw(self.okno, "ramkaWidokSygnalu", WidokSygnalu([
-            ("wejście", "obraz", hz.size, 3, {"hz": hz, "db": db, "etykieta": tr("wejście")}),
+        pasy = ([
+            # skala od tła (analiza.skala_wejscia): góra = WEJ_ZAKRES_DB ponad dół skali
+            ("wejście", "obraz", hz.size, 3, {"hz": hz, "db": (0.0, WEJ_ZAKRES_DB),
+                                                "etykieta": tr("wejście")}),
             ("po obróbce", "obraz", hz.size, 3, {"hz": hz, "db": db, "etykieta": tr("po obróbce")}),
             ("oczami sieci", "obraz", C.N_MELS, 2, {"hz": hz_mel(), "db": db, "etykieta": tr("oczami sieci")}),
             ("P(klucz)", "przebieg", 0, 1, {"etykieta": tr("P(klucz)")}),
-            ("regenerat", "przebieg", 0, 1, {"kolor": "#7cf0a0", "odchylki": True, "etykieta": tr("regenerat")})]))
+            ("regenerat", "przebieg", 0, 1, {"kolor": "#7cf0a0", "odchylki": True, "etykieta": tr("regenerat")})])
+        self.widok = wstaw(self.okno, "ramkaWidokSygnalu", WidokSygnalu(pasy))
+        # niewidoczny bliźniak: plik na ekranie, a tu dalej zbiera się obraz
+        # odbioru (operator 18.12: dekodujemy zawsze; po pliku powrót bez dziury)
+        self.cien = WidokSygnalu(pasy)
         self.widok._po_nazwie["po obróbce"].opis = tr("(ton przestrojony na 750 Hz)")
         polacz_lupe(self.okno, self.widok)
         self._menu_pasow()
@@ -75,35 +88,57 @@ class Dekoder:
         self.most = _Most()
         self.most.gotowe.connect(self.pokaz)
         self._wersja()
+        self._zegar()
         self.siec = None
         self.zrodlo = None                       # ostatni plik: podpowiedź nazwy przy zapisie
-        self.stan.setText(tr("Słuchaj — odbiór na żywo; Otwórz plik — cały plik naraz"))
+        self.stan.setText("")
+        self.gotowy = True
+        if auto:
+            self._wypelnij()                     # zaznacza źródło z ini i od razu je słucha
+
+    def _zegar(self):
+        """Zegar komputera na formularzu (operator 19.12): nagranie kamerą ekranu
+        i radia obok — godzina w kadrze zgrywa film z plikiem sesji
+        (sesja_RRRRMMDD_GGMMSS.wav) bez szukania zegara Windows w rogu ekranu."""
+        from PySide6.QtCore import QTimer
+        lbl = self.okno.findChild(QLabel, "lblZegar")
+        lbl.setStyleSheet("QLabel#lblZegar { font-family: Consolas, monospace; font-size: 12pt; "
+                          "font-weight: bold; color: #303438; border: 1px solid #b8bcc2; "
+                          "border-radius: 4px; padding: 2px 8px; background: #f2f3f5; }")
+        t = QTimer(self.okno)
+
+        def tik():
+            lbl.setText(time.strftime("%H:%M:%S"))
+            t.start(1000 - int(time.time() * 1000) % 1000 + 5)   # równo z sekundą, bez dryfu
+        t.setSingleShot(True)
+        t.timeout.connect(tik)
+        tik()
 
     def _wersja(self):
-        """Numer wersji przy przyciskach (link do wydań) i — gdy włączone
-        w Ustawieniach — pytanie GitHuba o nowszą w tle. Nowsza: czerwone pole
-        nad zakładkami (operator 13.12: „żeby to widział”), z przyciskiem
-        do pobrania. Sprawdzanie jak w 0.9.x (aplikacja.sprawdz_wersje:
+        """Pole z numerem wersji przy zakładkach (link do wydań) i — gdy włączone
+        w Ustawieniach — pytanie GitHuba o nowszą w tle. Nowsza: to samo pole
+        czerwonymi grubymi literami „Dostępna nowa wersja” (operator 18.12,
+        zamiast czerwonego paska nad zakładkami z 13.12 — mniej krzykliwie,
+        a wciąż widać). Sprawdzanie jak w 0.9.x (aplikacja.sprawdz_wersje:
         latest.json z wydania — licznik pobrań mówi, ile razy program ruszał)."""
         import os
         from tools.aplikacja import REPO, WERSJA_APLIKACJI, sprawdz_wersje
-        o = self.okno
-        lbl = o.findChild(QLabel, "lblWersja")
-        lbl.setText(f'<a href="https://github.com/{REPO}/releases" style="color:#8a9099; '
-                    f'text-decoration:none">{tr("wersja {w}").format(w=WERSJA_APLIKACJI)}</a>')
+        lbl = self.okno.findChild(QLabel, "lblWersja")
         lbl.setOpenExternalLinks(True)
-        ramka = o.findChild(QWidget, "ramkaNowaWersja")
-        o.findChild(QAbstractButton, "btnNowaWersjaPozniej").clicked.connect(ramka.hide)
-        self._adres_wersji = f"https://github.com/{REPO}/releases"
-        o.findChild(QAbstractButton, "btnPobierz").clicked.connect(
-            lambda: QDesktopServices.openUrl(QUrl(self._adres_wersji)))
+        pole = ("QLabel#lblWersja {{ border: 1px solid {r}; border-radius: 4px; padding: 3px 10px; "
+                "background: {t}; }}")
+
+        def ustaw(tekst: str, adres: str, kolor: str, ramka: str, tlo: str, gruby: bool):
+            lbl.setStyleSheet(pole.format(r=ramka, t=tlo))
+            lbl.setText(f'<a href="{adres}" style="color:{kolor}; text-decoration:none; '
+                        f'font-weight:{"bold" if gruby else "normal"}">{tekst}</a>')
+        ustaw(tr("wersja {w}").format(w=WERSJA_APLIKACJI), f"https://github.com/{REPO}/releases",
+              "#5a6068", "#b8bcc2", "#f2f3f5", False)
 
         def pokaz(nowa: str, adres: str):
-            self._adres_wersji = adres or self._adres_wersji
-            o.findChild(QLabel, "lblNowaWersja").setText(
-                tr("<b>Jest nowa wersja programu: {nowa}</b> &nbsp;(masz {stara})").format(
-                    nowa=nowa, stara=WERSJA_APLIKACJI))
-            ramka.show()
+            ustaw(tr("Dostępna nowa wersja {nowa}").format(nowa=nowa),
+                  adres or f"https://github.com/{REPO}/releases", "#c62828", "#c62828", "#fff1f1", True)
+            lbl.setToolTip(tr("Masz wersję {stara}. Kliknij — strona pobierania.").format(stara=WERSJA_APLIKACJI))
         self.most.nowa_wersja.connect(pokaz)
         test = os.environ.get("DEKODER_TEST_NOWA_WERSJA")      # zrzuty i testy bez GitHuba
         if test:
@@ -238,26 +273,41 @@ class Dekoder:
             lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(slownik_osobisty()))))
 
     PLIK_JAK_RADIO = "__plik__"
+    DEMO = "__demo__"
 
     def _zakladka_zrodla(self):
         """Źródło do wyboru z listy (operator 08.11) — jedno naraz. Karta
         zapamiętana NAZWĄ z API, nie numerem: Windows przenumerowuje karty
-        po przepięciu USB (23.10: 15 -> 18 -> 20)."""
+        po przepięciu USB (23.10: 15 -> 18 -> 20).
+
+        18.12 (operator): dekodujemy ZAWSZE — od uruchomienia programu ze
+        źródła z ustawienia.ini, pierwsze uruchomienie: demo (syntetyczne CW
+        w kółko, tools/gui/demo.py). Kliknięcie innej pozycji = od razu odbiór
+        z niej. Bez przycisków Słuchaj / Rozłącz."""
         u, o = ustawienia(), self.okno
         self.lista = o.findChild(QListWidget, "lstZrodla")
         opis = o.findChild(QLabel, "lblZrodloOpis")
+        self._wypelniam = False
+        self._znane = None                       # nazwy wejść przy ostatnim odświeżeniu
 
-        def wypelnij():
+        def wypelnij(od_nowa: bool = True):
             # Tylko WASAPI (operator 16.12): ta sama lista co w ustawieniach
             # dźwięku Windows. Pełna lista PortAudio u operatora: 11 pozycji dla
             # 2 wejść — każde przez MME, DirectSound, WASAPI i WDM-KS, do tego
             # gniazda WDM-KS, których Windows nie pokazuje jako wejść.
+            self._wypelniam = True
             self.lista.clear()
-            nazwy = [n for _, n in karty() if n.endswith("WASAPI")]
-            if not nazwy:
-                it = QListWidgetItem("⚠  " + tr("Brak wejść dźwięku — tylko odczyt z pliku"))
-                it.setFlags(Qt.NoItemFlags)
-                self.lista.addItem(it)
+            nazwy = [n for _, n in karty(od_nowa) if n.endswith("WASAPI")]
+            nowe = [n for n in nazwy if self._znane is not None and n not in self._znane]
+            znikly = [n for n in (self._znane or []) if n not in nazwy]
+            self._znane = nazwy
+            if nowe or znikly:                   # użytkownik ma zobaczyć, że program zauważył
+                self.pasek.showMessage("   ".join(
+                    [tr("Nowe wejście dźwięku: {n}").format(n=n.split(" — ")[0]) for n in nowe] +
+                    [tr("Odłączone wejście dźwięku: {n}").format(n=n.split(" — ")[0]) for n in znikly]), 15000)
+            it = QListWidgetItem("🎛  " + tr("Demo — syntetyczne CW w kółko, bez radia"))
+            it.setData(Qt.UserRole, self.DEMO)
+            self.lista.addItem(it)
             for n in nazwy:
                 # na liście sama nazwa jak w Windows (operator 17.12: użytkownik
                 # nie zna podsystemów dźwięku); pełna „nazwa — API” w ustawieniach
@@ -267,41 +317,84 @@ class Dekoder:
             it = QListWidgetItem("📼  " + tr("Nagranie odtwarzane jak z radia (tempo na zakładce Odbiór)…"))
             it.setData(Qt.UserRole, self.PLIK_JAK_RADIO)
             self.lista.addItem(it)
-            pam = u.value("aplikacja/karta", "")
-            dom = next((n for n in nazwy if "USB Audio" in n), nazwy[0] if nazwy else self.PLIK_JAK_RADIO)
+            pam = u.value("aplikacja/karta", "") or self.DEMO
             # wybór z 0.9.x / 0.10.0 przez MME itp. -> to samo wejście przez WASAPI;
             # MME obcina nazwy do 31 znaków, stąd porównanie początku
             rdzen = pam.split(" — ")[0]
             pam = next((n for n in nazwy if rdzen and n.split(" — ")[0].startswith(rdzen)), pam)
-            cel = pam if pam in nazwy + [self.PLIK_JAK_RADIO] else dom
+            # zapamiętanego wejścia nie ma (radio wyłączone): radio USB, jeśli jest,
+            # inaczej demo — nie mikrofon komputera (18.12: operator „odbierał”
+            # mikrofonem Realtek, myśląc, że to radio). ini się nie zmienia —
+            # po włączeniu radia i „Odśwież listę” wraca zapamiętane.
+            cel = pam if pam in nazwy + [self.DEMO] else next((n for n in nazwy if "USB Audio" in n), self.DEMO)
             for i in range(self.lista.count()):
                 if self.lista.item(i).data(Qt.UserRole) == cel:
                     self.lista.setCurrentRow(i)
+            self._wypelniam = False
+            zmiana(samo=True)
 
-        def zmiana():
+        def zmiana(samo: bool = False):
+            """samo: lista odświeżona (start, przycisk, podłączenie USB) — przełączać
+            tylko, gdy źródło się zmieniło, i nie zdejmować pliku z ekranu."""
             it = self.lista.currentItem()
-            if it is None:
+            if it is None or self._wypelniam:
                 return
             n = it.data(Qt.UserRole)
-            if n is None:                        # napis „Brak wejść dźwięku”
-                return
-            u.setValue("aplikacja/karta", n)
             if n == self.PLIK_JAK_RADIO:
-                opis.setText(tr("Przy „Słuchaj” program zapyta o plik; nagranie idzie przez dekoder "
-                                "na żywo jak dźwięk z radia."))
+                opis.setText(tr("Program zapyta o plik; nagranie idzie przez dekoder na żywo jak dźwięk "
+                                "z radia, po końcu nagrania odbiór wraca do poprzedniego źródła."))
+            elif n == self.DEMO:
+                opis.setText(tr("Demo: nagranie wygenerowane w programie (CW 20 WPM w szumie, S/N 3 dB) "
+                                "leci w kółko — tak wygląda odbiór, zanim podłączysz radio."))
             else:
                 opis.setText(tr("Wejście: {n}. Radio przez USB to zwykle „USB Audio …”. "
                                 "Program tylko słucha — nic do radia nie wysyła.").format(n=n.split(" — ")[0]))
+            if n != self.PLIK_JAK_RADIO and self.lista.hasFocus():
+                u.setValue("aplikacja/karta", n)        # tylko wybór użytkownika, nie zastępstwo
+            if samo:
+                if self.gotowy and n != self.PLIK_JAK_RADIO and (n != self.karta_odbioru or not self.odbior.dziala) \
+                        and self.karta_odbioru != self.PLIK_JAK_RADIO:
+                    self.polacz(n)
+            elif self.gotowy and (n != self.karta_odbioru or self.widok.plik or not self.odbior.dziala):
+                self.polacz(n)
 
         self.lista.currentItemChanged.connect(lambda *_: zmiana())
-        wypelnij()
-        zmiana()
-        o.findChild(QAbstractButton, "btnOdswiezZrodla").clicked.connect(wypelnij)
-        self.przyciski_sluchaj = [o.findChild(QAbstractButton, n) for n in ("btnSluchaj", "btnRadio")]
-        for b in self.przyciski_sluchaj:
-            b.clicked.connect(self.sluchaj)
-        if not u.contains("okno/geometria"):     # pierwszy start: najpierw wybór źródła
-            o.findChild(QTabWidget, "zakladki").setCurrentIndex(1)
+        self._wypelnij = wypelnij
+        o.findChild(QAbstractButton, "btnOdswiezZrodla").clicked.connect(lambda *_: wypelnij())
+        self._sluchaj_urzadzen(wypelnij)
+        # przycisk u góry zakładki Odbiór: tylko przy pliku na ekranie — powrót do odbioru
+        self.btn_powrot = o.findChild(QAbstractButton, "btnRadio")
+        self.btn_powrot.clicked.connect(lambda *_: self.powrot())
+        self.btn_powrot.hide()
+
+    def _sluchaj_urzadzen(self, wypelnij) -> None:
+        """Podłączenie / odłączenie urządzenia -> lista źródeł sama się odświeża
+        (operator 19.12: użytkownik wpina radio USB i nie wie, że trzeba kliknąć
+        „Odśwież listę”). Windows rozsyła do okien WM_DEVICECHANGE; wejście
+        dźwięku (endpoint) powstaje chwilę po samym urządzeniu USB, a jedno
+        wpięcie daje serię komunikatów — stąd odczekanie 1,5 s od ostatniego
+        i drugie sprawdzenie po 5 s. Zapamiętane wejście, które się pojawiło
+        (radio włączone po starcie programu), od razu przejmuje odbiór."""
+        if sys.platform != "win32":
+            return
+        import ctypes.wintypes
+        from PySide6.QtCore import QAbstractNativeEventFilter, QTimer
+        WM_DEVICECHANGE, DBT_ZMIANY = 0x0219, (0x0007, 0x8000, 0x8004)   # DEVNODES_CHANGED, ARRIVAL, REMOVECOMPLETE
+        raz, dwa = QTimer(), QTimer()
+        for t, ms in ((raz, 1500), (dwa, 5000)):
+            t.setSingleShot(True)
+            t.setInterval(ms)
+            t.timeout.connect(lambda: wypelnij())
+
+        class Filtr(QAbstractNativeEventFilter):
+            def nativeEventFilter(s, typ, wiad):
+                if typ == b"windows_generic_MSG":
+                    m = ctypes.wintypes.MSG.from_address(int(wiad))
+                    if m.message == WM_DEVICECHANGE and m.wParam in DBT_ZMIANY:
+                        raz.start(); dwa.start()
+                return False, 0
+        self._filtr_urzadzen = (Filtr(), raz, dwa)            # żyją razem z oknem
+        QApplication.instance().installNativeEventFilter(self._filtr_urzadzen[0])
 
     def _prog_blokady(self):
         """Suwak blokady szumów -> wspólna wartość z procesem dekodera; zapamiętany."""
@@ -318,34 +411,22 @@ class Dekoder:
         sld.setValue(int(u.value("okno/prog_blokady", 0)))
         zmiana(sld.value())
 
-    def _przyciski(self, tak: bool):
-        for b in self.przyciski_sluchaj:
-            b.blockSignals(True)
-            b.setChecked(tak)
-            b.setText(tr("Zatrzymaj") if tak else tr("Słuchaj"))
-            b.blockSignals(False)
-
-    def sluchaj(self, plik: str | None = None):
-        """Start / stop odbioru na żywo ze źródła z zakładki „Źródło".
-        plik — nagranie bez pytania (testy)."""
-        if self.odbior.dziala:
-            self.odbior.stop()
-            self._przyciski(False)
-            self.stan.setText(tr("Zatrzymane"))
-            return
-        it = self.lista.currentItem()
-        if it is None:
-            self.okno.findChild(QTabWidget, "zakladki").setCurrentIndex(1)
-            self._przyciski(False)
-            return
-        n, u = it.data(Qt.UserRole), ustawienia()
-        if n == self.PLIK_JAK_RADIO or isinstance(plik, str):
+    def polacz(self, n: str | None = None, plik: str | None = None):
+        """Dekoder na źródło n (pozycja listy). Poprzedni odbiór się kończy,
+        plik na ekranie znika. plik — nagranie bez pytania (testy, --proba)."""
+        u = ustawienia()
+        if n is None:
+            it = self.lista.currentItem()
+            n = it.data(Qt.UserRole) if it is not None else self.DEMO
+        if isinstance(plik, str):
+            n = self.PLIK_JAK_RADIO
+        if n == self.PLIK_JAK_RADIO:
             p = plik if isinstance(plik, str) else QFileDialog.getOpenFileName(
                 self.okno, tr("Nagranie odtwarzane jak z radia"),
                 u.value("okno/folder_plikow", str(katalog() / "sesje")),
                 tr("Dźwięk") + " (*.wav *.flac);;" + tr("Wszystkie") + " (*)")[0]
-            if not p:
-                self._przyciski(False)
+            if not p:                            # rezygnacja: z powrotem poprzednie źródło
+                self._zaznacz(self.karta_odbioru or self.DEMO)
                 return
             u.setValue("okno/folder_plikow", str(Path(p).parent))
             from tools.radio import civ
@@ -354,10 +435,20 @@ class Dekoder:
             baza = cfg_karty("plik", u)
             cfg = {**baza, "wav": p, "tempo": tempo, "zapis": False, "z_civ": False,
                    "ton_reczny": civ.ton_z_opisu(Path(p).with_suffix(".txt")) or baza["ton_reczny"]}
+            if self.karta_odbioru not in (None, self.PLIK_JAK_RADIO):
+                self.poprzednie = self.karta_odbioru
             self.zrodlo = Path(p)
+        elif n == self.DEMO:
+            from tools.gui import demo
+            cfg = {**cfg_karty("plik", u), "wav": str(demo.plik()), "tempo": 1.0, "petla": True,
+                   "zapis": False, "z_civ": False, "ton_reczny": None}
+            self.zrodlo = None
         else:
             cfg = cfg_karty(n, u)
             self.zrodlo = None
+        self.odbior.stop()
+        self._bez_pliku()
+        self.karta_odbioru = n
         w = self.widok
         w.ustaw_pamiec(120.0)
         w.opis = ""
@@ -366,12 +457,48 @@ class Dekoder:
         w.ustaw_odchylki(np.zeros((0, 2)))
         w.ustaw_na_zywo(True)
         self.odbior.start(cfg)
-        self._przyciski(True)
         self.okno.findChild(QTabWidget, "zakladki").setCurrentIndex(0)
 
+    def sluchaj(self, plik: str | None = None):
+        """Zgodność: --proba i testy (nagranie jak z radia bez pytania)."""
+        self.polacz(plik=plik)
+
+    def _zaznacz(self, n: str) -> None:
+        for i in range(self.lista.count()):
+            if self.lista.item(i).data(Qt.UserRole) == n:
+                self.lista.setCurrentRow(i)
+                return
+
     def koniec_odbioru(self):
+        """Dekoder skończył sam: koniec nagrania „jak z radia” — odbiór wraca
+        do poprzedniego źródła (operator 18.12); błąd karty — zostaje napis."""
         self.widok.ustaw_plynny(False)
-        self._przyciski(False)
+        if self.auto and self.karta_odbioru == self.PLIK_JAK_RADIO and not self.odbior.blad:
+            from PySide6.QtCore import QTimer
+            QTimer.singleShot(1500, lambda: self._zaznacz(self.poprzednie or self.DEMO))
+        self.karta_odbioru = None
+
+    def _bez_pliku(self) -> None:
+        """Plik schodzi z ekranu bez oddawania obrazu (nowy odbiór i tak od zera)."""
+        if self.widok.plik:
+            self.widok.plik = False
+            self.odbior.cel = None
+            self.btn_powrot.hide()
+            self.pasek.clearMessage()           # opis grzebienia pliku
+
+    def powrot(self):
+        """Z pliku do odbioru: obraz zebrany w tym czasie wraca na ekran,
+        tekst też — dekodowanie trwało (operator 18.12)."""
+        if not self.widok.plik:
+            return
+        w = self.widok
+        w.zamien_dane(self.cien)
+        self._bez_pliku()
+        w.ustaw_lupe(getattr(self, "_lupa_odbioru", 4.0))
+        w.ustaw_na_zywo(True)
+        self.odbior.przerysuj_tekst()
+        if not self.odbior.dziala:
+            self.polacz()
 
     def _pamiec_okna(self):
         """Położenie i rozmiar okna, lupa, przełączniki nakładek, zakładka —
@@ -422,12 +549,22 @@ class Dekoder:
                                            tr("Dźwięk") + " (*.wav *.flac *.ogg);;" + tr("Wszystkie") + " (*)")
         if p:
             ust.setValue("okno/folder_plikow", str(Path(p).parent))
+            # przycisk jest na zakładce Źródło (operator 17.12), wynik na Odbiorze
+            self.okno.findChild(QTabWidget, "zakladki").setCurrentIndex(0)
             self.otworz(Path(p))
 
     def otworz(self, sciezka: Path):
-        if self.odbior.dziala:                   # plik zamiast radia: odbiór na żywo stop
-            self.odbior.stop()
-            self._przyciski(False)
+        """Cały plik naraz. Odbiór NIE staje (operator 18.12: dekodujemy zawsze):
+        jego obraz idzie do self.cien, tekst zbiera się w pamięci; „Wróć do
+        odbioru” oddaje jedno i drugie."""
+        if not self.widok.plik:
+            self._lupa_odbioru = self.widok.widok_s
+            self.widok.plik = True
+            self.widok.ustaw_na_zywo(False)
+            self.widok.zamien_dane(self.cien)
+            self.odbior.cel = self.cien
+            self.btn_powrot.show()
+        self.widok.ustaw_kursory(False)
         self.btn.setEnabled(False)
         self.stan.setText(tr("Liczę: {p}…").format(p=sciezka.name))
         self.tekst.clear()
@@ -459,6 +596,10 @@ class Dekoder:
 
     def pokaz(self, sciezka: Path, r, czas: float):
         self.btn.setEnabled(True)
+        if not self.widok.plik:
+            # „Wróć do odbioru” w trakcie liczenia (18.12, próba w oknie): wynik
+            # nadpisywał obraz odbioru, a odbiór dopisywał się do obrazu pliku
+            return
         if isinstance(r, Exception):
             self.stan.setText(tr("Błąd: {b}").format(b=f"{type(r).__name__}: {r}"))
             return
@@ -540,9 +681,9 @@ def main() -> None:
     from tools.aplikacja import _ikona          # ta sama ikona co 0.9.x i instalator
     if (ik := _ikona()) is not None:
         app.setWindowIcon(QIcon(ik))
-    d = Dekoder()
-    d.okno.show()
     arg = [a for a in sys.argv[1:] if a != "--dziennik"]
+    d = Dekoder(auto="--proba" not in arg)
+    d.okno.show()
     if "--proba" in arg:
         # sprawdzenie exe (13.12, jak --proba w 0.9.x): nagranie przez dekoder
         # na żywo przez N sekund, tekst do dziennika, koniec

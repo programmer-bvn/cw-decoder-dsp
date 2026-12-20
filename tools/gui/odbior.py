@@ -17,6 +17,7 @@ from __future__ import annotations
 import multiprocessing as mp
 import queue
 import re
+import sys
 import time
 from pathlib import Path
 
@@ -98,6 +99,8 @@ class Odbior(QObject):
         self.sesja = None
         self.stan_okna: dict = {}             # do raportu „Zgłoś problem” (jak stan_okna w 0.9.x)
         self.blad = False
+        self.cel = None                       # widok, do którego idzie obraz (None: okno)
+        self._ost = None                      # ostatni stan kroku — do przerysowania tekstu
         self.timer = QTimer()
         self.timer.timeout.connect(self._odbierz)
         self.timer.start(50)
@@ -115,7 +118,8 @@ class Odbior(QObject):
         self.stop_ev = self.ctx.Event()
         # nie daemon: dekoder sam ma proces analizy (ProcessPoolExecutor)
         self.proc = self.ctx.Process(target=_praca_okna, args=(self.q, self.stop_ev, self.prog,
-                                                               {**cfg, "widok": True, "t0": time.time()}))
+                                                               {**cfg, "widok": True, "t0": time.time(),
+                                                                **_wersja_exe()}))
         self.proc.start()
         self.dek.widok.ustaw_plynny(True)
         if cfg.get("z_civ") and not cfg.get("wav"):
@@ -183,7 +187,9 @@ class Odbior(QObject):
         except queue.Empty:
             pass
         if ost is not None:
-            self._pokaz(*ost)
+            self._ost = ost
+            if self.cel is None:                 # plik na ekranie: tekst zbiera się w zn
+                self._pokaz(*ost)
         if koniec is not None:
             self.dek.stan.setText(koniec)
         if self.smetr is not None:
@@ -192,7 +198,10 @@ class Odbior(QObject):
             self.dek.smetr.update()
 
     def _widok(self, o: dict) -> None:
-        w = self.dek.widok
+        # 17.12–18.12 (operator: „silnik na postoju pracuje dalej”): obraz
+        # zawsze do pamięci; „Pomiar” zatrzymuje tylko rysowanie, a przy pliku
+        # na ekranie obraz odbioru idzie do widoku ukrytego (dekoder.cien)
+        w = self.cel or self.dek.widok
         j0 = o["j0"]
         for klucz, nazwa in (("wej", "wejście"), ("dos", "po obróbce"), ("siec", "oczami sieci")):
             if o.get(klucz) is not None:
@@ -209,10 +218,18 @@ class Odbior(QObject):
                 w._po_nazwie["regenerat"].opis = n["opis"]
         if np.isfinite(self.u):
             w.opis = f"u {self.u * 1000:.0f} ms · {1.2 / self.u:.0f} WPM"
-        if w.na_zywo and not w.plynnie:          # płynnie: odświeża zegar widoku
+        if self.cel is None and w.na_zywo and not w.plynnie:   # płynnie: odświeża zegar widoku
             w.update()
 
     # ------------------------------------------------------------ tekst
+    def przerysuj_tekst(self) -> None:
+        """Powrót z pliku do odbioru: tekst zebrany w tym czasie na ekran."""
+        self.dek.tekst.clear()
+        self.od, self.poz_otwarte = 0, 0
+        self.echo.clear()
+        if self._ost is not None:
+            self._pokaz(*self._ost)
+
     def wyczysc_tekst(self) -> None:
         """Tylko ekran: zapis sesji zostaje pełny."""
         self.dek.tekst.clear()
@@ -302,6 +319,17 @@ def imie_operatora() -> None:
     from tools.gui.ustawienia import ustawienia
     t = str(ustawienia().value("aplikacja/imie", "") or "").upper()
     SL.WLASNE = {w for w in re.split(r"[\s,;]+", t) if len(w) >= 2 and re.fullmatch(r"[A-Z0-9]+", w)}
+
+
+def _wersja_exe() -> dict:
+    """exe: wersja z budowy do procesu dekodera (plik sesji, raport). Bez tego
+    dekoder (proces spawn — nie dziedziczy na_zywo.WERSJA ustawionego w oknie)
+    pytał gita: w exe dwa czarne okienka przy każdym starcie odbioru i
+    „dekoder: nieznana” w sesji (19.12). Ze źródeł: git, jak dotąd."""
+    if not getattr(sys, "frozen", False):
+        return {}
+    from tools.aplikacja import _wersja_pelna
+    return {"wersja": _wersja_pelna()}
 
 
 def cfg_karty(nazwa: str, u) -> dict:

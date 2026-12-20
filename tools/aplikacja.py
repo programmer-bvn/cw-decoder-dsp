@@ -126,10 +126,18 @@ def _porty_com() -> list[str]:
         return []
 
 
-def _karty() -> list[tuple[int, str]]:
+def _karty(od_nowa: bool = False) -> list[tuple[int, str]]:
     """[(numer, „nazwa — API”)] — zapamiętujemy nazwę z API, nie numer: Windows
-    przenumerowuje karty po przepięciu USB (23.10: 15 -> 18 -> 20)."""
+    przenumerowuje karty po przepięciu USB (23.10: 15 -> 18 -> 20).
+    od_nowa: PortAudio czyta listę urządzeń raz, przy starcie — bez ponownego
+    uruchomienia karta podłączona później nie istnieje (19.12: operator wpiął
+    radio USB przy otwartym oknie, lista bez zmian, „Odśwież listę” też nic).
+    Wolno tylko tam, gdzie w tym procesie nie gra żaden strumień (okno Qt:
+    dźwięk otwiera proces dekodera)."""
     import sounddevice as sd
+    if od_nowa:
+        sd._terminate()
+        sd._initialize()
     api = [a["name"] for a in sd.query_hostapis()]
     kar = [(i, f"{d['name']} — {api[d['hostapi']]}") for i, d in enumerate(sd.query_devices())
            if d["max_input_channels"] > 0]

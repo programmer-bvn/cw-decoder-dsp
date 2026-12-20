@@ -77,6 +77,44 @@ def zmierz_korekte() -> float:
     return float(np.mean(roz))
 
 
+# Pas „wejście” (17.12): skala od TŁA, nie bezwzględna. Na radiu operatora
+# (IC-7300 USB, sesje 17.12 22:39 i 22:43) wejście w skali sieci było
+# jednolicie granatowe (tło -69 dB, skala sieci od DB_MIN = -30).
+# 19.12 (sesja 193436, E7CW na 7,030 MHz, FIL3): tło jako 20. percentyl całego
+# pasa 300-1200 Hz brało poziom SPOZA filtra radia (-44 dB), a szum w filtrze
+# leży ok. 65 dB wyżej — pasmo przepustowe nasycone na czerwono, za to stacje
+# poza filtrem (30 dB pod szumem w filtrze, na ucho niesłyszalne) jako jaskrawe
+# prążki. O 19:47 stacja zniknęła z filtra (moc 690-740 Hz: szczyty 43 -> 33 dB
+# przy szumie 28), a ekran dalej pokazywał „mocny sygnał” i stojący dekoder.
+# Teraz odniesieniem jest szum W FILTRZE: mediana każdego prążka w czasie,
+# z tego 85. percentyl po prążkach (górne 15 % pasa, ok. 135 Hz — wewnątrz
+# filtra 250 Hz i szerszych; nośna na 2-3 prążkach go nie przesunie). Ten szum
+# na WEJ_TLO, WEJ_ZAKRES_DB na całą skalę: stacja +15-20 dB nad szumem jest
+# czerwona, pusty filtr jest zielono-żółtym szumem, wszystko poza filtrem
+# ciemne. Sprawdzone na 6 nagraniach (FIL2, FIL3, zawody 14 MHz, pusty filtr,
+# mikrofon z kluczem): scratchpad skala/porownanie.png 19.12.
+WEJ_ZAKRES_DB = 40.0
+WEJ_TLO = 0.45
+WEJ_ODN_PERCENTYL = 85
+
+
+def odniesienie_wejscia(db: np.ndarray) -> float:
+    """[ramki, prążki] dB -> poziom szumu w pasmie przepustowym radia [dB]."""
+    return float(np.percentile(np.median(db, axis=0), WEJ_ODN_PERCENTYL)) if db.size else 0.0
+
+
+def wejscie_db(audio: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """audio -> (widmo 512 w dB, prążki 300-1200 Hz), bez skalowania."""
+    a, b, hz = _prazki()
+    p = melref.stft_power(np.asarray(audio, np.float32), N_FFT_WEJ, Z.HOP_ZBOCZA)[:, a:b]
+    return melref.power_to_db(p), hz
+
+
+def skala_wejscia(db: np.ndarray, tlo: float) -> np.ndarray:
+    """dB -> 0..1: szum w filtrze (odniesienie_wejscia) na WEJ_TLO, WEJ_ZAKRES_DB to cała skala."""
+    return np.clip((db - tlo) / WEJ_ZAKRES_DB + WEJ_TLO, 0, 1).astype(np.float32)
+
+
 def widmo(audio: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """audio -> ([ramki co 5 ms, prążki 300-1200 Hz] 0..1 w skali sieci, Hz prążków)."""
     a, b, hz = _prazki()
@@ -206,7 +244,8 @@ def analizuj(sciezka: Path, siec=None, ton_cw: float | None = None, takt: bool =
     # 15.12: znaki z czasem do słownika (spacje, zielone słowa) — do tej pory
     # plik dostawał goły tekst Viterbiego: „S Q2BVN” szare, na żywo „SQ2BVN” zielone
     znaki = znaki_z_odcinkow(V.dekoduj(pz, u)[1]) if np.isfinite(u) else []
-    wej, hz = widmo(surowe)
+    wdb, hz = wejscie_db(surowe)
+    wej = skala_wejscia(wdb, odniesienie_wejscia(wdb))
     dos, _ = widmo(a)
     nk = nakladki(pz, u)
     return dict(wej=wej, dos=dos, siec=Z.obraz_zboczy(a), p=p_siec, hz=hz, hz_mel=hz_mel(),

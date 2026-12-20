@@ -40,8 +40,9 @@ def zglos(dek) -> None:
     sesja = dek.odbior.sesja
     if not sesja:
         u = ustawienia()
-        tekst = (tr("Raport bierze nagranie z bieżącej sesji odbioru. Kliknij „Słuchaj”, poczekaj, aż problem "
-                    "się pokaże, i wtedy zgłoś.") if u.value("aplikacja/zapis", True, type=bool) else
+        tekst = (tr("Raport bierze nagranie z bieżącej sesji odbioru z wejścia (radio, mikrofon) — demo "
+                    "i nagrania z pliku nie są zapisywane. Wybierz wejście na zakładce Źródło, poczekaj, "
+                    "aż problem się pokaże, i wtedy zgłoś.") if u.value("aplikacja/zapis", True, type=bool) else
                  tr("Zapis sesji jest wyłączony — włącz go w Ustawieniach i nagraj problem jeszcze raz."))
         QMessageBox.information(dek.okno, tr("Zgłoś problem z dekodowaniem"), tekst)
         return

@@ -5773,3 +5773,269 @@ tools/gui/podglad.py (polacz_lupe).
 Dopisek 17.12 (operator): na liście i w opisie sama nazwa wejścia, jak
 w Windows — bez „— Windows WASAPI”; pełna nazwa z API zostaje w ustawienia.ini
 (aplikacja/karta) i w raporcie.
+
+
+## Dekodujemy zawsze: demo, start z ini, Pomiar, pole wersji (18.12)
+
+Objaw: operator „odbierał” na 0.10.1 i nie było tekstu — sesje szły
+z mikrofonu Realtek, bo radio USB było wyłączone (Windows: stan Unknown),
+a do odbioru trzeba było znaleźć „Słuchaj” na jednej z dwóch zakładek.
+Decyzja operatora: program dekoduje ZAWSZE. Pierwsze uruchomienie: Demo
+(syntetyczne CW w kółko, tools/gui/demo.py: 20 WPM, 700 Hz, S/N 3 dB —
+zmierzone 18.12: 6 i 3 dB czytane bez błędu, 0 dB już „NQ”, „DECODEL”).
+Potem wejście z ustawienia.ini, od razu przy starcie; kliknięcie innej
+pozycji listy przełącza odbiór i zapisuje wybór. Zapamiętanego wejścia brak
+(radio wyłączone): radio USB, jeśli jest, inaczej demo — nie mikrofon
+komputera; ini się wtedy nie zmienia. Usunięte: „Słuchaj / Pauza / Wznów”,
+„Słuchaj / Rozłącz”, „na żywo”, pole „kursory” — jeden przycisk „Pomiar”
+pod wodospadem (obraz stoi + kursory; dekodowanie trwa). „Otwórz plik…”
+nie zatrzymuje odbioru: obraz odbioru zbiera się w niewidocznym widoku
+(dekoder.cien, WidokSygnalu.zamien_dane), tekst w pamięci; „◀ Wróć do
+odbioru” oddaje oba bez dziury. Nagranie „jak z radia” po końcu wraca do
+poprzedniego źródła. Czerwony pasek nowej wersji zastąpiło pole wersji
+u góry: szare „wersja 0.10.1”, przy nowszej czerwone grube „Dostępna nowa
+wersja X”. Pułapka znaleziona w próbie: „Wróć do odbioru” w trakcie
+liczenia pliku — wynik nadpisywał obraz odbioru; teraz wynik jest pomijany.
+Sprawdzone w oknie (DEKODER_KATALOG w kopii): demo od startu czyta cały
+tekst; Pomiar/drugi klik; plik LA3WAA (odczyt 40 s) i powrót — 74 s obrazu
+odbioru ciągłe; wybór Mikrofon -> ini -> restart słucha mikrofonu.
+Nie sprawdzone: z radiem USB, w zbudowanym exe. Mieszka: tools/gui/dekoder.py
+(_zakladka_zrodla, polacz, powrot, _wersja), tools/gui/odbior.py (cel,
+przerysuj_tekst), tools/gui/podglad.py (Pomiar), tools/na_zywo.py
+(_strumien_wav petla), tools/gui/demo.py.
+
+
+## Lista źródeł sama widzi podłączone USB (19.12)
+
+Objaw (operator): przy otwartym oknie wpiął radio USB — nowe wejście się nie
+pojawiło; „Odśwież listę” też nic nie dawało. Przyczyna: PortAudio czyta
+listę urządzeń raz, przy pierwszym użyciu w procesie, a przycisk pytał tę
+samą, starą listę. Co pomogło: przy każdym odświeżeniu PortAudio od nowa
+(aplikacja._karty(od_nowa) — w procesie okna nie gra żaden strumień, dźwięk
+otwiera proces dekodera) i nasłuch komunikatu Windows WM_DEVICECHANGE
+(DEVNODES_CHANGED / ARRIVAL / REMOVECOMPLETE) filtrem natywnym Qt; lista
+odświeża się 1,5 s po ostatnim komunikacie i jeszcze raz po 5 s (wejście
+dźwięku powstaje chwilę po urządzeniu USB). Pasek stanu: „Nowe / Odłączone
+wejście dźwięku: …”. Zapamiętane w ini wejście, które się pojawiło, od razu
+przejmuje odbiór (radio włączone po starcie programu); zniknięcie bieżącego
+-> radio USB albo demo. Odbioru z innego wejścia ani nagrania „jak z radia”
+nowe urządzenie nie przerywa. Sprawdzone komunikatem wysłanym do okna
+(PostMessage) i udawanym wejściem na liście; prawdziwego wpięcia USB nie
+sprawdziłem. Mieszka: tools/gui/dekoder.py (_sluchaj_urzadzen,
+_zakladka_zrodla), tools/aplikacja.py (_karty).
+
+
+## Czarne okienka („duchy”) przy zmianie źródła w exe (19.12)
+
+Objaw (operator, film z 19.12): każda zmiana pozycji na liście źródeł
+w zainstalowanym exe błyskała dwoma czarnymi okienkami jak terminale,
+które zaraz znikały. Przyczyna: proces dekodera (spawn) pytał przy każdym
+starcie gita o wersję (na_zywo._wersja: git describe + git branch) — dwa
+procesy konsolowe z programu bez konsoli = dwa okienka. W exe na_zywo.WERSJA
+ustawia tylko okno tkinter z 0.9.x; okno Qt wersji nie przekazywało,
+a proces spawn nie dziedziczy zmiennych modułu. Skutek uboczny: w plikach
+sesji z exe „dekoder: nieznana” (widać w sesjach z 19.12). Co pomogło:
+okno Qt w exe przekazuje dekoderowi wersję z budowy (odbior._wersja_exe ->
+cfg["wersja"]), a git (uruchomienie ze źródeł) idzie z CREATE_NO_WINDOW.
+Sprawdzone ze źródeł: wersja dochodzi do pliku sesji („dekoder: TEST
+0.10.1”). Brak okienek w exe — do sprawdzenia po budowie. Mieszka:
+tools/gui/odbior.py (_wersja_exe), tools/na_zywo.py (_wersja).
+
+## Pas „wejście” kłamał o sygnale; zegar na formularzu (19.12)
+
+Objaw: film operatora 19.12 19:35-19:55 (sesja 193436, 7,0298 MHz, E7CW
+w zawodach, FIL3). Do 19:47 dekoder czytał E7CW i wołających prawie czysto.
+Od 19:47:45 przestał. Na pasie „wejście” dalej jaskrawe, kluczowane
+prążki, za to „po obróbce” bez linii tonu, P(klucz) płaskie. Wyglądało na
+„mocny sygnał, a dekoder stoi”.
+
+Przyczyna: stacja wyszła z filtra radia (przestrojenie, filtr albo QSY —
+z pliku nie widać). Moc 690-740 Hz: do 13:00 sesji szczyty 43 dB przy szumie
+29, od 13:20 szczyty 33 przy szumie 28 — w filtrze sam szum. Dekoder robił
+dobrze. Kłamał widok: skala od 17.12 brała tło jako 20. percentyl całego pasa
+300-1200 Hz, czyli poziom SPOZA filtra (-44 dB). Szum w filtrze leży ok. 65 dB
+wyżej, więc pasmo przepustowe było jednolicie czerwone, a stacje poza
+filtrem (30 dB pod szumem w filtrze, na ucho niesłyszalne) świeciły jak
+mocne sygnały.
+
+Co pomogło: odniesieniem jest szum W FILTRZE — mediana każdego prążka
+w czasie, z tego 85. percentyl po prążkach (`analiza.odniesienie_wejscia`).
+Ten poziom na 0,45 skali, 40 dB na całą skalę. Stacja w filtrze czerwona,
+pusty filtr to zielono-żółty szum, poza filtrem ciemno. Porównanie starej
+i nowej skali na 6 nagraniach: E7CW w filtrze, pusty filtr, zawody 14 MHz
+(sesja 190619), LA3WAA FIL2, OK1FPS FIL3, mikrofon z kluczem — w każdym
+stacja widoczna, w pustym filtrze nic nie udaje sygnału. Okno na żywo na
+wycinku 12:30-14:10 sesji 193436 i odczyt pliku — to samo. Instrukcja:
+zdanie, jak czytać kolory pasa; zrzuty okno_pl i plik_pl nowe.
+
+Zegar: operator nagrywa kamerą ekran i radio obok siebie (ICOM też dekoduje
+CW). Zegar komputera (`lblZegar`, obok pola wersji) zgrywa film z plikiem
+sesji — nazwa sesji ma godzinę startu. Odświeżany równo z sekundą.
+
+Z tego samego przeglądu, nie ruszone: jednostka ucieka na 3u (kreska jako
+kropka) w pile-upie i przy przestrajaniu — sesja 190619 (14 MHz): odtworzenie
+w czasie rzeczywistym 7:26-8:26 u = 114 ms przy prawdziwych 34-38, w drugim
+przebiegu 100 ms od 7:40 (wynik zależy od chwili, w której kończy się
+analiza w osobnym procesie). W sesji 193436 dwa krótkie skoki (115, 165 ms),
+same wróciły w kilka sekund.
+
+Gdzie mieszka: `tools/gui/analiza.py` (WEJ_*, odniesienie_wejscia),
+`tools/gui/strumien.py` (_widmo), `tools/gui/dekoder.py` (_zegar),
+`tools/gui/okno.ui` (lblZegar).
+
+## Szybkie „5NN” i „TU” w zawodach — ICOM wygrywa (20.12, nierozwiązane)
+
+Objaw: film z kamery 19.12 23:45-23:55 (sesja 234440, 7,0368 MHz, FIL3),
+na jednym kadrze dekoder IC-7300MK2 i program, zegar programu zgrywa
+oba. RG6G woła CQ. Znaki wołających, „CQ RG6G” i „2N” obaj czytają
+dobrze. Raport: ICOM „DL5RMH 5NTON TU RG6G”, „K4BAI 5NN 2N TU RG6G”,
+„RN4HAB 5NN 2N TU RG6G”; program „DL5RMH ATE 2N”, „K4BAI ATE 2N TT RG6G”,
+„RN4HAB AEE 2N E TT”. Pierwszy zarejestrowany przypadek, w którym radio
+czyta lepiej (film 23:17-23:32 z LZ7J: program równo albo lepiej, ICOM
+śmieci przy strojeniu).
+
+Przyczyna (zmierzone w pliku sesji, obwiednia 750 Hz): keyer RG6G nadaje
+„5NN” i „TU” ponad 2x szybciej. Reszta: kropka 41-47 ms, kreska 100-119,
+przerwa w znaku 19-27 ms (ok. 30 WPM, jednostka ok. 40 ms). „5NN”: kropka
+29-32 ms, przerwa w znaku 10-15 ms, między znakami ok. 54 ms (jednostka
+15-18 ms, 65-80 WPM). Przy jednej jednostce na okno (35 ms) przerwy 10-15 ms
+znikają, kropki się zlewają: 5NN -> ATE/ATT/NET/AEE, TU -> TT. ICOM
+dopasowuje tempo do elementu.
+
+Wzorzec: `probki/ic7300_usb_RG6G_7037kHz_FIL3_20261219_2347.wav` (360 s,
+23:47:25-23:53:25), w `nadane:` tylko to, co radio odczytało czysto.
+Punkt wyjścia (`analiza.analizuj`): z 44 oczekiwanych słów 29 z bramką
+taktu, 31 bez; brakuje dokładnie 6x 5NN i 7x TU (0 z 13).
+
+Do zrobienia (decyzja operatora 20.12: wzorzec najpierw): gramatyka zwrotów
+(pomysł 31.10) z „5NN”/„TU” w innym tempie, albo krótkie przejście
+Viterbiego na szybszą jednostkę. Mierzyć na tym wzorcu i na zestawie
+halucynacji (szybsza jednostka = więcej śmieci z szumu?).
+
+## Szybka jednostka w Viterbim (20.12)
+
+Dalszy ciąg „Szybkie 5NN i TU” (wpis wyżej). Decyzja operatora: dodać
+szybszą jednostkę. Operator: „5NN” to skrót od 599 (cyfry skrócone,
+N = 9) — 9 długo się nadaje.
+
+Co zrobione: `dsp/viterbi.py` — drugi komplet stanów (K1s, K3s, PZs, PLs),
+elementy z jednostką SZYBKIE x u, przerwy jeszcze x SZYBKIE_PRZERWY,
+KARA_SZYBKICH za każdy szybki element; przejście tempa tylko przez PS/CI.
+Na wyjściu te same nazwy odcinków. Pierwsza próba (0,45 u) nic nie dała:
+szybka kropka to 30 ms, nie 15 — keyer dokłada kropkom stałe ms, więc
+szybka jednostka to ok. 0,6-0,7 wolnej, a przerwy względnie krótsze.
+
+Pomiar (siatka na wzorcu RG6G, potem pomiar standardowy zbocza_5,
+p_z5_stary, bez -> 0,7/0,6/kara 1):
+- wzorzec RG6G 31 -> 36 z 44 (TU 0 -> 5 z 7, CQ częściej — część CQ też
+  szybka); 5NN dalej 0 z 6: wychodzi WNN/GNT/AENT. N już dobre, piątki
+  sieć nie rozdziela (dwie z pięciu przerw tylko do P 0,3-0,5 na 2 ramki).
+- zbiór testowy 1387/1295 -> 1387/1294
+- zgłoszenia SQ2MMX 4244 -> 4283 (ocena 1350 -> 1352)
+- negatywy z bramką: nośna 0,71 -> 0,79, AM 4,88 -> 5,16, SSB 1,90 i pokój
+  0,91 bez zmian
+- wariant 0,6/1,0/kara 0: SQ2MMX 4306, ale pokój 0,91 -> 1,32, nośna
+  0,71 -> 1,11 — odrzucony
+- czas: 3 kandydatki na 12 s P 19 -> 25 ms na krok; diag.py 121/121.
+
+Zostaje: „5” z szybkiego 5NN. Viterbi nie odtworzy przerwy, której nie ma
+w P — albo sieć (trening z szybkimi wstawkami), albo gramatyka zwrotów
+(pomysł 31.10: „?NN” po znaku wywoławczym jako 5NN). Nie sprawdzone na
+żywo z radiem.
+
+Gdzie mieszka: `dsp/viterbi.py` (SZYBKIE, SZYBKIE_PRZERWY, KARA_SZYBKICH,
+_gramatyka), wzorzec `probki/ic7300_usb_RG6G_7037kHz_FIL3_20261219_2347`.
+
+## Zniekształcenie nadajnika DELTA w Viterbim; wzorzec LZ1ZF (20.12)
+
+Objaw: film z kamery 20.12 11:11-11:17 (14,014 MHz). LZ1ZF w zawodach.
+ICOM: „RK4NB 5NN 28 TU LZ1ZF”, „CQ LZ1ZF LZ1ZF TEST”. Program z szybką
+jednostką z 19.12: „RK4NB E T T 28”, „R5FU EE T TE 28”, „CQ LZ1ZF LZ1ZF T E T”.
+Keyer LZ1ZF przyspiesza 5NN i TEST ok. 0,75x i nie skraca przerw (kropka
+24-27, przerwa 28-30 ms; zwykle 34/37). Współczynnik przerw 0,6, dobrany
+pod RG6G, tu szkodził. Film 10:54-11:00 (IU0PVM, bez szybkich wstawek):
+stary i nowy Viterbi identycznie (5NN 15, TU 15, TEST 51) — program
+lepszy od ICOM-a w większości wymian.
+
+Pomysł operatora: nadajnik nie włącza się i nie wyłącza w mikrosekundę (tor
+formujący: narastanie i wygasanie obwiedni), więc każdy element jest
+dłuższy o stałe DELTA ms, przerwy krótsze — względnie DELTA/u, niewidoczne
+przy wolnym tempie, przy szybkim do zaniku przerwy (granica czytelności).
+Jak Doppler: systematyczne zniekształcenie mierzone z sygnału i odejmowane.
+Pomiar na obwiedni tonu potwierdza: RG6G +10 ms przy 30 WPM i +9 w szybkim
+5NN; LZ1ZF -1 / -2 ms.
+
+Ważne: w P sieci DELTA wygląda inaczej — sieć sama częściowo odkręca wagę
+(RG6G w P: kropka 35, przerwa 35 ms), a u LZ1ZF przesadza (kropka 25,
+przerwa 45 ms, DELTA -10 ms). Dlatego DELTA liczone z P:
+`viterbi.delta_stacji` = (mediana kropek - mediana przerw w znaku) / 2,
+w każdym oknie, najwyżej 0,4 u i 15 ms, przy < 8 kropkach/przerwach 0.
+Wzorce Viterbiego: elementy n·u + DELTA, przerwy m·u - DELTA (wolne
+i szybkie stany). Współczynnik przerw usunięty.
+
+Pomiar (wzorce RG6G /44, LZ1ZF /65; standardowy zbocza_5 p_z5_stary):
+- bez szybkich: 31 / 49; test 1387/1295; SQ2MMX 4244 (ocena 1350);
+  negatywy nośna 0,71 AM 4,88 SSB 1,90 pokój 0,91
+- 19.12 (0,7, przerwy 0,6, kara 1): 36 / 49; 1387/1294; 4283 (1352);
+  0,79 5,16 1,90 0,91
+- 0,7 kara 0 bez DELTA: 34 / 62; 1387/1295; 4321 (1367); 1,11 5,18 1,90 1,09
+- 0,7 kara 0 z DELTA: 34 / 63; 1387/1293; 4332 (1371); 1,27 5,26 1,90 1,15
+- PRZYJĘTE 0,7 kara 0,5 z DELTA: 33 / 63; 1387/1293; 4331 (1375);
+  1,03 5,16 1,90 1,00 (bez bramki nośna 24,1 wobec 27,9-28,0)
+LZ1ZF: 5NN 7 z 7, TEST 8 z 8. RG6G: 5NN dalej 0 z 6. Czas 3 kandydatek na 12 s P
+26 ms (było 19). diag.py 121/121. Na żywo nie sprawdzone.
+
+Gdzie mieszka: `dsp/viterbi.py` (DELTA*, delta_stacji, SZYBKIE, KARA_SZYBKICH),
+wzorzec `probki/ic7300_usb_LZ1ZF_14014kHz_FIL3_20261220_1114` (210 s, prawda
+z ICOM-a na filmie).
+
+## Zmiana tempa na przerwie między znakami; wzorzec R5DC (20.12)
+
+Objaw: film z kamery 20.12 12:29-12:40 (14,014 MHz), R5DC woła „R5DC R5DC
+TEST”. ICOM: „R5DC R5DCTEST”; program (z DELTA): „R5DC R5DCT ST” za każdym
+razem. Obwiednia tonu: znak kropka 50, przerwa 30, kreska 131 ms; „TEST”
+doklejone przerwą 108 ms (międzyznakową) i szybsze: T 101, E 41, przerwy
+między literami 79, S z przerwami 20 ms.
+
+Przyczyna: sieć widzi „E” wyraźnie (P > 0,9 przez 40 ms). Viterbi pozwalał
+zmienić tempo (szybkie stany) tylko na PS/CI — żeby przejść na szybkie
+„TEST”, wstawiał przerwę słowną 210 ms, połykając „E”.
+
+Co pomogło: przejście PL <-> szybki element (PLs <-> wolny) z karą
+KARA_ZMIANY_PL = 4 (log). Bez kary: SQ2MMX 4331 -> 4269 (ocena 1375 -> 1363),
+negatywy nośna 1,03 -> 1,19, SSB 1,90 -> 2,00. Z karą 4: test 1387/1293,
+SQ2MMX 4331 (ocena 1376), negatywy 1,03 / 5,16 / 1,90 / 1,00 — jak bez
+zmiany. Wzorzec R5DC (9 x „R5DC R5DC TEST”, 27 słów): 19 -> 27; ten sam
+wynik dla kar 0-8. RG6G 33/44 i LZ1ZF 63/65 bez zmian. diag.py 121/121.
+Kara przejścia wymagała nowego argumentu `pkara` w `_naprzod` (numba).
+
+Inne z filmu: wymiany „5NN 2N” (RN5AA, YT1XC, SQ9FQY, EA3AVV, F1ADG, SV9MBH,
+SP2MHS, SM6IQD, YO5BDL, R6DX, PG0T, S50DK, DA2K, UA6GO) program czyta co
+najmniej jak ICOM, często czyściej (YT1XC: ICOM „TYT1XC EINN 2N”). Film
+12:19 (I3FIY): program ok. 15 x I3FIY wobec ok. 10 czystych u ICOM-a.
+
+Gdzie mieszka: `dsp/viterbi.py` (ZMIANA_NA_PL, KARA_ZMIANY_PL, _gramatyka,
+pkara), wzorzec `probki/ic7300_usb_R5DC_14014kHz_FIL3_20261220_1239`
+(55 s, prawda: ICOM + liczba powtórzeń z obwiedni).
+
+## RG6G drugi raz: wstawki 0,6, nie 0,7 — wybór tempa odrzucony (20.12)
+
+Film z kamery 20.12 12:56-13:14 (14 MHz). EA6N (12:56-13:02): program co
+najmniej jak ICOM. RG6G (13:04-13:14): ICOM „5NN 2N”, „TU RG6G”, „CQ RG6G”;
+program (wersja z 12:12, DELTA, bez zmiany tempa na PL) „RNT 2N”/„RNN 2N”,
+„TET RG6G”, „TNMT/CMT RG6G”. Obwiednia (YU1XO, 13:11): zwykle kropka 44,
+przerwa 32, kreska 119 ms; 5NN i TU: kropka 27-29, przerwa 16-20, kreska
+71-74 — 0,6 zwykłego tempa (LZ1ZF: 0,75). „2N” zwykłym tempem.
+
+Na fragmencie 13:08-13:14 (370 s): TU RG6G / CQ RG6G przy 0,7: 5 / 5,
+przy 0,65 i 0,6: 8 / 9-10. Ale 0,6 psuje LZ1ZF (63 -> 49/65).
+Próba: odczyt dla wariantów 0,6 i 0,7, wygrywa lepszy wynik na ramkę (jak
+przy jednostce). Okna 12 s: RG6G 32/44, LZ1ZF 58/65, R5DC 27/27, fragment
+TU 8 CQ 8 — najlepsze z obu. Pomiar standardowy wobec samego 0,7:
+SQ2MMX 4331 -> 4337, ale ocena 1376 -> 1369; negatywy nośna 1,03 -> 1,19,
+AM 5,16 -> 5,25, pokój 1,00 -> 1,09; czas Viterbiego 37 -> 74 ms na krok.
+ODRZUCONE (zysk na jednej stacji, strata na danych do oceny). Zostaje 0,7.
+
+5 w szybkim 5NN RG6G dalej nieczytelne (sieć nie rozdziela kropek 27 ms
+z przerwami 18 ms). Do rozważenia: gramatyka zwrotów (?NN po znaku -> 5NN)
+albo trening z szybkimi wstawkami.

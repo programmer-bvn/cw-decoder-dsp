@@ -47,10 +47,9 @@ class Pasek(QWidget):
 
 
 def polacz_lupe(okno, widok: WidokSygnalu) -> None:
-    """Suwak lupy w skali log (0,25 s ... pamięć), przełączniki nakładek, „na żywo"."""
+    """Suwak lupy w skali log (0,25 s ... pamięć), przełączniki nakładek, „Pomiar”."""
     from PySide6.QtWidgets import QAbstractButton, QLabel, QSlider
     sld, lbl = okno.findChild(QSlider, "sldLupa"), okno.findChild(QLabel, "lblLupaWartosc")
-    zyw = okno.findChild(QAbstractButton, "btnNaZywo")
     lo = np.log(0.25)
 
     # górna granica czytana za każdym razem: plik zmienia pamięć widoku
@@ -66,23 +65,30 @@ def polacz_lupe(okno, widok: WidokSygnalu) -> None:
     for nazwa, pole in (("chkZbocza", "pokaz_zbocza"), ("chkGrzebien", "pokaz_grzebien")):
         okno.findChild(QAbstractButton, nazwa).toggled.connect(
             lambda v, pole=pole: (setattr(widok, pole, v), widok.update()))
-    kur = okno.findChild(QAbstractButton, "chkKursory")
-    def kursory(v):
-        widok.ustaw_kursory(v)
-        if v and not widok.kursory_wl:      # odmowa (przebieg płynie): przycisk wraca
-            kur.setChecked(False)
-    kur.toggled.connect(kursory)
-
-    def ruch(v):                            # płynący przebieg: kursory wyłączone i nieaktywne
-        if v:
-            kur.setChecked(False)
-        kur.setEnabled(not v)
-    widok.ruch_zmieniony.connect(ruch)
-    ruch(widok.w_ruchu())
     okno.findChild(QAbstractButton, "chkPrzyciagaj").toggled.connect(widok.ustaw_przyciaganie)
-    zyw.toggled.connect(widok.ustaw_na_zywo)
-    widok.na_zywo_zmienione.connect(lambda v: (zyw.blockSignals(True), zyw.setChecked(v),
-                                               zyw.blockSignals(False)))
+    # „Pomiar” (operator 18.12) zamiast „kursory” i „na żywo”: jeden przycisk —
+    # obraz stoi i są kursory A, B; drugie kliknięcie — obraz płynie, kursory
+    # znikają. Dekodowanie trwa. Kliknięcie w przebieg też włącza pomiar.
+    # Plik na ekranie (widok.plik): obraz i tak stoi, przycisk to same kursory.
+    pom = okno.findChild(QAbstractButton, "btnPomiar")
+
+    def ustaw(v):
+        pom.blockSignals(True); pom.setChecked(v); pom.blockSignals(False)
+
+    def pomiar(v):
+        if not getattr(widok, "plik", False):
+            widok.ustaw_na_zywo(not v)
+        widok.ustaw_kursory(v)
+        ustaw(widok.kursory_wl)
+
+    def stoi(na_zywo):
+        if getattr(widok, "plik", False):
+            return
+        widok.ustaw_kursory(not na_zywo)
+        ustaw(not na_zywo)
+    pom.toggled.connect(pomiar)
+    widok.na_zywo_zmienione.connect(stoi)
+    widok.ruch_zmieniony.connect(lambda v: v and ustaw(False))
 
 
 def wstaw(okno, nazwa: str, widzet: QWidget) -> QWidget:

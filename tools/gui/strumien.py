@@ -19,6 +19,7 @@ from tools.gui import analiza as A
 
 ZAKLADKA_S = 12.0          # ogon P do grzebienia (jak VITERBI_S dekodera)
 PEWNE_OD_S = 4.0           # z ogona brane tylko to, co dalej niż tyle od jego początku
+TLO_S = 5.0                # stała czasu tła pasa „wejście” (zmiana wzmocnienia radia: kilka s)
 NAKLADKI_CO = 4            # co tyle kroków (0,25 s) grzebień i regenerat
 
 
@@ -35,18 +36,26 @@ def _p_dekodera(d) -> np.ndarray:
 class NadawcaWidoku:
     def __init__(self):
         self.j = None              # pierwsza jeszcze niewysłana kolumna
+        self.tlo = None            # tło pasa „wejście” [dB], wolno śledzone (analiza.skala_wejscia)
         self.kroki = 0
         self.a, self.b, _ = A._prazki()
 
-    def _widmo(self, x: np.ndarray, x0: int, j0: int, j1: int) -> np.ndarray | None:
+    def _widmo(self, x: np.ndarray, x0: int, j0: int, j1: int, wejscie: bool = False) -> np.ndarray | None:
         """Kolumny j0..j1 widma 512 z sygnału x (x[0] = próbka x0), okna
-        wyśrodkowane na j·hop — jak center=True w pliku."""
+        wyśrodkowane na j·hop — jak center=True w pliku. wejscie: skala od
+        tła (analiza.skala_wejscia), tło śledzone ze stałą ok. TLO_S."""
         hop, pol = Z.HOP_ZBOCZA, A.N_FFT_WEJ // 2
         s, e = j0 * hop - pol - x0, j1 * hop + pol - x0
         if s < 0 or e > x.size or j1 <= j0:
             return None
         p = melref.stft_power(np.asarray(x[s:e], np.float32), A.N_FFT_WEJ, hop, center=False)[:j1 - j0]
-        return _u8(frontend.normalize_db(melref.power_to_db(p[:, self.a:self.b]) + A.KOREKTA_WEJ_DB))
+        db = melref.power_to_db(p[:, self.a:self.b])
+        if not wejscie:
+            return _u8(frontend.normalize_db(db + A.KOREKTA_WEJ_DB))
+        t = A.odniesienie_wejscia(db)
+        waga = min(1.0, (j1 - j0) * hop / C.SR / TLO_S)
+        self.tlo = t if self.tlo is None else self.tlo + waga * (t - self.tlo)
+        return _u8(A.skala_wejscia(db, self.tlo))
 
     def krok(self, d) -> dict:
         hop = Z.HOP_ZBOCZA
@@ -56,7 +65,7 @@ class NadawcaWidoku:
         j0 = max(self.j, -(-(d.raw0 + A.N_FFT_WEJ // 2) // hop))
         out: dict = {"j0": j0}
         if j1 > j0:
-            out["wej"] = self._widmo(d.raw, d.raw0, j0, j1)
+            out["wej"] = self._widmo(d.raw, d.raw0, j0, j1, wejscie=True)
             y, y0 = d.ost_y, d.ost_y0
             out["dos"] = self._widmo(y, y0, j0, j1) if y.size else None
             if y.size:

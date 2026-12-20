@@ -92,9 +92,9 @@ def porty_com() -> list[str]:
     return sorted(str(p) for w in ("ttyUSB*", "ttyACM*") for p in Path("/dev").glob(w))
 
 
-def karty() -> list[tuple[int, str]]:
+def karty(od_nowa: bool = False) -> list[tuple[int, str]]:
     try:
         from tools.aplikacja import _karty
-        return _karty()
+        return _karty(od_nowa)
     except Exception:                              # brak sounddevice / PortAudio
         return []

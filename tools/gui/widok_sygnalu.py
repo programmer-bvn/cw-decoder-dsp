@@ -196,6 +196,7 @@ class WidokSygnalu(QWidget):
         self._ciag = None                   # (x startu, prawy_s na starcie)
         self._pomiar = None                 # (t0, t1)
         self.kursory_wl = False
+        self.plik = False                   # plik na ekranie (dekoder.py): obraz stoi sam
         self.przyciaganie = True
         self._chwyt = None                  # (pasmo, nr kursora, nr kropki | None)
         self._prostokaty: list[tuple[Pasmo, QRectF]] = []      # tylko widoczne
@@ -261,6 +262,21 @@ class WidokSygnalu(QWidget):
                      else _Pierscien(n, 0, np.float32))
         self.zbocza = self.zeby = np.zeros(0)
         self.lupa_zmieniona.emit(self.widok_s)
+
+    def zamien_dane(self, inny: "WidokSygnalu") -> None:
+        """Wymiana obrazu z drugim widokiem o tych samych pasach (18.12): plik
+        na ekranie, a odbiór na żywo dalej zbiera obraz w widoku ukrytym —
+        po powrocie wodospad bez dziury. Wybór pasów (widoczne) zostaje."""
+        for a, b in zip(self.pasma, inny.pasma):
+            a.buf, b.buf = b.buf, a.buf
+            a.opis, b.opis = b.opis, a.opis
+            a.kursory, b.kursory = b.kursory, a.kursory
+        for pole in ("zbocza", "zeby", "odchylki", "pamiec_s", "opis"):
+            x, y = getattr(self, pole), getattr(inny, pole)
+            setattr(self, pole, y)
+            setattr(inny, pole, x)
+        self.lupa_zmieniona.emit(self.widok_s)
+        self.update()
 
     def wyczysc(self) -> None:
         for p in self.pasma:

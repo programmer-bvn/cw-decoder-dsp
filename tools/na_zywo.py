@@ -722,11 +722,15 @@ def _wersja() -> str:
     if WERSJA:
         return WERSJA
     import subprocess
+    # bez okna: proces bez konsoli (exe, okno Qt) przy każdym gicie błyskał
+    # czarnym okienkiem — 19.12 operator: dwa „duchy” przy każdej zmianie źródła
+    bez_okna = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     try:
         r = subprocess.run(["git", "describe", "--always", "--dirty", "--tags"], capture_output=True,
-                           text=True, cwd=Path(__file__).resolve().parent.parent, timeout=5)
+                           text=True, cwd=Path(__file__).resolve().parent.parent, timeout=5,
+                           creationflags=bez_okna)
         g = subprocess.run(["git", "branch", "--show-current"], capture_output=True, text=True,
-                           cwd=Path(__file__).resolve().parent.parent, timeout=5)
+                           cwd=Path(__file__).resolve().parent.parent, timeout=5, creationflags=bez_okna)
         return f"{r.stdout.strip()} ({g.stdout.strip()})" if r.returncode == 0 else "nieznana"
     except (OSError, subprocess.SubprocessError):
         return "nieznana"
@@ -901,7 +905,7 @@ def _praca_okna(q, stop, prog, cfg: dict) -> None:
         d = OdczytNaZywo(model, ton_cw=ton, takt=bool(cfg.get("takt")))
         s = Sesja(C.SR, ton, st.get("pasmo"), cfg.get("zrodlo", f"karta {cfg['device']} (Windows, okno)"),
                   st.get("skad_ton", "CI-V 0x14 0x09")) if cfg["zapis"] else None
-        gen = (_strumien_wav(Path(cfg["wav"]), cfg.get("tempo", 1.0)) if cfg.get("wav")
+        gen = (_strumien_wav(Path(cfg["wav"]), cfg.get("tempo", 1.0), bool(cfg.get("petla"))) if cfg.get("wav")
                else _strumien_karty(cfg["device"]))
         wod = Wodospad()
         # okno Qt (tools/gui/dekoder.py, 08.11): kolumny 5 ms do widoku sygnału;
@@ -1556,19 +1560,25 @@ def serwer(port: int, zapis: bool = True) -> None:
                 print("\n--- most rozłączony ---", flush=True)
 
 
-def _strumien_wav(sciezka: Path, tempo: float = 1.0):
+def _strumien_wav(sciezka: Path, tempo: float = 1.0, petla: bool = False):
     """Nagranie zamiast karty: tempo 1 = rzeczywiste (próba mostu bez radia,
-    „Otwórz nagranie” w okienku), 2, 4 — szybciej, 0 — ile się da."""
+    „Otwórz nagranie” w okienku), 2, 4 — szybciej, 0 — ile się da.
+    petla: w kółko (demo w oknie Qt, 18.12)."""
     a = frontend.load_audio(sciezka)
     n = C.SR // 10
     t0 = time.perf_counter()
-    for i in range(0, a.size, n):
-        if tempo > 0:
-            # równać do zegara, nie spać 0,1 s po każdym kawałku: liczenie kroku
-            # doliczało się do snu i nagranie szło ~0,7x (25.10: 31 s dźwięku w 43 s —
-            # wyglądało na 30-sekundowy start programu)
-            time.sleep(max(0.0, t0 + (i + n) / C.SR / tempo - time.perf_counter()))
-        yield a[i:i + n]
+    k = 0                                   # próbek wydanych od startu (zegar przez pętle)
+    while True:
+        for i in range(0, a.size, n):
+            if tempo > 0:
+                # równać do zegara, nie spać 0,1 s po każdym kawałku: liczenie kroku
+                # doliczało się do snu i nagranie szło ~0,7x (25.10: 31 s dźwięku w 43 s —
+                # wyglądało na 30-sekundowy start programu)
+                time.sleep(max(0.0, t0 + (k + n) / C.SR / tempo - time.perf_counter()))
+            k += min(n, a.size - i)
+            yield a[i:i + n]
+        if not petla:
+            return
 
 
 def most(device: int | str, z_civ: bool, host: str, port: int, wav: Path | None = None) -> None:

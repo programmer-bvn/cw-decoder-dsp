@@ -100,16 +100,19 @@ mikrofon przy głośniku radia. Program <b>tylko odbiera</b>: niczego w radiu ni
 Przy pierwszym uruchomieniu zajrzyj do dwóch ostatnich.</p>
 
 <div class="krok"><div class="nr">6</div><div class="tresc">
-  <b>Zakładka Źródło</b> — kliknij wejście, na które idzie dźwięk z radia. Lista to te same wejścia,
-  które pokazują ustawienia dźwięku Windows. Radio z kablem USB: zwykle
-  „<b>USB Audio</b> …”. Mikrofon przy głośniku: „Mikrofon …”. Gdy Windows nie ma żadnego wejścia,
-  lista mówi „Brak wejść dźwięku — tylko odczyt z pliku”. Nie wiesz które? Wybierz, przejdź na
-  zakładkę Odbiór, kliknij <b class="przycisk">Słuchaj</b> i patrz na górny pas <i>wejście</i> — przy dobrym
-  wejściu widać na nim sygnał z radia. Pusto — zatrzymaj i wybierz inne.
-  Radio podłączone już po starcie programu? <b class="przycisk">Odśwież listę</b>.
+  <b>Zakładka Źródło</b> — skąd program dekoduje. Program dekoduje zawsze: od pierwszego uruchomienia
+  leci <b>Demo</b> (CW wygenerowane w programie, w kółko), żeby od razu było widać, jak wygląda odbiór.
+  Pod nim te same wejścia, które pokazują ustawienia dźwięku Windows. Radio z kablem USB: zwykle
+  „<b>USB Audio</b> …”. Mikrofon przy głośniku: „Mikrofon …”. Kliknięcie wejścia od razu przełącza
+  odbiór — program zapamięta wybór i po następnym uruchomieniu sam zacznie słuchać tego wejścia.
+  Nie wiesz które? Kliknij i patrz na górny pas <i>wejście</i> na zakładce Odbiór — przy dobrym
+  wejściu widać na nim sygnał z radia. Pusto — wybierz inne.
+  Radio podłączone albo włączone już po starcie programu pojawi się na liście samo, po 1–2 s
+  (na dole okna napis „Nowe wejście dźwięku”); zapamiętane wcześniej radio od razu przejmuje odbiór.
   <img class="zrzut sredni" src="zrodlo_pl.png" alt="Zakładka Źródło">
   <br>Ostatnia pozycja listy, <b>Nagranie odtwarzane jak z radia</b>, puszcza zapisany plik WAV przez dekoder
-  na żywo — np. żeby sprawdzić, jak nowa wersja czyta to samo nagranie.
+  na żywo — np. żeby sprawdzić, jak nowa wersja czyta to samo nagranie. Po końcu nagrania odbiór wraca
+  do poprzedniego źródła.
 </div></div>
 
 <div class="krok"><div class="nr">7</div><div class="tresc">
@@ -137,15 +140,21 @@ Przy pierwszym uruchomieniu zajrzyj do dwóch ostatnich.</p>
     <tr><td>Edytuj słownik</td><td>Otwiera <i>slownik_osobisty.txt</i>: imiona, QTH, znaki znajomych —
         dekoder rozpozna je w całości i pokaże na zielono.</td></tr>
   </table>
-  Wszystko zapisuje się od razu — następnym razem wystarczy kliknąć <b class="przycisk">Słuchaj</b>.
+  Wszystko zapisuje się od razu — następnym razem program sam zacznie odbiór.
 </div></div>
 
 <h2 class="strona">4. Okno odbioru</h2>
 <img class="zrzut" src="okno_pl.png" alt="Zakładka Odbiór w czasie odbioru">
 <table>
-  <tr><td>Słuchaj / Zatrzymaj</td><td>Odbiór na żywo ze źródła wybranego na zakładce Źródło. Start trwa 2–3 s.
-      Linijka obok pokazuje poziom, ton stacji i tempo (WPM).</td></tr>
-  <tr><td>Otwórz plik…</td><td>Czyta cały zapisany plik naraz (punkt 5).</td></tr>
+  <tr><td>Linijka u góry</td><td>Poziom, ton stacji i tempo (WPM). Odbiór rusza sam przy starcie programu
+      (2–3 s) ze źródła z zakładki Źródło i trwa bez przerwy.</td></tr>
+  <tr><td>Pomiar</td><td>Pod wodospadem. Zatrzymuje obraz i włącza kursory A, B (punkt 5); tekst i obraz dalej
+      się zbierają. Drugie kliknięcie — obraz płynie od bieżącej chwili, bez przerwy w wodospadzie
+      (program pamięta ostatnie 2 minuty). Kliknięcie w przebieg też włącza pomiar.</td></tr>
+  <tr><td>wersja</td><td>Numer Twojej wersji; kliknięcie otwiera stronę wydań. Czerwony napis
+      <b style="color:#c62828">Dostępna nowa wersja</b> — punkt 7.</td></tr>
+  <tr><td>Otwórz plik…</td><td>Na zakładce Źródło, obok listy wejść. Czyta cały zapisany plik naraz (punkt 5).
+      Odbiór w tym czasie trwa; <b class="przycisk">◀ Wróć do odbioru</b> pokazuje go z powrotem.</td></tr>
   <tr><td>tempo</td><td>Szybkość odtwarzania nagrania „jak z radia”: 1× jak na żywo, 2×, 4×, max.</td></tr>
   <tr><td>Zgłoś problem</td><td>Raport do autora, gdy program źle czyta (punkt 6).</td></tr>
   <tr><td>ton nad szumem</td><td>Zielony pasek: jak mocno stacja wystaje ponad szum.</td></tr>
@@ -159,7 +168,8 @@ Przy pierwszym uruchomieniu zajrzyj do dwóch ostatnich.</p>
       do 5 % T9, 10 % T8, 15 % T7, 25 % T6, 40 % T5, 60 % T4, więcej T3; przerwy w nadawaniu (zasilanie bez
       prostowania) T1–T2. „?” — szum za duży, żeby tętnienie zmierzyć. To podpowiedź, raport daje operator.</td></tr>
   <tr><td>Pasy z sygnałem</td><td>Ta sama chwila na wszystkich pasach, najnowsze z prawej:
-      <b>wejście</b> — dźwięk z radia; <b>po obróbce</b> — po oczyszczeniu, odbierana stacja przestrojona na 750 Hz;
+      <b>wejście</b> — dźwięk z radia, w kolorach jak wodospad radia: szum w filtrze zielono-żółty,
+      stacja czerwona, wszystko poza filtrem ciemne (gdy w filtrze jest sam szum, stacji tam nie ma); <b>po obróbce</b> — po oczyszczeniu, odbierana stacja przestrojona na 750 Hz;
       <b>oczami sieci</b> — to, co widzi sieć neuronowa; <b>P(klucz)</b> — jak pewna jest sieć, że klucz jest
       wciśnięty; <b>regenerat</b> — kropki i kreski odtworzone z odczytanych liter.
       Przycisk <b class="przycisk">pasy ▾</b> wybiera, które pasy widać.</td></tr>
@@ -173,12 +183,14 @@ Przy pierwszym uruchomieniu zajrzyj do dwóch ostatnich.</p>
 
 <h2>5. Otwórz plik — pomiar sygnału jak na oscyloskopie</h2>
 <p><b class="przycisk">Otwórz plik…</b> czyta cały zapisany plik (np. sesję z folderu <i>sesje</i>) w kilka sekund
-i pokazuje go na pasach — można się po nim przesuwać i mierzyć. Ten sam widok działa podczas odbioru na żywo.</p>
+i pokazuje go na pasach — można się po nim przesuwać i mierzyć. Odbiór ze źródła w tym czasie trwa dalej;
+<b class="przycisk">◀ Wróć do odbioru</b> (u góry) pokazuje go z powrotem razem z tekstem odebranym w międzyczasie.
+Ten sam widok i te same pomiary działają podczas odbioru — po kliknięciu <b class="przycisk">Pomiar</b>.</p>
 <img class="zrzut" src="plik_pl.png" alt="Odczyt pliku z pomiarem">
 <table>
   <tr><td>Mysz</td><td><b>kółko</b> — lupa (więcej albo mniej czasu na ekranie); <b>lewy, ciągnij</b> — przesuwanie
       w czasie; <b>prawy, ciągnij</b> — pomiar odcinka w milisekundach (np. długość kropki);
-      <b>dwuklik</b> albo <b class="przycisk">na żywo</b> — z powrotem do najnowszych danych.</td></tr>
+      <b>dwuklik</b> — z powrotem do najnowszych danych (podczas odbioru: obraz znów płynie).</td></tr>
   <tr><td>lupa</td><td>Ile sekund mieści się na ekranie (to samo co kółko myszy).</td></tr>
   <tr><td>zbocza po regeneracji</td><td>Żółte pionowe linie przez wszystkie pasy: początki i końce kropek i kresek
       odtworzone z odczytanych liter. Gdy leżą na brzegach śladów na wodospadach — dekoder trafia.</td></tr>
@@ -186,7 +198,7 @@ i pokazuje go na pasach — można się po nim przesuwać i mierzyć. Ten sam wi
       uchwycił. Ręka albo klucz z nierównym rytmem rozjeżdża się z grzebieniem.</td></tr>
   <tr><td>Kropki na pasie regenerat</td><td>Odchyłka zbocza z sieci od zbocza odtworzonego: <b style="color:#3c8be0">niebieska</b> —
       wcześniej, <b style="color:#e04040">czerwona</b> — później. Opis pasa podaje rozrzut w ms i w jednostkach (kropkach).</td></tr>
-  <tr><td>kursory</td><td>Dwa kursory czasu A i B na każdym pasie, na każdym dwie kropki do przesuwania góra–dół:
+  <tr><td>Pomiar</td><td>Dwa kursory czasu A i B na każdym pasie, na każdym dwie kropki do przesuwania góra–dół:
       czas między A i B, poziom w % i częstotliwość w miejscu kropki — szerokość sygnału, stosunek sygnału do tła,
       dryf tonu. <b>przyciągaj do linii</b> — kursor przyskakuje do najbliższego zbocza albo zęba grzebienia.</td></tr>
 </table>
@@ -212,11 +224,10 @@ Adres: <b>programmer.bvn@gmail.com</b>. Każde zgłoszenie jest analizowane — 
 co było przyczyną.</p>
 
 <div style="break-inside: avoid"><h2>7. Nowa wersja</h2>
-<p>Gdy na GitHubie jest nowsza wersja, nad zakładkami pojawia się czerwony pasek:</p>
-<img class="pasek" src="nowa_wersja_pl.png" alt="Pasek nowej wersji"></div>
-<p><b class="przycisk">Pobierz nową wersję</b> otwiera stronę pobierania — dalej jak w punkcie 1.
-<b class="przycisk">Później</b> chowa pasek do następnego uruchomienia. Numer Twojej wersji jest zawsze
-widoczny przy przyciskach na zakładce Odbiór.</p>
+<p>Numer Twojej wersji jest zawsze widoczny w polu u góry zakładki Odbiór. Gdy na GitHubie jest nowsza
+wersja, to samo pole pokazuje czerwony napis:</p>
+<img class="pasek" src="nowa_wersja_pl.png" alt="Pole nowej wersji"></div>
+<p>Kliknięcie otwiera stronę pobierania — dalej jak w punkcie 1.</p>
 
 <h2>8. Gdy coś nie działa</h2>
 <table>
