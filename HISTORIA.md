@@ -6194,3 +6194,23 @@ Ale zbiór testowy -10 słów w oknach. Hipoteza: tam „*" działał jak
 bezpiecznik dla śmieci. Do zbadania, które pliki tracą, zanim LAM 0
 pójdzie do programu. Wniosek ogólny: wiedza językowa na poziomie zwrotów
 (5NN, TU, znaki), nie pojedynczych liter.
+
+## Drzewo kodów po poprawce brzegu okna: kandydat do programu (20.12)
+
+Dalszy ciąg wpisu wyżej. Straty zbioru testowego przy LAM 0 (-10 słów)
+miały jedną przyczynę: 9 z 10 to „599" -> „EH 99" w kopiach jednego
+nagrania (qso5_cyfry). Piątka wypadała na końcu okna 20 s; program kończył
+okno w przerwie wewnątrz znaku, a drzewo nie miało przerwy po pełnej
+literze — rozbijało ją na E + H. Dodany ślepy stan „PZ|KONIEC" (przerwa
+po pełnej literze, tylko na końcu okna).
+
+Pomiar standardowy (zbocza_5, p_z5_stary), program -> drzewo:
+zbiór testowy 1387/1293 -> 1388/1295 (3 pliki lepiej, 1 gorzej: sesja
+„CQ CQ" -> „CQC TK"); SQ2MMX 4331 (ocena 1376) -> 4645 (1444, +4,9 %);
+negatywy z bramką nośna 1,03 -> 1,11, AM 5,16 -> 5,25, SSB 1,90, pokój
+1,00 bez zmian; kamera LZ1ZF 59 -> 58 (LZ1ZF -> DZ1ZF raz), R5DC 21,
+RG6G 26 bez zmian. Zysk w zgłoszeniach jest prawdziwy w tekście („9* CB M"
+-> „9A1CBM", „DEF*SZF*SZPSE" -> „DE F4FS ZF4FSZ PSE").
+Koszt: Viterbi 56 -> 232 ms na okno 20 s (stanów 10 -> ok. 130; pomiar
+przy obciążonej maszynie, stosunek ok. 4x). Do decyzji operatora: wpięcie
+do dsp/viterbi.py i sprawdzenie odczytu na żywo (czas!).

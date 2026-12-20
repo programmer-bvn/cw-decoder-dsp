@@ -25,8 +25,12 @@ os.chdir(REPO)
 from dsp import viterbi as V          # noqa: E402
 from tools import nagrania           # noqa: E402
 
-LAM = float(sys.argv[1])
-CO = sys.argv[2] if len(sys.argv) > 2 else "tnr"
+# procesy potomne (Windows: spawn) wczytują moduł jeszcze raz z sys.argv pomiaru
+try:
+    LAM = float(sys.argv[1])
+    CO = sys.argv[2] if len(sys.argv) > 2 else "tnr"
+except (IndexError, ValueError):
+    LAM, CO = 0.0, "tnr"
 KODY = {k: v for k, v in V._ODWROTNY.items() if k}
 PREF = sorted({k[:i] for k in KODY for i in range(1, len(k))})   # prefiksy z dalszym ciągiem
 
@@ -76,6 +80,9 @@ def _siec(pasma):
             dodaj(f"PZ{b}|{pf}", "PZ", b, False)
         dodaj(f"K1{b}|E", "K1", b, True); dodaj(f"K3{b}|E", "K3", b, True)
         dodaj(f"PL{b}", "PL", b, False)
+        # okno 20 s urywa się w przerwie po pełnej literze (ślepy zaułek, tylko na końcu);
+        # bez tego „5” na brzegu okna -> „EH” (pierwsza wersja, 20.12)
+        dodaj(f"PZ{b}|KONIEC", "PZ", b, False)
     dodaj("PS", "PS", "", False); dodaj("CI", "CI", "", False)
     zm = -V.KARA_ZMIANY_PL
     for b in pasma:
@@ -92,6 +99,7 @@ def _siec(pasma):
                 if pf + e in KODY:
                     poprz[ke].append((f"PZ{b}|{pf}", LAM * LP[KODY[pf + e]]))
         poprz[f"PL{b}"] = [(f"K1{b}|E", 0.0), (f"K3{b}|E", 0.0)]
+        poprz[f"PZ{b}|KONIEC"] = [(f"K1{b}|E", 0.0), (f"K3{b}|E", 0.0)]
         poprz["PS"] += [(f"K1{b}|E", 0.0), (f"K3{b}|E", 0.0)]
         poprz["CI"] += [(f"K1{b}|E", 0.0), (f"K3{b}|E", 0.0)]
     poprz["CI"].append(("CI", 0.0))
@@ -104,7 +112,7 @@ _SIEC = {}
 from numba import njit
 
 
-@njit(cache=True)
+@njit(cache=False)   # cache numby wczytuje moduł jeszcze raz (pod nazwą tools.*)
 def _naprzod(cm, cg, znak, d, kara, granice, poprz, pkara, start):
     """Kopia V._naprzod: skad_s int16 (stanów > 127), poprzednicy po kolumnach poprz."""
     T = cm.size - 1
