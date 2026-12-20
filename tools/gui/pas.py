@@ -179,8 +179,10 @@ class ProgNaWidmie(QWidget):
         zapas = self.nad_db - proc_na_db(self.proc)
         tekst = f"{self.proc:.0f}%" + (" · " + tr("auto") if self.auto else "")
         q.setPen(kol)
-        r = QRectF(self.rect()).adjusted(10, 5, -10, 0)
-        q.drawText(r, Qt.AlignRight | Qt.AlignTop, tekst)
+        # wartość progu tą samą czcionką co odczyt S-metra (operator 20.12)
+        q.setFont(QFont(self.font().family(), 16, QFont.Bold))
+        q.drawText(QRectF(self.rect()).adjusted(10, 1, -10, 0), Qt.AlignRight | Qt.AlignTop, tekst)
+        q.setFont(QFont(self.font().family(), 8))
         # próg 0 = blokada wyłączona (na_zywo: prog_db 0) — „zapas” nic wtedy nie znaczy
         wyl = self.proc <= 0.0
         q.setPen(NAPIS_SZARY if wyl or zapas < 0 else QColor("#5fbf7a"))
