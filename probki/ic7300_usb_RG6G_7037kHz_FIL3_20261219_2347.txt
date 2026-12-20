@@ -1,0 +1,30 @@
+# OPIS PRÓBKI — tę część wypełniasz ręcznie, narzędzie jej nie nadpisuje.
+
+nadane:        CQ RG6G RG6G CQ RG6G RG6G TU RG6G DL5RMH 5NN 2N TU RG6G PY2PLL 5NN 2N TU RG6G CQ RG6G RG6G NN4SS 5NN 2N TU RG6G K4BAI 5NN 2N TU RG6G RN4HAB 5NN 2N TU RG6G CQ RG6G RG6G M0AGP 5NN 2N TU RG6G
+nadajnik:      NIEZNANY — RG6G w zawodach, wołający z pile-upu
+odbiornik:     IC-7300MK2  (odbior wlasny)
+klucz:         keyer zawodniczy; „5NN” (a pewnie i „TU”) przyspieszone ok. 2x
+tempo zadane:  ok. 30 WPM, „5NN” ok. 55-60 WPM (zmierzone: kropka 41-47 ms, w 5NN 29-32 ms, przerwy 10-15 ms)
+pasmo:         7.036806 MHz, CW-R (odczyt CI-V przed sesją)
+filtr:         FIL3 (odczyt CI-V przed sesją)
+tor:           USB audio z IC-7300MK2, okno Qt dekodera 0.10.1
+uwagi:         fragmenty: prawda z dekodera radia na filmie z kamery 19.12 23:47-23:53, tylko to, co radio odczytało czysto; CQ radio czytało częściej (część CQ też szybka?). 20.12, wycinek 165-525 s sesji sesja_20261219_234440 (23:47:25-23:53:25). Wzorzec na szybkie 5NN: program czytał ATE/ATT/NET/AEE, ICOM 5NN. Znaki wołających i 2N program czytał dobrze.
+
+# ---- PONIŻEJ MIERZONE AUTOMATYCZNIE, NIE EDYTUJ ----
+# zmierzone dla config: SR=8000, pasmo 400-1200 Hz,
+#                       ton 750+/-80 Hz,
+#                       tempo 12-32 WPM
+
+zrodlo:        8000 Hz, 1 kan., 360.0 s
+szczyt obrazu: 28.4 dB   (korekta poziomu -11.4 dB do celu 17 dB)
+tlo:           2.9 dB   kontrast 25.6 dB
+szerokosc:     250 Hz (10 z 32 pasm w granicach 10 dB)
+ton:           mediana 758 Hz, zakres 730-785 Hz, w zakresie czytelnym 100% czasu
+tempo:         30.0 WPM (najkrotszy element 40 ms)
+elementy [ms]: 10pct 40, mediana 120, 90pct 242   stosunek 6.05
+elementow:     820, klucz 26% czasu
+
+ocena:
+  - PRZESTEROWANE: szczyt 28.4 dB dochodzi do DB_MAX=24; potrzeba -11 dB
+  - ton ROZLANY na 250 Hz (czysty CW to ok. 75 Hz) — przesterowanie albo dwie stacje
+  - stosunek długości elementów 6.1 (kropka:kreska powinno dać ok. 3) — możliwe dwie stacje albo trzaski

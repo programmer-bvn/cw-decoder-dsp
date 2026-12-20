@@ -71,6 +71,42 @@ POPRZEDNICY = {
     "CI": ["K1", "K3", "CI"],
 }
 
+# Szybkie słowa (20.12): keyer zawodniczy RG6G (film z kamery 19.12, sesja
+# 234440) nadaje „5NN” i „TU” (część „CQ” też) ok. 2x szybciej niż resztę:
+# kropka 29-32 ms, przerwa w znaku 10-15 ms (reszta: 41-47 i 19-27 ms).
+# PZ zaczyna się od 0,4 u (3 ramki przy u = 35 ms) — kropki się zlewały:
+# 5NN -> ATE/ATT/NET, TU -> TT (dekoder IC-7300 czytał dobrze). Drugi komplet
+# stanów: elementy z jednostką SZYBKIE x u, przerwy jeszcze x SZYBKIE_PRZERWY
+# (keyer dokłada kropkom stałe ms, przy szybkim tempie przerwy są względnie
+# krótsze); przejście między tempami tylko na granicy słów (PS/CI). Na
+# wyjściu te same nazwy odcinków co wolne — reszta łańcucha bez zmian.
+# KARA_SZYBKICH: koszt każdego szybkiego elementu — szum nie wybiera szybkiego
+# tempa za darmo. Pomiar standardowy (zbocza_5, p_z5_stary), bez -> z:
+# zbiór testowy 1387/1295 -> 1387/1294, SQ2MMX 4244 -> 4283 (ocena 1350 ->
+# 1352), negatywy z bramką nośna 0,71 -> 0,79, AM 4,88 -> 5,16, SSB i pokój
+# bez zmian; wzorzec RG6G 31 -> 36 z 44 (TU 0 -> 5 z 7; 5NN 0 z 6 — piątki
+# „.....” sieć nie rozdziela: dwie z pięciu przerw schodzą tylko do P 0,3-0,5
+# na 2 ramki, wychodzi F/L/K). Bez kary (0,6/1,0/0): SQ2MMX 4306, ale pokój
+# 0,91 -> 1,32, nośna 0,71 -> 1,11. None = wyłączone (stary odczyt).
+SZYBKIE: float | None = 0.7
+KARA_SZYBKICH = 1.0
+SZYBKIE_PRZERWY = 0.6       # przerwy szybkiego słowa względem jego jednostki
+_SZYBKIE_STANY = ("K1", "K3", "PZ", "PL")
+
+
+def _gramatyka(szybkie: bool):
+    """-> (nazwy stanów, poprzednicy) — z szybkimi stanami (nazwa + 's') albo bez."""
+    nazwy = list(NAZWY)
+    poprz = {k: list(v) for k, v in POPRZEDNICY.items()}
+    if szybkie:
+        nazwy += [n + "s" for n in _SZYBKIE_STANY]
+        poprz.update({"K1s": ["PZs", "PLs", "PS", "CI"], "K3s": ["PZs", "PLs", "PS", "CI"],
+                      "PZs": ["K1s", "K3s"], "PLs": ["K1s", "K3s"]})
+        for n in ("PS", "CI"):
+            poprz[n] = poprz[n] + ["K1s", "K3s"]
+    return nazwy, poprz
+
+
 
 # --------------------------------------------------------------------------
 # Jednostka z cepstrum
@@ -169,17 +205,26 @@ def dekoduj(p: np.ndarray, u: float, z_wynikiem: bool = False, odcinki: list | N
     cm = np.r_[0.0, np.cumsum(np.log(p))] * WAGA_EMISJI
     cg = np.r_[0.0, np.cumsum(np.log(1 - p))] * WAGA_EMISJI
     uf = u / DT                                   # ramek na jednostkę
+    tab = list(odcinki or ODCINKI)
+    szybkie = SZYBKIE is not None and SZYBKIE * uf >= 2.0     # szybka kropka >= 2 ramki
+    if szybkie:
+        tab += [(n + "s", z, wz * SZYBKIE * (1.0 if z else SZYBKIE_PRZERWY), sg,
+                 mn * SZYBKIE * (1.0 if z else SZYBKIE_PRZERWY), mx * SZYBKIE)
+                for n, z, wz, sg, mn, mx in tab if n in _SZYBKIE_STANY]
+    nazwy, poprzednicy = _gramatyka(szybkie)
     par = []
-    for nazwa, znak, wz, sig, mn, mx in (odcinki or ODCINKI):
+    for nazwa, znak, wz, sig, mn, mx in tab:
         d = np.arange(max(1, int(round(mn * uf))), max(2, int(round(mx * uf))) + 1)
         kara = -KARA_DLUGOSCI * (np.log(d / (wz * uf))) ** 2 / (2 * sig ** 2)
+        if nazwa in ("K1s", "K3s"):
+            kara = kara - KARA_SZYBKICH
         par.append((znak, d, kara))
-    S = len(ODCINKI)
-    idx = {n: i for i, n in enumerate(NAZWY)}
+    S = len(nazwy)
+    idx = {n: i for i, n in enumerate(nazwy)}
     poprz = np.full((S, S), -1, np.int64)
-    for s, n in enumerate(NAZWY):
-        poprz[s, :len(POPRZEDNICY[n])] = [idx[x] for x in POPRZEDNICY[n]]
-    start = np.zeros(S); start[[idx["K1"], idx["K3"]]] = -2.0   # można zacząć od czegokolwiek
+    for s, n in enumerate(nazwy):
+        poprz[s, :len(poprzednicy[n])] = [idx[x] for x in poprzednicy[n]]
+    start = np.zeros(S); start[[idx[n] for n in nazwy if n[:2] in ("K1", "K3")]] = -2.0   # można zacząć od czegokolwiek
     granice = np.r_[0, np.cumsum([d.size for _, d, _ in par])].astype(np.int64)
     delta, skad_d, skad_s = _naprzod(
         cm, cg, np.array([z for z, _, _ in par]), np.concatenate([d for _, d, _ in par]).astype(np.int64),
@@ -188,7 +233,7 @@ def dekoduj(p: np.ndarray, u: float, z_wynikiem: bool = False, odcinki: list | N
     s = int(np.argmax(delta[T])); t = T
     odc = []
     while t > 0 and s >= 0:
-        d = int(skad_d[t, s]); odc.append((NAZWY[s], t - d, t))
+        d = int(skad_d[t, s]); odc.append((nazwy[s][:2], t - d, t))
         s_prev = int(skad_s[t, s]); t -= d; s = s_prev
     odc.reverse()
     # odcinki -> tekst
