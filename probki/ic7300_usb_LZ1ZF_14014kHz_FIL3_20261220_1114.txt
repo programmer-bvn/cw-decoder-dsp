@@ -1,0 +1,30 @@
+# OPIS PRÓBKI — tę część wypełniasz ręcznie, narzędzie jej nie nadpisuje.
+
+nadane:        CQ LZ1ZF LZ1ZF TEST RW3AI 5NN 28 TU LZ1ZF CQ LZ1ZF LZ1ZF TEST RK4NB 5NN 28 RK4NB 5NN 28 TU LZ1ZF 5NN 28 R5FU 5NN 28 TU LZ1ZF CQ LZ1ZF LZ1ZF TEST CQ LZ1ZF LZ1ZF TEST CQ LZ1ZF LZ1ZF CQ LZ1ZF LZ1ZF TEST F6IIT 5NN 5NN 27 TU LZ1ZF CQ LZ1ZF LZ1ZF TEST LA9OI 5NN 28 TU LZ1ZF CQ LZ1ZF LZ1ZF TEST CQ LZ1ZF TEST
+nadajnik:      NIEZNANY — LZ1ZF w zawodach, wołający z pile-upu
+odbiornik:     IC-7300MK2  (odbior wlasny)
+klucz:         keyer zawodniczy; „5NN” i „TEST” przyspieszone ok. 0,75x, przerwy proporcjonalne (inaczej niż RG6G)
+tempo zadane:  ok. 33 WPM (kropka 34 ms, przerwa 37, kreska 105); 5NN/TEST: kropka 24-27, przerwa 28-30, kreska 77 ms
+pasmo:         14.013783 MHz, CW-R (z wyświetlacza na filmie; sesja zaczęta na 7.032866)
+filtr:         FIL3 (odczyt CI-V przed sesją)
+tor:           USB audio z IC-7300MK2, okno Qt dekodera 0.10.1
+uwagi:         fragmenty: prawda z dekodera radia na filmie z kamery 20.12 11:14:41-11:17:34, tylko to, co radio odczytało czysto. Wycinek 1320-1530 s sesji sesja_20261220_105210 (11:14:10-11:17:40). Program 0.10.1 z szybką jednostką (60e2324) czytał 5NN jako EE T TE, TEST jako T E T.
+
+# ---- PONIŻEJ MIERZONE AUTOMATYCZNIE, NIE EDYTUJ ----
+# zmierzone dla config: SR=8000, pasmo 400-1200 Hz,
+#                       ton 750+/-80 Hz,
+#                       tempo 12-32 WPM
+
+zrodlo:        8000 Hz, 1 kan., 210.0 s
+szczyt obrazu: 28.9 dB   (korekta poziomu -11.9 dB do celu 17 dB)
+tlo:           4.7 dB   kontrast 24.3 dB
+szerokosc:     225 Hz (9 z 32 pasm w granicach 10 dB)
+ton:           mediana 755 Hz, zakres 744-795 Hz, w zakresie czytelnym 100% czasu
+tempo:         30.0 WPM (najkrotszy element 40 ms)
+elementy [ms]: 10pct 40, mediana 60, 90pct 120   stosunek 3.00
+elementow:     931, klucz 34% czasu
+
+ocena:
+  - PRZESTEROWANE: szczyt 28.9 dB dochodzi do DB_MAX=24; potrzeba -12 dB
+  - ton ROZLANY na 225 Hz (czysty CW to ok. 75 Hz) — przesterowanie albo dwie stacje
+  - niski kontrast 24 dB (tło 5 dB)

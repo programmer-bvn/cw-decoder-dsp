@@ -71,26 +71,25 @@ POPRZEDNICY = {
     "CI": ["K1", "K3", "CI"],
 }
 
-# Szybkie słowa (20.12): keyer zawodniczy RG6G (film z kamery 19.12, sesja
-# 234440) nadaje „5NN” i „TU” (część „CQ” też) ok. 2x szybciej niż resztę:
-# kropka 29-32 ms, przerwa w znaku 10-15 ms (reszta: 41-47 i 19-27 ms).
-# PZ zaczyna się od 0,4 u (3 ramki przy u = 35 ms) — kropki się zlewały:
-# 5NN -> ATE/ATT/NET, TU -> TT (dekoder IC-7300 czytał dobrze). Drugi komplet
-# stanów: elementy z jednostką SZYBKIE x u, przerwy jeszcze x SZYBKIE_PRZERWY
-# (keyer dokłada kropkom stałe ms, przy szybkim tempie przerwy są względnie
-# krótsze); przejście między tempami tylko na granicy słów (PS/CI). Na
-# wyjściu te same nazwy odcinków co wolne — reszta łańcucha bez zmian.
+# Szybkie słowa (20.12): keyery w zawodach nadają „5NN”, „TU”, „TEST” (część
+# „CQ”) szybciej niż resztę — RG6G (film z kamery 19.12) ok. 2x, LZ1ZF (20.12)
+# ok. 0,75x. Przy jednej jednostce na okno szybkie kropki giną albo się zlewają:
+# 5NN -> ATE/EE T TE, TU -> TT, TEST -> T E T (dekoder IC-7300 czytał dobrze).
+# Drugi komplet stanów z jednostką SZYBKIE x u; przejście między tempami tylko
+# na granicy słów (PS/CI). Na wyjściu te same nazwy odcinków co wolne.
 # KARA_SZYBKICH: koszt każdego szybkiego elementu — szum nie wybiera szybkiego
-# tempa za darmo. Pomiar standardowy (zbocza_5, p_z5_stary), bez -> z:
-# zbiór testowy 1387/1295 -> 1387/1294, SQ2MMX 4244 -> 4283 (ocena 1350 ->
-# 1352), negatywy z bramką nośna 0,71 -> 0,79, AM 4,88 -> 5,16, SSB i pokój
-# bez zmian; wzorzec RG6G 31 -> 36 z 44 (TU 0 -> 5 z 7; 5NN 0 z 6 — piątki
-# „.....” sieć nie rozdziela: dwie z pięciu przerw schodzą tylko do P 0,3-0,5
-# na 2 ramki, wychodzi F/L/K). Bez kary (0,6/1,0/0): SQ2MMX 4306, ale pokój
-# 0,91 -> 1,32, nośna 0,71 -> 1,11. None = wyłączone (stary odczyt).
+# tempa za darmo. Pierwsza wersja (19.12) miała osobny współczynnik przerw 0,6
+# dostrojony pod RG6G; na LZ1ZF szkodził — zastąpiła go poprawka DELTA (niżej).
+# Pomiar 20.12 (pomiar standardowy zbocza_5 p_z5_stary; wzorce RG6G /44, LZ1ZF /65):
+#   bez szybkich, bez DELTA      RG6G 31 LZ1ZF 49  test 1387/1295  SQ2MMX 4244 (ocena 1350)
+#                                negatywy nośna 0,71 AM 4,88 SSB 1,90 pokój 0,91
+#   0,7 przerwy 0,6 kara 1       RG6G 36 LZ1ZF 49  1387/1294  4283 (1352)  0,79 5,16 1,90 0,91
+#   0,7 kara 0, bez DELTA        RG6G 34 LZ1ZF 62  1387/1295  4321 (1367)  1,11 5,18 1,90 1,09
+#   0,7 kara 0, z DELTA          RG6G 34 LZ1ZF 63  1387/1293  4332 (1371)  1,27 5,26 1,90 1,15
+#   0,7 kara 0,5, z DELTA (to)   RG6G 33 LZ1ZF 63  1387/1293  4331 (1375)  1,03 5,16 1,90 1,00
+# 5NN u RG6G dalej 0 z 6 (piątki 65-80 WPM sieć nie rozdziela). None = wyłączone.
 SZYBKIE: float | None = 0.7
-KARA_SZYBKICH = 1.0
-SZYBKIE_PRZERWY = 0.6       # przerwy szybkiego słowa względem jego jednostki
+KARA_SZYBKICH = 0.5
 _SZYBKIE_STANY = ("K1", "K3", "PZ", "PL")
 
 
@@ -197,6 +196,44 @@ def _naprzod(cm, cg, znak, d, kara, granice, poprz, start):
     return delta, skad_d, skad_s
 
 
+# Zniekształcenie nadajnika (20.12, pomysł operatora): tor formujący nadajnika
+# (narastanie i wygasanie obwiedni), keyer („weight”), filtr odbiornika i sama
+# sieć przedłużają każdy element o stałe DELTA ms, a przerwy o tyle skracają —
+# niezależnie od tempa. Kropka - przerwa w znaku = 2 DELTA. Zmierzone na
+# obwiedni tonu: RG6G +10 ms przy 30 WPM i +9 ms w szybkim 5NN, LZ1ZF -1 / -2 ms.
+# Względnie DELTA/u: niewidoczne przy wolnym tempie, przy 70 WPM połowa przerwy
+# (u -> DELTA: przerwa znika — granica czytelności). Jak Doppler: systematyczne
+# zniekształcenie mierzone z samego sygnału i odejmowane we wzorcach.
+# Mierzone z P sieci, nie z dźwięku: sieć sama częściowo odkręca wagę (RG6G
+# w P: kropka 35, przerwa 35 ms — DELTA 0), a u LZ1ZF poprawia za mocno
+# (kropka 25, przerwa 45 ms — DELTA -10 ms). DELTA z P obejmuje wszystko naraz:
+# nadajnik, keyer, filtr odbiornika i sieć.
+DELTA = True                 # False = bez poprawki (stary odczyt)
+DELTA_MAKS = 0.4             # |DELTA| najwyżej tyle u ...
+DELTA_MAKS_S = 0.015         # ... i tyle sekund
+DELTA_MIN_ELEM = 8           # tyle kropek i tyle przerw w znaku, inaczej DELTA = 0
+
+
+def delta_stacji(p: np.ndarray, u: float) -> float:
+    """P co 5 ms + jednostka -> DELTA [s]: (mediana kropek - mediana przerw w znaku) / 2.
+    Kropki i przerwy w znaku: odcinki P > 0,5 / <= 0,5 krótsze niż 2 u. Jednostka
+    z grzebienia/cepstrum to pół okresu kropka+przerwa — DELTA jej nie zmienia."""
+    b = np.asarray(p) > 0.5
+    if b.size < 3 or not np.isfinite(u) or u <= 0:
+        return 0.0
+    zm = np.r_[0, np.flatnonzero(np.diff(b.astype(np.int8))) + 1, b.size]
+    dl = (zm[1:] - zm[:-1]) * DT
+    stan = b[zm[:-1]]
+    wn = (dl > 0.2 * u) & (dl < 2.0 * u)
+    wn[0] = wn[-1] = False                        # odcinki ucięte brzegiem okna
+    kr, pr = dl[wn & stan], dl[wn & ~stan]
+    if kr.size < DELTA_MIN_ELEM or pr.size < DELTA_MIN_ELEM:
+        return 0.0
+    d = (float(np.median(kr)) - float(np.median(pr))) / 2
+    m = min(DELTA_MAKS * u, DELTA_MAKS_S)
+    return float(np.clip(d, -m, m))
+
+
 def dekoduj(p: np.ndarray, u: float, z_wynikiem: bool = False, odcinki: list | None = None):
     """P co 5 ms + jednostka -> (tekst ze spacjami, odcinki [(nazwa, od, do)])
     [, wynik na ramkę]. odcinki: tabela zamiast ODCINKI (te same nazwy i kolejność)."""
@@ -205,17 +242,19 @@ def dekoduj(p: np.ndarray, u: float, z_wynikiem: bool = False, odcinki: list | N
     cm = np.r_[0.0, np.cumsum(np.log(p))] * WAGA_EMISJI
     cg = np.r_[0.0, np.cumsum(np.log(1 - p))] * WAGA_EMISJI
     uf = u / DT                                   # ramek na jednostkę
-    tab = list(odcinki or ODCINKI)
+    df = delta_stacji(p, u) / DT if DELTA else 0.0  # ramek: + do elementów, - z przerw
+    tab = [(n, z, wz, sg, mn, mx, uf) for n, z, wz, sg, mn, mx in (odcinki or ODCINKI)]
     szybkie = SZYBKIE is not None and SZYBKIE * uf >= 2.0     # szybka kropka >= 2 ramki
     if szybkie:
-        tab += [(n + "s", z, wz * SZYBKIE * (1.0 if z else SZYBKIE_PRZERWY), sg,
-                 mn * SZYBKIE * (1.0 if z else SZYBKIE_PRZERWY), mx * SZYBKIE)
-                for n, z, wz, sg, mn, mx in tab if n in _SZYBKIE_STANY]
+        tab += [(n + "s", z, wz, sg, mn, mx, uf * SZYBKIE)
+                for n, z, wz, sg, mn, mx, _ in tab if n in _SZYBKIE_STANY]
     nazwy, poprzednicy = _gramatyka(szybkie)
     par = []
-    for nazwa, znak, wz, sig, mn, mx in tab:
-        d = np.arange(max(1, int(round(mn * uf))), max(2, int(round(mx * uf))) + 1)
-        kara = -KARA_DLUGOSCI * (np.log(d / (wz * uf))) ** 2 / (2 * sig ** 2)
+    for nazwa, znak, wz, sig, mn, mx, ju in tab:
+        dd = df if znak else -df
+        cel = max(1.0, wz * ju + dd)
+        d = np.arange(max(1, int(round(mn * ju + dd))), max(2, int(round(mx * ju + dd))) + 1)
+        kara = -KARA_DLUGOSCI * (np.log(d / cel)) ** 2 / (2 * sig ** 2)
         if nazwa in ("K1s", "K3s"):
             kara = kara - KARA_SZYBKICH
         par.append((znak, d, kara))
