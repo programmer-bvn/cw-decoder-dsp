@@ -243,17 +243,17 @@
         <translation>margin {z:+.0f} dB</translation>
     </message>
     <message>
-        <location filename="../pas.py" line="264"/>
+        <location filename="../pas.py" line="267"/>
         <source>S-metr</source>
         <translation>S-meter</translation>
     </message>
     <message>
-        <location filename="../pas.py" line="330"/>
+        <location filename="../pas.py" line="333"/>
         <source>brak radia</source>
         <translation>no radio</translation>
     </message>
     <message>
-        <location filename="../pas.py" line="354"/>
+        <location filename="../pas.py" line="357"/>
         <source>Sugerowany RST</source>
         <translation>Suggested RST</translation>
     </message>
