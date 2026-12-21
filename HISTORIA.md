@@ -6369,3 +6369,18 @@ Wniosek: z karą 0,5 neutralne (+1 słowo oceny); bez kary +1,3 % ocena
 kosztem halucynacji. Zysk za mały, by komplikować Viterbiego — nie
 wprowadzone. Szybkie wstawki RG6G dalej czyta źle (5NN 0/6) — tam
 problemem są elementy z sieci (piątki 65-80 WPM), nie gramatyka.
+
+## Kasowanie obcych stacji nic już nie daje (21.12, teza operatora)
+
+Operator 20.12: „nie wygasimy tego z pasma, które nas interesuje — sieć
+musi się nauczyć słuchać pasma takim, jakie jest". Przy wprowadzeniu
+(`dsp/przeciwsygnal.kasuj_obce`, starsza sieć) QRM 75 -> 104 słowa; od 20.10
+trening ma bliskie stacje i tłok. Pomiar standardowy obecnej sieci
+(zbocza_5) z `przygotuj(kasuj=False)`, P od nowa (tag z5_bezkas):
+zbiór testowy 1387/1293 -> 1388/1294; SQ2MMX 4331 (ocena 1376) -> 4347
+(1377); negatywy z bramką nośna 1,03 -> 1,03, AM 5,16 -> 4,18, SSB 1,90,
+pokój 1,00 -> 1,35. Macierz QRM (wpis wyżej): kasowanie bez wpływu na
+„obie strony 50 Hz". Teza się potwierdza: z obecną siecią kasowanie jest
+zbędne, a kosztuje czas (na ARM przygotowanie = tyle co sieć, HISTORIA
+KV260). Do decyzji operatora: usunąć z łańcucha (co nie działa, usuń);
+wymaga też wyłączenia na żywo i jednej nocy pomiaru.
