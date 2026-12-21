@@ -6384,3 +6384,30 @@ pokój 1,00 -> 1,35. Macierz QRM (wpis wyżej): kasowanie bez wpływu na
 zbędne, a kosztuje czas (na ARM przygotowanie = tyle co sieć, HISTORIA
 KV260). Do decyzji operatora: usunąć z łańcucha (co nie działa, usuń);
 wymaga też wyłączenia na żywo i jednej nocy pomiaru.
+
+## Wodospad tempa i rozdział pile-upu po tempie (21.12, kolejka pkt 12)
+
+Pomysł operatora: falki na obwiedni jako wodospad tempa. `tools/wodospad_tempa.py`:
+falka Morleta (10 cykli) na obwiedni pasma +-100 Hz wokół tonu, oś
+WPM = 2,4*f, kolumny unormowane. Jedna stacja 15-45 WPM: szczyt profilu
+dokładnie na tempie (+-0,5 WPM); obok podharmoniczne (pół tempa — kreski).
+Pile-up syntetyczny (2 stacje, -3..+3 dB, df 0/20/60 Hz, 3 próby): oba
+tempa w profilu całego nagrania 51/54; najsłabiej 20/24 WPM (stosunek 1,2)
+przy df 0. Oba naraz w kolumnie 1 s: 53-91 %. Dudnienie stacji df Hz
+daje własny pas 2,4*df WPM (20 Hz -> 48 WPM). LZ1ZF z kamery: równy pas
+34 WPM przy CQ, między nimi inne tempa (QSO).
+
+**Rozdział stacji po tempie — nie.** Pile-up (5 par temp x df 0/20/60,
+2 próby), łańcuch programu z tonem z radia na stacji A, jednostka narzucona
+z wodospadu: stacja B (znak) 0 razy przy każdej jednostce — przygotowanie
+i sieć trzymają stację na tonie, a obca tego samego tonu (df 0) zabija
+odczyt obu (0/0, też program). Jednostka narzucona nie dodała ani jednego
+znaku ponad wybór programu. Wodospad zostaje jako wskaźnik dla operatora
+(czy w pasemku jest jedno tempo czy dwa), nie dla dekodera.
+
+**Detektor kolizji z dudnienia (pkt 15) — nie.** Widmo obwiedni 2 s,
+prążek 8-95 Hz: harmoniczne kluczowania dają 100 % fałszywych alarmów
+przy samej stacji. Widmo obwiedni WEWNĄTRZ elementów > 80 ms: df 10 Hz
+83 %, 15-30 Hz 0 % (dudnienie przy równych poziomach tnie element na
+kawałki), fałszywe 17-33 %. Kolizję wykrywać w widmie (atomy, pętla tonu),
+nie w obwiedni.
