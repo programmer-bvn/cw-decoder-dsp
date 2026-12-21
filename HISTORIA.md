@@ -6352,3 +6352,20 @@ częstotliwości ich pasma boczne mają tyle co nasza. Obniżenie progu tego
 nie rozwiąże (szum przy tonie radia 4,2 dB, wpis 08.11). Do rozdzielenia
 potrzebna inna cecha — rytm (nasza kluczuje inaczej niż spódnice sąsiadów)
 albo atomy (pkt 16). Zostaje otwarte.
+
+## Gramatyka zwrotów w szybkim paśmie (21.12, kolejka pkt 11)
+
+Na drzewie kodów (wpis 20.12): w paśmie szybkim (x0,7) Viterbi może złożyć
+tylko znaki zwrotów nadawanych szybko przez makra — 5 N T U E S C Q R
+i cyfry (5NN, TU, TEST, CQ, numery). Skrypt: drzewo kodów z osobnym
+zestawem kodów dla pasma szybkiego (scratchpad sesji, wynik tu).
+Odniesienie — samo drzewo: test 1295, SQ2MMX 4645 (ocena 1444), negatywy
+nośna 1,11 AM 5,25 SSB 1,90 pokój 1,00, kamera RG6G 26 LZ1ZF 58.
+- ograniczenie + kara szybkich 0,5: test 1295, SQ2MMX 4655 (1445), negatywy
+  1,11 / 5,19 / 1,90 / 1,00, RG6G 27 (TU 0 -> 1), LZ1ZF 58;
+- ograniczenie, kara 0: test 1295, SQ2MMX 4705 (1463), negatywy
+  1,35 / 5,33 / 1,90 / 1,15, RG6G 27, LZ1ZF 59.
+Wniosek: z karą 0,5 neutralne (+1 słowo oceny); bez kary +1,3 % ocena
+kosztem halucynacji. Zysk za mały, by komplikować Viterbiego — nie
+wprowadzone. Szybkie wstawki RG6G dalej czyta źle (5NN 0/6) — tam
+problemem są elementy z sieci (piątki 65-80 WPM), nie gramatyka.
