@@ -6620,3 +6620,14 @@ w nagraniach nie mamy — skuteczność znana tylko ze sztucznych trzasków.
 **Po poprawce toru tonu** (z5_trz4, to jest w 0.10.3), bez -> z odtrzaskiwaniem:
 test 1389/1296 -> 1389/1295, SQ2MMX 4658 (1444) -> 4660 (1444), zgłoszenie 01.12
 131 -> 130, negatywy 1,11/4,19/1,90/1,35 -> 1,11/4,12/1,90/1,35.
+
+
+## 22.12.2026 — 0.10.1 nie wstaje po użyciu 0.10.2 / 0.10.3
+
+Objaw (operator): przy starcie 0.10.1 „ValueError: invalid literal for int()
+with base 10: '16.595744680851062'”. Przyczyna: wszystkie wersje mają wspólny
+`ustawienia.ini`; od 0.10.2 próg blokady ciągnie się kreską i zapisywał się
+z ułamkiem, a okna Qt do 0.10.1 czytają go przez `int()`. Pomogło: zapis
+w całych dB (tools/gui/dekoder.py); pierwszy start poprawionej wersji naprawia też
+plik z ułamkiem. Wydana 0.10.2 i zbudowana 0.10.3 jeszcze zapisują ułamek.
+Wniosek: zmiana typu pola w ustawieniach psuje starsze wersje obok.

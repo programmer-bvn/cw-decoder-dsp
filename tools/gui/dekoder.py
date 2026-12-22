@@ -406,7 +406,10 @@ class Dekoder:
 
         def zmiana(db: float):
             self.odbior.prog.value = float(db)
-            u.setValue("okno/prog_blokady", float(db))
+            # Zapis w całych dB: 0.10.1 i starsze czytają to pole przez int() i na
+            # ułamku nie wstają (operator 22.12, 0.10.1 po 0.10.2: „invalid literal
+            # for int() … 16.5957”). Wszystkie wersje mają jeden plik ustawień.
+            u.setValue("okno/prog_blokady", int(round(db)))
         self.pas.prog.progZmieniony.connect(zmiana)
         db = float(u.value("okno/prog_blokady", 0.0))
         self.pas.prog.ustaw_prog_db(db)
