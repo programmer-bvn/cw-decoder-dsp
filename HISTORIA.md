@@ -6411,3 +6411,38 @@ przy samej stacji. Widmo obwiedni WEWNĄTRZ elementów > 80 ms: df 10 Hz
 83 %, 15-30 Hz 0 % (dudnienie przy równych poziomach tnie element na
 kawałki), fałszywe 17-33 %. Kolizję wykrywać w widmie (atomy, pętla tonu),
 nie w obwiedni.
+
+## Wzmocnienie w ciszy i bramka „brak równego pasa tempa" (22.12, pomysł operatora)
+
+Operator: w ciszy program podnosi wzmocnienie, szum rośnie do poziomu
+elementów, stąd halucynacje — wzmacniać tylko pod warunkiem.
+
+**Pomiar.** Odczyt na żywo (symulacja, `tools/na_zywo`, takt) na nagraniach
+z kamery, wzmocnienie co 2 s: przez całe QSO -12 dB (szczyt okna 29 dB),
+w ciszy na końcu LZ1ZF -3 dB (+9 dB), RG6G w przerwach do +3 dB (+15 dB).
+Próg ciszy SPADEK_CISZY_DB 30 -> 12 dB: słowa i znaki bez zmian (LZ1ZF 62/306,
+RG6G 68/351->353, R5DC 26/107) — spadek szczytu po zamilknięciu (9 dB)
+nie przekracza żadnego z nich. „E E E" na końcu LZ1ZF jest też w odczycie
+całego pliku ze STAŁYM wzmocnieniem: to sieć na samym szumie, nie
+wzmocnienie. Skalowanie, które widać w oknie Qt, to skala pasa „wejście"
+(tło śledzone ze stałą TLO_S 5 s, tools/gui/strumien) — tylko obraz.
+Rozpiętość szczyt-podłoga obrazu (99,9 centyl - mediana, okna 10 s): sam
+szum z banku 8 dB, pokój 16, stacje 14-57, ale AM 26, SSB 23, nośna 44 —
+negatywy to inne sygnały, nie szum; warunek na wzmocnienie ich nie odsieje.
+
+**Bramka stabilności pasa w wodospadzie (tools/wodospad_tempa).** Okno
+20 s puszczane, gdy maks. po tempie średniej kolumny >= próg (P z5_stary):
+
+```
+próg   test okna  SQ2MMX ocena  nośna  AM    SSB   pokój
+brak   1234       1348          1,03   5,16  1,90  1,00
+0,75   1231       1019          0,16   3,02  1,00  1,00
+0,80   1227        770          0,00   1,93  1,00  1,00
+0,85   1209        536          0,00   0,25  0,00  1,00
+```
+
+(bez pasma weryfikatora, stąd 1234/1348 zamiast 1293/1376). Na czystym
+zbiorze testowym prawie darmo, ale prawdziwe zgłoszenia (słabe stacje,
+QSB, tłok) mają pas tak samo poszarpany jak negatywy (mediana 0,79 vs
+0,78) — bramka zabiera 24-60 % słów. Jako twarda bramka: nie. Najwyżej
+miękko — kolor pewności liter w oknie; do sprawdzenia z operatorem.
