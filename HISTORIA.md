@@ -6486,3 +6486,34 @@ Obrazy radio1 i LZ1ZF pokazane operatorowi. Pomysł operatora z oglądania:
 trzask nigdy nie zakrywa całego elementu — wykrywać zderzenie QRN z
 elementem i kasować P pod trzaskiem przed Viterbim (nowy prymityw, do
 zrobienia na gęstych silnych trzaskach). Do kodu jeszcze nic.
+
+
+## 22.12.2026 — Dlaczego głowica QRN wyszła słaba (sprostowanie do pkt 10)
+
+**Pytanie operatora.** Płyty winylowe się odtrzaskuje i to działa — czemu
+nie u nas? Wpis wyżej zrzucał winę na małą liczbę trzasków. To była
+hipoteza; pomiar pokazuje co innego. Brudnopis: trzaski/trz.py, diag2.py,
+filtr.py (seed 99, 4000 klipów, 2770 trzasków; detektory czasowe 1000).
+
+**1. Część etykiet to trzaski niesłyszalne.** Etykieta powstaje przed
+filtrem, a amplituda nie patrzy na szum. Szczyt trzasku po filtrze do rms
+szumu: centyle 10/50/90 = 2/18/30 dB. Czułość zbocza_10q na trzask (próg
+0,5; 0,5 fałszywego/min): < 6 dB 0,00-0,01; 6-12 dB 0,04; 12-18 dB 0,26;
+>= 18 dB 0,75. Razem 0,44 — średnia z niewykrywalnych i wyraźnych.
+
+**2. Filtr radia.** Tło syntetyczne (bez filtra) 0,66, po filtrze z banku
+0,22. Ten sam trzask w tym samym szumie: pasmo 20 kHz 34,6 dB i 1,5 ms;
+2700 Hz 30,3 dB; 500 Hz 25,1 dB i 3,8 ms; 250 Hz 21,0 dB i 5,7 ms.
+
+**3. Zbocze klucza wygląda jak trzask.** Detektory czasowe (reszta
+predykcji AR jak przy winylach; odjęcie tonów + energia 4 ms; energia poza
+tonem), próg na 6 fałszywych/min. Odjęcie tonów, trzaski >= 18 dB: sam szum
+0,95, z naszą stacją 0,01. AR: 0,74 i 0,00. Z naszą stacją WSZYSTKIE
+fałszywe (AR 69/69, tony 68/68, poza tonem 68/68) w +-4 ramkach (20 ms) od
+zbocza naszego klucza. W muzyce skok jest wyjątkiem, w CW jest treścią.
+Sieć przy stacji jest od nich lepsza, bo zna kształt kluczowania.
+
+**Dalej (hipotezy, niesprawdzone):** etykieta QRN tylko dla trzasku
+>= ok. 10 dB nad szumem po filtrze; trzaski częstsze; wejście sieci
+z krótkim oknem (dziś 32 i 128 ms, trzask 2-6 ms). Detektor czasowy
+(odjęcie tonów) nadaje się w przerwach nadawania.
