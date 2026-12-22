@@ -6559,3 +6559,16 @@ znaki (mniej śmieci); LA3WAA „*” 6 -> 1; R5DC 25/27 i QRM 30 Hz 5/15 bez zm
 68,6 -> 0 zn/min; 30 i 50 Hz bez zmian (w zasięgu blokady). Sąsiad 30 Hz
 +12 dB, 12 nagrań, bez kasowania / z kasowaniem: poniżej 80 / 89 %, powyżej
 95 / 87 % — razem na zero. test_tonu 92,2 % (jak przed; bez tonu z radia).
+
+
+## 22.12.2026 — „Utwórz raport” nie działał (0.10.1, 0.10.2)
+
+Objaw (operator, 0.10.2): przycisk „Utwórz raport” nic nie robi, w dzienniku
+pusto, „Anuluj” działa. Przyczyna: `OknoRaportu(...).okno.show()` — obiektu
+nikt nie trzymał, a sygnały Qt trzymają metody słabo, więc Python kasował go
+zaraz po pokazaniu okna i kliknięcie nie miało odbiorcy. Kod taki od pierwszej
+wersji okna Qt (668e8bb, 13.12), jest też w wydanym v0.10.1 — jego użytkownicy
+nie mogą zgłosić problemu tą drogą. Pomogło: odwołanie w `dek.okno_raportu` do zamknięcia okna
+(tools/gui/raport.py). Test kliknięciem (QTest, przycisk naprawdę wciśnięty):
+przed — nic, po — ZIP z raport.json, nagranie.flac, sesją i logiem, także przy
+drugim raporcie. Wniosek: testować kliknięciem w oknie, nie wywołaniem metody.
