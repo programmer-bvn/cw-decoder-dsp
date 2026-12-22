@@ -3,7 +3,7 @@
 To samo co tools/odczyt.odczytaj (przygotuj -> sieć zboczy -> Viterbi),
 ale zachowuje wszystko, co pokazuje widok sygnału, kolumna co 5 ms:
     wejście      widmo surowego dźwięku (300-1200 Hz)
-    po obróbce   to samo po pętli tonu, kasowaniu obcych i przestrojeniu na 750 Hz
+    po obróbce   to samo po pętli tonu i przestrojeniu na 750 Hz
     oczami sieci obraz mel zboczy — dokładnie to, co dostaje sieć
     P(klucz)     wyjście sieci
     regenerat    czysty prostokąt z nut, z odchyłkami zboczy P od niego

@@ -2,7 +2,7 @@
 
 Pierwszy pomiar (bez DPU, HISTORIA „KV260: odczyt na samym ARM") dał
 0,76× czasu nagrania, połowa w przygotowaniu dźwięku. Tu te same nagrania,
-etapy osobno: wczytanie, przygotuj (pętla tonu, kasowanie obcych), sieć,
+etapy osobno: wczytanie, przygotuj (pętla tonu), sieć,
 dekoder (Viterbi). Na płytce:
     sudo xmutil loadapp kv260-benchmark-b4096
     ~/venv/bin/python -m tools.pomiar_kv260 PLIKI.wav [--xmodel ...] [--npz ...]

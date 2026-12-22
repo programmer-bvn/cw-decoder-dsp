@@ -10,7 +10,7 @@ Czasy klucza z wyrównania (dsp/wyrownanie.py).
 Dla każdego QSO, które tools/log_zawodow znalazł w nagraniu (kotwica: numer
 wysłany w stenogramie):
   1. okno nagrania od początku wiersza stenogramu, przygotowanie jak w programie
-     (ton, obce stacje, przestrojenie, wzmocnienie), P(klucz) z sieci zboczy;
+     (ton, przestrojenie, wzmocnienie), P(klucz) z sieci zboczy;
   2. odczyt swobodny okna (Viterbi z kandydatkami jednostki) — gdzie jest numer
      i całe nadanie, w którym leży (przerwy krótsze niż PRZERWA_NADANIA u);
   3. wyrównanie wariantów treści z logu: numer pełny, z zerami z przodu,
@@ -252,7 +252,7 @@ def main() -> None:
     opis = (f"rzeczywiste: nadania {kogo}, {nagl.get('CONTEST', '?')}, log {arg.log.name}, "
             f"nagranie {arg.mp3}; treść z logu (pewnosc=log), czasy klucza z wyrównania "
             f"(dsp/wyrownanie.py, klucz_z=wyrownanie); dźwięk po odczyt.przygotuj (ton -> "
-            f"{V.C.TONE_CENTER:.0f} Hz, obce skasowane, wzmocnienie) — jak go widzi sieć; "
+            f"{V.C.TONE_CENTER:.0f} Hz, wzmocnienie) — jak go widzi sieć; "
             f"część {arg.czesc}. Nagrania cudze: tylko do użytku wewnętrznego.")
     powody: dict[str, int] = {}
     t_start = time.time()

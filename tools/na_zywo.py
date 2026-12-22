@@ -15,9 +15,8 @@ Wersje (tagi): na_zywo_v1 — bufor 20 s liczony od nowa co 2,5 s, znak po
 próbkę ~8-24 razy; v3 liczy ją raz-dwa:
 
 - ANALIZA co ANALIZA_CO_S na ostatnich ANALIZA_S (w tle, osobny wątek):
-  pętla tonu -> ton naszej; obce do skasowania (te same progi co
-  przeciwsygnał w odczycie całości); wzmocnienie;
-- co KROK_S tylko KONCOWKA_S: odejmowanie obcych, przestrojenie, obraz,
+  pętla tonu -> ton naszej; wzmocnienie;
+- co KROK_S tylko KONCOWKA_S: przestrojenie, obraz,
   JEDNO okno sieci (2,56 s) kończące się teraz. Ramka P zamarza, gdy
   wyjdzie za środek okna — ma wtedy po 1,28 s kontekstu z obu stron, jak
   w odczycie całości (środkowa połowa okien);
@@ -43,9 +42,9 @@ from dsp.grzebien import _ODWROTNY, NIEZNANY  # noqa: E402
 
 KROK_S = 0.25
 OPOZNIENIE_S = 4.0
-ANALIZA_S = 10.0           # skala przeciwsygnału (okna 10 s) i pętli tonu (6 s)
+ANALIZA_S = 10.0           # pętla tonu patrzy oknem 6 s
 ANALIZA_CO_S = 2.0
-KONCOWKA_S = 4.0           # okno sieci 2,56 s + kontekst odejmowania/przestrojenia
+KONCOWKA_S = 4.0           # okno sieci 2,56 s + kontekst przestrojenia
 SUROWE_S = 12.0
 # Po nowej analizie przeliczane od nowa ostatnie PRZELICZ_S: zatwierdzanie
 # 4 s + 1,28 s kontekstu sieci z lewej + zapas.
@@ -85,16 +84,11 @@ def znaki_z_odcinkow(odc: list, t0: float) -> list[tuple[str, float, float]]:
     return out
 
 
-def _przygotuj(x: np.ndarray, n0: int, f_n: float, obce: list[float],
-               wzm_db: float, sr: int) -> np.ndarray:
-    """Jak tools.odczyt.przygotuj, ale z decyzjami z analizy: odejmowanie
-    obcych, przestrojenie naszej na TONE_CENTER (faza od próbki n0 — kawałki
-    się sklejają), wzmocnienie."""
-    from dsp import przeciwsygnal as PS, tune
+def _przygotuj(x: np.ndarray, n0: int, f_n: float, wzm_db: float, sr: int) -> np.ndarray:
+    """Jak tools.odczyt.przygotuj, ale z decyzjami z analizy: przestrojenie
+    naszej na TONE_CENTER (faza od próbki n0 — kawałki się sklejają), wzmocnienie."""
+    from dsp import tune
     y = np.asarray(x, np.float64)
-    if np.isfinite(f_n):
-        for fo in obce:
-            y = PS.odejmij(y, fo, f_n, sr)
     przes = C.TONE_CENTER - f_n if np.isfinite(f_n) else 0.0
     an = tune.analityczny(y, sr, -przes)
     y = np.real(an * np.exp(2j * np.pi * przes * (n0 + np.arange(y.size)) / sr))
@@ -102,13 +96,13 @@ def _przygotuj(x: np.ndarray, n0: int, f_n: float, obce: list[float],
 
 
 def _analiza(x: np.ndarray, n0: int, ton_cw: float | None, hist: np.ndarray,
-             sr: int, szukaj: bool = True) -> tuple[float, list[float], float, list[float], bool]:
-    """-> (ton naszej, obce [Hz], wzmocnienie dB, kandydatki jednostki [(u, ciężkie)], stacja w FMIN..FMAX).
+             sr: int, szukaj: bool = True) -> tuple[float, tuple, list, bool]:
+    """-> (ton naszej, (wzmocnienie dB, szczyt dB), kandydatki jednostki [(u, ciężkie)], stacja w FMIN..FMAX).
     ciężkie: kandydatka z jednostka_okresu, czytana z V.ODCINKI_CIEZKIE (27.11).
     Jednostka przy każdej analizie: grzebień od 28.10 liczy 0,04 s zamiast
     1,5 s (wcześniej co 37,5 s dźwięku, a między liczeniami trzymała się
     zła jednostka — F5LOL u SQ2MMX, wolny krok)."""
-    from dsp import przeciwsygnal as PS, tune
+    from dsp import tune
     from tools import wav2net
     from tools.odczyt import jednostka_grzebienia, jednostka_okresu
     kand = []
@@ -119,10 +113,9 @@ def _analiza(x: np.ndarray, n0: int, ton_cw: float | None, hist: np.ndarray,
     ok = np.isfinite(f)
     ost = ok & (t >= (x.size / sr - TON_S))
     f_n = float(np.median(f[ost])) if ost.any() else (float(np.median(f[ok])) if ok.any() else float("nan"))
-    obce = PS.obce_w_oknie(x, f_n, sr)
-    szczyt = wav2net.measure_peak_db(_przygotuj(x, n0, f_n, obce, 0.0, sr))
+    szczyt = wav2net.measure_peak_db(_przygotuj(x, n0, f_n, 0.0, sr))
     w_pasmie = szukaj and tune.stacja_w_pasmie(x, sr)
-    return f_n, obce, (wav2net.TARGET_PEAK_DB - szczyt if ok.any() else None, szczyt), kand, w_pasmie
+    return f_n, (wav2net.TARGET_PEAK_DB - szczyt if ok.any() else None, szczyt), kand, w_pasmie
 
 
 TAKT_PROG_Z = 4.0           # dsp/takt: z >= 4 — zbocza_5: −36 słów z 1675, halucynacje 10–20x mniej (08.11)
@@ -161,7 +154,7 @@ class OdczytNaZywo:
         self.raw0 = 0                      # numer próbki raw[0] od początku
         self.n = 0                         # próbek dotąd
         self.od_kroku = 0                  # próbek od ostatniego kroku
-        self.analiza: tuple | None = None  # (ton naszej, obce [Hz], wzmocnienie dB)
+        self.analiza: tuple | None = None  # (ton naszej, wzmocnienie dB)
         # Szukanie tonu w 300-3000 Hz (29.10) tylko do pierwszej stacji w FMIN..FMAX
         # (tune.stacja_w_pasmie — nie sam ton pętli: w pierwszych 2 s maciej_333
         # pętla złapała szum 575 Hz i szukanie zgasło na całą sesję). Potem każda
@@ -173,7 +166,7 @@ class OdczytNaZywo:
         self._przelicz = False             # przyszła nowa analiza: przelicz niezatwierdzone
         self._watek = None
         if watek:
-            # PROCES, nie wątek: grzebień i pętle przeciwsygnału to w dużej
+            # PROCES, nie wątek: grzebień i pętla tonu to w dużej
             # części Python — wątek trzymał blokadę interpretera i krok w tym
             # czasie trwał 0,6-1,8 s zamiast 0,05 s (v3, 23.10)
             # „spawn" także w WSL: fork kopiowałby proces z działającym TensorFlow
@@ -264,7 +257,7 @@ class OdczytNaZywo:
 
     # ---------------------------------------------------------------- analiza
     def _odbierz(self, wynik: tuple) -> None:
-        f_n, obce, (wzm, szczyt) = wynik[:3]
+        f_n, (wzm, szczyt), kand, w_pasmie = wynik
         # Cisza: wzmocnienie zostaje z ostatniej analizy ze stacją (jak ARW
         # w radiu). Sesja 214326 (23.10): w 10 s ciszy wzmocnienie z samego
         # szumu podnosiło szum do poziomu elementów — na żywo 621 znaków („E EI
@@ -273,13 +266,13 @@ class OdczytNaZywo:
         # cyfrowej ciszy (-59 dB, stacja +38 dB) pętla tonu i tak coś łapie.
         cisza = wzm is None or (self.szczyt_stacji is not None and szczyt < self.szczyt_stacji - SPADEK_CISZY_DB)
         if cisza and self.analiza:
-            wzm = self.analiza[2]
+            wzm = self.analiza[1]
         else:
             wzm = 0.0 if wzm is None else wzm
             self.szczyt_stacji = szczyt
-        self.analiza = (f_n, obce, wzm)
-        self.w_pasmie = self.w_pasmie or wynik[4]
-        self.kand += wynik[3]
+        self.analiza = (f_n, wzm)
+        self.w_pasmie = self.w_pasmie or w_pasmie
+        self.kand += kand
         self._przelicz = True
 
     def _analizuj(self) -> None:
@@ -399,25 +392,25 @@ class OdczytNaZywo:
         nowe = ""
         self._analizuj()
         if self.analiza is not None:
-            f_n, obce, wzm = self.analiza
+            f_n, wzm = self.analiza
             s0 = max(self.raw0, self.n - int(KONCOWKA_S * self.sr))
             s0 = -(-s0 // hop) * hop                       # ramki na wspólnej siatce
             if self._przelicz:
-                # nowa analiza (ton, obce, wzmocnienie) -> od nowa cały jeszcze
+                # nowa analiza (ton, wzmocnienie) -> od nowa cały jeszcze
                 # niezatwierdzony odcinek. Bez tego ramki zamarzały z decyzjami
                 # sprzed 2 s: na początku nagrania wzmocnienie z samego szumu
                 # (+12,6 dB zamiast -4,8 na 6 m) i szum czytany jako „E I" (23.10)
                 self._przelicz = False
                 s0 = max(self.raw0, self.n - int(PRZELICZ_S * self.sr))
                 s0 = -(-s0 // hop) * hop
-                y = _przygotuj(self.raw[s0 - self.raw0:], s0, f_n, obce, wzm, self.sr)
+                y = _przygotuj(self.raw[s0 - self.raw0:], s0, f_n, wzm, self.sr)
                 p = Z.przebieg_sieci(y, self.model)
                 od = s0 // hop + (Z.RAMKI_ZBOCZA // 2 if s0 > self.raw0 else 0)
                 # poziom bez wzmocnienia: wzmocnienie zmienia się co analiza, podłoga nie może skakać
                 self._wpisz(p, s0 // hop, od, B.poziom_tonu(y)[:p.size] - wzm,
                             self._pasmo(y, s0, s0 // hop, p.size, wzm))
             else:
-                y = _przygotuj(self.raw[s0 - self.raw0:], s0, f_n, obce, wzm, self.sr)
+                y = _przygotuj(self.raw[s0 - self.raw0:], s0, f_n, wzm, self.sr)
                 p = self._siec(y)
                 n_ramek = (self.n - s0) // hop + 1
                 a0 = s0 // hop + n_ramek - p.size

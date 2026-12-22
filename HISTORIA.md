@@ -6517,3 +6517,45 @@ Sieć przy stacji jest od nich lepsza, bo zna kształt kluczowania.
 >= ok. 10 dB nad szumem po filtrze; trzaski częstsze; wejście sieci
 z krótkim oknem (dziś 32 i 128 ms, trzask 2-6 ms). Detektor czasowy
 (odjęcie tonów) nadaje się w przerwach nadawania.
+
+
+## 22.12.2026 — W programie: drzewo kodów, blokada 60 Hz, bez kasowania obcych
+
+Decyzja operatora 22.12, po pomiarach z 20-21.12. Trzy zmiany razem:
+
+- **Drzewo kodów** w `dsp/viterbi` (~130 stanów zamiast 10): powstają tylko
+  kody z tabeli, „*” zostaje najwyżej przy literze uciętej brzegiem okna.
+  60 z 60 okien identycznych z prototypem (`tools/proba_drzewa_kodow`,
+  usunięty). Najlepszy poprzednik liczony raz na chwilę, a nie dla każdej
+  długości odcinka: okno 20 s 119 ms (prototyp 264, stary Viterbi 53;
+  maszyna obciążona).
+- **Blokada tonu**: `dsp/tune.KL_RADIO_BLOKADA_HZ` = 60, tylko z tonem z radia
+  (CI-V albo wpisanym ręcznie). Stacji dalej niż 60 Hz od tonu radia program
+  wtedy nie czyta — trzeba się dostroić.
+- **Kasowanie obcych usunięte** z odczytu plików i na żywo.
+  `dsp/przeciwsygnal.py` -> `dsp/obce.py`, zostało samo rozpoznanie obcych
+  do diagnozy zgłoszeń.
+
+Pomiar standardowy (zbocza_5, tag z5_wpiete), program przed -> po:
+
+```
+zbiór testowy całe / okna 20 s   1387 / 1293  ->  1389 / 1296
+SQ2MMX razem / ocena             4331 / 1376  ->  4658 / 1444  (+4,9 %)
+negatywy nośna / AM              1,03 / 5,16  ->  1,11 / 4,19  zn/min
+negatywy SSB / pokój             1,90 / 1,00  ->  1,90 / 1,35
+```
+
+P negatywów i zgłoszeń z pomiaru z5_bezkas (3 zgłoszenia przeliczone
+nowym kodem: różnica 0), zbiór testowy liczony od nowa.
+
+**Czas** (maszyna wolna, sieć numpy): krok na żywo R5DC średnio 203 -> 163 ms,
+maks. 865 -> 615; przygotowanie pliku LZ1ZF (210 s) 13,8 -> 3,3 s. Droższy
+Viterbi mieści się z zapasem w tym, co zwolniło kasowanie.
+
+**Na żywo** (symulacja, stary -> nowy): LZ1ZF 62 -> 60 z 65 słów, ale 402 -> 343
+znaki (mniej śmieci); LA3WAA „*” 6 -> 1; R5DC 25/27 i QRM 30 Hz 5/15 bez zmian.
+
+**Macierz QRM** (4 nagrania): bez naszej stacji, sąsiedzi 150 Hz obok:
+68,6 -> 0 zn/min; 30 i 50 Hz bez zmian (w zasięgu blokady). Sąsiad 30 Hz
++12 dB, 12 nagrań, bez kasowania / z kasowaniem: poniżej 80 / 89 %, powyżej
+95 / 87 % — razem na zero. test_tonu 92,2 % (jak przed; bez tonu z radia).

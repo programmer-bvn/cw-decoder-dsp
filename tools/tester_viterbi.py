@@ -44,20 +44,13 @@ def main() -> None:
     if "--laczenie" in sys.argv:
         i = sys.argv.index("--laczenie"); laczenie = sys.argv[i + 1]; del sys.argv[i:i + 2]
         print(f"połączenie: {laczenie}")
-    print(f"model zboczy: {model}" + ("" if "--bez-kasowania" in sys.argv else "  + przeciwsygnał"))
+    print(f"model zboczy: {model}")
     # --filtr HZ: po przestrojeniu filtr ±HZ wokół tonu, zanim sieć zboczy
     # (19.10, test QRM: obca stacja 60 Hz obok mieszała się w przebieg)
     argv = sys.argv[1:]
     filtr = None
     if "--filtr" in argv:
         i = argv.index("--filtr"); filtr = float(argv[i + 1]); del argv[i:i + 2]
-    # przeciwsygnał — obce kluczowane stacje odjęte przed przestrojeniem, jak
-    # w tools.odczyt (dsp/przeciwsygnal, 19.10: 1321 -> 1350/1541);
-    # --bez-kasowania: droga sprzed 19.10 (odniesienie out/viterbi_3_zb3.txt)
-    kasuj = "--bez-kasowania" not in argv
-    if not kasuj:
-        argv.remove("--bez-kasowania")
-    from dsp import przeciwsygnal as PS
     # ton CW radia z opisu nagrania (pole „ton CW:", CI-V; 20.10) — środek
     # filtra pętli tonu; --bez-tonu-cw: pętla sama szuka środka (jak przed 20.10)
     z_tonem = "--bez-tonu-cw" not in argv
@@ -76,8 +69,6 @@ def main() -> None:
                 continue
             a = frontend.load_audio(p)
             t, f = tune.track_tone(a, ton_cw=civ.ton_z_opisu(p.with_suffix(".txt")) if z_tonem else None)
-            if kasuj and np.isfinite(f).any():
-                a, _ = PS.kasuj_obce(a, float(np.nanmedian(f)), tor=(t, f))
             a = tune.retune(a, t, f)
             if filtr:
                 a = tune.bandpass(a, C.TONE_CENTER, filtr)

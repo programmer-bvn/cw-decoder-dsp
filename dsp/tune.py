@@ -233,7 +233,7 @@ KL_RADIO_HZ = 25.0
 # stacja 51 Hz od tonu z radia (811 przy 760 Hz); przy 760 Hz w filtrze sam
 # szum — kontrast 90/10 10-13 dB (szum Rayleigha daje tyle sam z siebie),
 # próg KL_KONTRAST_DB przechodził, szum wygrywał przez bliskość radia,
-# a stację kasowało kasuj_obce jako obcą: P sieci ~0,05, tekst „E E E".
+# a stację kasowało kasowanie obcych (usunięte 22.12): P sieci ~0,05, tekst „E E E".
 # Kontrastem tego nie rozdzielić: nasza stacja w teście QRM obok obcej
 # +12 dB ma 12-13,5 dB (próg 13: QRM 15/16, sesja dalej na szumie).
 # Rozdziela WYBITNOŚĆ: szczyt „góry" ponad medianę pierścienia 15-40 Hz
@@ -241,6 +241,12 @@ KL_RADIO_HZ = 25.0
 # szum przy 760 Hz maks. 4,2 dB, nasza w QRM min. 13,6 dB.
 KL_RADIO_WYBITNOSC_DB = 8.0
 KL_RADIO_PIERSCIEN_HZ = (15.0, 40.0)
+# Dalej od tonu z radia pętla nie odchodzi (22.12): gdy nasza milczy, trzyma ton
+# radia i słucha tam ciszy, zamiast czytać obcą stację. Bez naszej w paśmie:
+# sąsiad 80 / 150 Hz obok ok. 64 zn/min -> 0-6 / 0-1 (tools/macierz_qrm);
+# własna stacja w nagraniach nie odchodzi od tonu radia dalej niż 22 Hz (p95),
+# w sesji 08.11 stała 51 Hz obok — stąd 60. HISTORIA 21.12.
+KL_RADIO_BLOKADA_HZ = 60.0
 
 
 def _wybitnosc(gora: np.ndarray, fb: np.ndarray, j: int) -> float:
@@ -336,8 +342,15 @@ def track_tone(audio: np.ndarray, sr: int = C.SR,
             kotwica = poza_pasmem(audio, sr, fmin, fmax)
         if kotwica is not None:
             # kotwica jak ton z radia: kluczowana w ±KL_RADIO_HZ wygrywa bez względu na poziom
-            return _sledz(audio, sr, SZUKAJ_FMIN_HZ, SZUKAJ_FMAX_HZ, block_s, step_s, kotwica)
-    return _sledz(audio, sr, fmin, fmax, block_s, step_s, ton_cw)
+            return _przy_radiu(*_sledz(audio, sr, SZUKAJ_FMIN_HZ, SZUKAJ_FMAX_HZ, block_s, step_s, kotwica), ton_cw)
+    return _przy_radiu(*_sledz(audio, sr, fmin, fmax, block_s, step_s, ton_cw), ton_cw)
+
+
+def _przy_radiu(t: np.ndarray, f: np.ndarray, ton_cw: float | None) -> tuple[np.ndarray, np.ndarray]:
+    """Bloki dalej niż KL_RADIO_BLOKADA_HZ od tonu z radia -> ton z radia."""
+    if ton_cw is None:
+        return t, f
+    return t, np.where(np.abs(f - ton_cw) > KL_RADIO_BLOKADA_HZ, ton_cw, f)
 
 
 def _sledz(audio: np.ndarray, sr: int, fmin: float, fmax: float,

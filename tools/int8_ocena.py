@@ -20,7 +20,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from dsp import config as C, frontend, przeciwsygnal as PS, radio, tune, viterbi as V, zbocza as Z
+from dsp import config as C, frontend, radio, tune, viterbi as V, zbocza as Z
 from dsp.siec_int8 import SiecInt8
 from dsp.siec_numpy import SiecNumpy
 
@@ -67,8 +67,6 @@ def main() -> None:
                 continue
             x = frontend.load_audio(pth)
             t, f = tune.track_tone(x, ton_cw=civ.ton_z_opisu(pth.with_suffix(".txt")))
-            if np.isfinite(f).any():
-                x, _ = PS.kasuj_obce(x, float(np.nanmedian(f)), tor=(t, f))
             x = tune.retune(x, t, f)
             g = wav2net.auto_gain_db(x); x = np.clip(x * 10 ** (g / 20), -1, 1).astype(np.float32)
             pf, pq = Z.przebieg_sieci(x, mf), Z.przebieg_sieci(x, mq)
