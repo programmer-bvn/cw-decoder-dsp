@@ -198,27 +198,27 @@
     </message>
     <message>
         <location filename="../raport.py" line="47"/>
-        <location filename="../raport.py" line="125"/>
+        <location filename="../raport.py" line="130"/>
         <source>Zgłoś problem z dekodowaniem</source>
         <translation>Report a decoding problem</translation>
     </message>
     <message>
-        <location filename="../raport.py" line="110"/>
+        <location filename="../raport.py" line="115"/>
         <source>Tworzę raport…</source>
         <translation>Creating the report…</translation>
     </message>
     <message>
-        <location filename="../raport.py" line="126"/>
+        <location filename="../raport.py" line="131"/>
         <source>Raportu nie udało się utworzyć: {b}</source>
         <translation>The report could not be created: {b}</translation>
     </message>
     <message>
-        <location filename="../raport.py" line="128"/>
+        <location filename="../raport.py" line="133"/>
         <source>Utwórz raport</source>
         <translation>Create report</translation>
     </message>
     <message>
-        <location filename="../raport.py" line="133"/>
+        <location filename="../raport.py" line="138"/>
         <source>Raport z Dekodera CW w załączniku ({plik}).</source>
         <translation>CW Decoder report attached ({plik}).</translation>
     </message>

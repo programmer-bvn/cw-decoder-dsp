@@ -6616,3 +6616,7 @@ surowego, jak na żywo.
 test 1389/1296 -> 1389/1296, SQ2MMX 4658 (1444) -> 4649 (1443), negatywy
 1,11/4,19/1,90/1,35 -> 1,11/4,21/1,90/1,35. Prawdziwych burz i linii 110 kV
 w nagraniach nie mamy — skuteczność znana tylko ze sztucznych trzasków.
+
+**Po poprawce toru tonu** (z5_trz4, to jest w 0.10.3), bez -> z odtrzaskiwaniem:
+test 1389/1296 -> 1389/1295, SQ2MMX 4658 (1444) -> 4660 (1444), zgłoszenie 01.12
+131 -> 130, negatywy 1,11/4,19/1,90/1,35 -> 1,11/4,12/1,90/1,35.
