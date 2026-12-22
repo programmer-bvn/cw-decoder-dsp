@@ -6446,3 +6446,43 @@ zbiorze testowym prawie darmo, ale prawdziwe zgłoszenia (słabe stacje,
 QSB, tłok) mają pas tak samo poszarpany jak negatywy (mediana 0,79 vs
 0,78) — bramka zabiera 24-60 % słów. Jako twarda bramka: nie. Najwyżej
 miękko — kolor pewności liter w oknie; do sprawdzenia z operatorem.
+
+
+## 22.12.2026 — Pkt 10: sieć z wyjściami QRN / QRM (zbocza_10q)
+
+Architektura zboczy_5 (DPU), ostatnia warstwa 4 kanały: klucz, QRN,
+QRM poniżej, QRM powyżej tonu. Etykiety z opakowanego radio.add_qrn /
+add_qrm (bez zużycia rng — wynik bit w bit jak generator w repo).
+160 tys. klipów, 20 epok, val_loss 0,0517 (klucz 0,0623). Skrypty
+w brudnopisie (siec10.py, ocen10.py), model runs/zbocza_10q.
+
+Głowice QRM działają. Syntetyk (seed 99, 2000 klipów): QRM_L/P AUC
+0,993/0,994, precyzja 0,95-0,96, czułość 0,88-0,89. Sąsiad dosztukowany
+do 4 nagrań (df 20/50/100 Hz, 0/+12 dB): strona trafiona zawsze, udział
+ramek ok. 0,5 (tyle sąsiad kluczuje), bez sąsiada 0,00 — zero fałszywych.
+Przy dwóch sąsiadach 20 Hz od tonu dolny ginie (0,10-0,16). Nagrania:
+radio1 (dwie stacje) QRM_P 0,25, LZ1ZF pile-up QRM_L 0,15, RG6G i R5DC
+0,00-0,04 — zgodnie z tym, co słychać.
+
+Głowica QRN słaba: AUC 0,87, czułość 0,44 (trzasków 0,5 % ramek — za
+mało przykładów); na nagraniach prawie nic.
+
+Głowica klucza GORSZA od zboczy_5 (pomiar standardowy, z10q vs z5):
+test 1354/1262 vs 1387/1293, SQ2MMX 3994 (ocena 1266) vs 4331 (1376),
+negatywy 1,11/6,12/0,00/1,68 vs 1,03/5,16/1,90/1,00. Hipoteza: dzielenie
+pojemności z dodatkowymi głowicami albo inny (nowszy) generator danych —
+nie rozdzielone, z5 uczona na październikowych danych.
+
+Wniosek: jako sieć klucza nie. QRM jako osobny wskaźnik strony
+zakłóceń dla okna/taśmy — tak, do decyzji operatora (koszt: druga sieć
+albo ta sama z gorszym kluczem). Do sprawdzenia: z5 na nowych danych
+(rozdzielić hipotezy), więcej trzasków w danych dla QRN.
+
+## 22.12.2026 — Pkt 15: taśma filmowa (makieta)
+
+Pionowa taśma w brudnopisie (tasma/tasma.py): środek kluczowanie P,
+perforacja L/P = QRM z atomów, czerwone kreski QRN, WPM z wibrografu.
+Obrazy radio1 i LZ1ZF pokazane operatorowi. Pomysł operatora z oglądania:
+trzask nigdy nie zakrywa całego elementu — wykrywać zderzenie QRN z
+elementem i kasować P pod trzaskiem przed Viterbim (nowy prymityw, do
+zrobienia na gęstych silnych trzaskach). Do kodu jeszcze nic.
