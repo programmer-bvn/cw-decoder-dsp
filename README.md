@@ -1,4 +1,40 @@
-# AI_DSP — dekoder CW z jednym wspólnym front-endem
+# Dekoder CW SQ2BVN
+
+Program na Windows, który na żywo czyta telegrafię (alfabet Morse'a) z radia
+albo z nagrania. Znaki rozpoznaje sieć neuronowa nauczona na sygnałach
+z zanikami, szumem i zakłóceniami.
+
+![Okno programu podczas odbioru z radia](docs/obrazy/okno_na_zywo.png)
+
+### [Pobierz najnowszą wersję](https://github.com/programmer-bvn/cw-decoder-dsp/releases/latest)
+
+- odbiór z karty dźwiękowej lub radia z USB, także z mikrofonu przy głośniku
+- wodospad, S-metr (radia Icom przez CI-V) i sugerowany raport RST
+- otwieranie nagrań i pomiar kropek i kresek
+- program tylko słucha: nie kluczuje radia i nie zmienia jego ustawień
+
+[Instrukcja z obrazkami (PDF)](https://github.com/programmer-bvn/cw-decoder-dsp/blob/v0.10.2/docs/instrukcja/Dekoder_CW_instrukcja.pdf)
+· [Historia zmian](https://github.com/programmer-bvn/cw-decoder-dsp/blob/konstelacja/HISTORIA.md)
+· licencja GPL-3.0
+
+**Program źle czyta stację, którą dobrze słychać?** Kliknij „Zgłoś problem”.
+Takie nagrania najbardziej pomagają go poprawiać.
+
+![Odczyt stacji LZ1ZF, 34 WPM](docs/obrazy/okno_stacja.png)
+
+## In English
+
+Windows program that reads Morse code (CW) live from a radio or from
+a recording, using a neural network. The program window is available in
+English (Settings → Language).
+[Download the latest version](https://github.com/programmer-bvn/cw-decoder-dsp/releases/latest)
+· [English summary](https://github.com/programmer-bvn/cw-decoder-dsp/blob/v0.10.2/tools/README_EN_DekoderCW.txt)
+
+---
+
+# Dla programistów: jeden wspólny front-end
+
+Opis techniczny z początku projektu (październik 2026).
 
 Przetwarzanie sygnałów audio (Morse / CW) + TensorFlow. Projekt zbudowany
 wokół jednej zasady:
