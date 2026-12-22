@@ -25,7 +25,9 @@ The window has three tabs: Receive, Source, Settings.
     never changes settings and never keys the radio),
   - other radios: enter the CW pitch in Hz, e.g. 600,
   - empty field: the program looks for the strongest keyed station.
-  Keep "Suppress false characters" and "Save sessions" on.
+  With the pitch known (from the radio or entered) the program reads only a
+  station within 60 Hz of it — tune to the station.
+  Keep "Suppress false characters", "Suppress clicks" and "Save sessions" on.
 Then the Receive tab and "Listen". Everything is saved at once.
 
 RECEIVE TAB

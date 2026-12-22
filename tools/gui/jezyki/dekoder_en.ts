@@ -147,22 +147,22 @@
         <translation>Decoding: {p}…</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="605"/>
+        <location filename="../dekoder.py" line="606"/>
         <source>Błąd: {b}</source>
         <translation>Error: {b}</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="618"/>
+        <location filename="../dekoder.py" line="619"/>
         <source>— zbocza P od regeneratu: rozrzut {r} ms = {ru} u, waga {w} ms ({n} zboczy)</source>
         <translation>— edges of P vs regenerated: spread {r} ms = {ru} u, weight {w} ms ({n} edges)</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="629"/>
+        <location filename="../dekoder.py" line="630"/>
         <source>{p} — {d} s nagrania, odczyt {c} s</source>
         <translation>{p} — {d} s of recording, decoded in {c} s</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="634"/>
+        <location filename="../dekoder.py" line="635"/>
         <source>grzebień: {n} okien po ~8 s, średnia pewność {p}; lewy: przesuwanie, kółko: lupa, dwuklik: koniec pliku</source>
         <translation>comb: {n} windows of ~8 s, mean confidence {p}; left: pan, wheel: zoom, double-click: end of file</translation>
     </message>
@@ -198,27 +198,27 @@
     </message>
     <message>
         <location filename="../raport.py" line="47"/>
-        <location filename="../raport.py" line="124"/>
+        <location filename="../raport.py" line="125"/>
         <source>Zgłoś problem z dekodowaniem</source>
         <translation>Report a decoding problem</translation>
     </message>
     <message>
-        <location filename="../raport.py" line="109"/>
+        <location filename="../raport.py" line="110"/>
         <source>Tworzę raport…</source>
         <translation>Creating the report…</translation>
     </message>
     <message>
-        <location filename="../raport.py" line="125"/>
+        <location filename="../raport.py" line="126"/>
         <source>Raportu nie udało się utworzyć: {b}</source>
         <translation>The report could not be created: {b}</translation>
     </message>
     <message>
-        <location filename="../raport.py" line="127"/>
+        <location filename="../raport.py" line="128"/>
         <source>Utwórz raport</source>
         <translation>Create report</translation>
     </message>
     <message>
-        <location filename="../raport.py" line="132"/>
+        <location filename="../raport.py" line="133"/>
         <source>Raport z Dekodera CW w załączniku ({plik}).</source>
         <translation>CW Decoder report attached ({plik}).</translation>
     </message>
@@ -640,32 +640,42 @@
         <translation>Suppress false characters (rhythm gate: characters only where there is a telegraphy rhythm)</translation>
     </message>
     <message>
+        <location filename="../okno.ui" line="696"/>
+        <source>Włączone: krótkie trzaski głośniejsze od stacji (wyładowania, linia energetyczna, iskrzenie) są ściszane przed odczytem; zbocza kropek i kresek zostają. Bez trzasków dźwięk się nie zmienia. Wyłącz, żeby porównać. Zmiana działa po ponownym uruchomieniu programu albo zmianie źródła.</source>
+        <translation>On: short clicks louder than the station (lightning, power line, arcing) are turned down before reading; the edges of dots and dashes stay. Without clicks the audio is unchanged. Turn it off to compare. The change takes effect after restarting the program or changing the source.</translation>
+    </message>
+    <message>
         <location filename="../okno.ui" line="686"/>
         <source>Włączone: dekoder pisze tylko tam, gdzie cepstrum pokazuje takt (dołki przy u i 3u) — stała nośna, szum, mowa, AM nie mają taktu (nośna z IC-7300: 0,2 zamiast 17 znaków/min, AM: 2 zamiast 36). Cena: ok. 2 % słów, najsłabsze stacje. Wyłączone: jak w wersji 0.9.x.</source>
         <translation>On: the decoder writes only where the cepstrum shows a keying rhythm (dips at u and 3u) — a steady carrier, noise, speech and AM have none (IC-7300 carrier: 0.2 instead of 17 characters/min, AM: 2 instead of 36). Cost: about 2 % of words, the weakest stations. Off: as in version 0.9.x.</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="696"/>
+        <location filename="../okno.ui" line="699"/>
+        <source>Tłumienie trzasków (wyładowania, zakłócenia z sieci energetycznej)</source>
+        <translation>Suppress clicks (lightning, power line interference)</translation>
+    </message>
+    <message>
+        <location filename="../okno.ui" line="706"/>
         <source>Zapisuj sesje (WAV i tekst) w podfolderze „sesje”</source>
         <translation>Save sessions (WAV and text) in the “sesje” subfolder</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="703"/>
+        <location filename="../okno.ui" line="713"/>
         <source>Przy starcie sprawdzaj, czy jest nowsza wersja</source>
         <translation>Check for a newer version at start</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="712"/>
+        <location filename="../okno.ui" line="722"/>
         <source>Słownik osobisty: slownik_osobisty.txt w folderze nagrań — znaki i słowa, które dekoder ma rozpoznawać w całości</source>
         <translation>Personal dictionary: slownik_osobisty.txt in the recordings folder — callsigns and words the decoder should recognise as a whole</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="728"/>
+        <location filename="../okno.ui" line="738"/>
         <source>Edytuj słownik</source>
         <translation>Edit dictionary</translation>
     </message>
     <message>
-        <location filename="../okno.ui" line="740"/>
+        <location filename="../okno.ui" line="750"/>
         <source>Zmiany zapisują się od razu w pliku ustawienia.ini w folderze nagrań.</source>
         <translation>Changes are saved immediately to ustawienia.ini in the recordings folder.</translation>
     </message>

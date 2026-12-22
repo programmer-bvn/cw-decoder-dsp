@@ -23,7 +23,10 @@ Okno ma trzy zakładki: Odbiór, Źródło, Ustawienia.
     nie przestawia i nie kluczuje),
   - inne radio: wpisz ręcznie ton CW (CW pitch) w Hz, np. 600,
   - puste pole: program sam szuka najmocniejszej kluczowanej stacji.
-  „Tłumienie fałszywych znaków” i „Zapisuj sesje” zostaw włączone.
+  Z tonem z radia albo wpisanym program czyta tylko stację bliżej niż 60 Hz
+  od niego — dostrój się do niej.
+  „Tłumienie fałszywych znaków”, „Tłumienie trzasków” i „Zapisuj sesje”
+  zostaw włączone.
 Potem zakładka Odbiór i „Słuchaj”. Wszystko zapisuje się od razu.
 
 ZAKŁADKA ODBIÓR

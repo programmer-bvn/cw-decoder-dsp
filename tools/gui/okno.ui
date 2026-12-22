@@ -691,6 +691,16 @@
             </widget>
            </item>
            <item>
+            <widget class="QCheckBox" name="chkTrzaski">
+             <property name="toolTip">
+              <string>Włączone: krótkie trzaski głośniejsze od stacji (wyładowania, linia energetyczna, iskrzenie) są ściszane przed odczytem; zbocza kropek i kresek zostają. Bez trzasków dźwięk się nie zmienia. Wyłącz, żeby porównać. Zmiana działa po ponownym uruchomieniu programu albo zmianie źródła.</string>
+             </property>
+             <property name="text">
+              <string>Tłumienie trzasków (wyładowania, zakłócenia z sieci energetycznej)</string>
+             </property>
+            </widget>
+           </item>
+           <item>
             <widget class="QCheckBox" name="chkZapis">
              <property name="text">
               <string>Zapisuj sesje (WAV i tekst) w podfolderze „sesje”</string>

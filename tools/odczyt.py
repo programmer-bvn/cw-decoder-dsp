@@ -7,7 +7,8 @@
 Bez opcji ton CW brany z pola „ton CW:" opisu nagrania (.txt), jeśli jest.
 
 Droga (każdy krok zmierzony, HISTORIA 17-19.10):
-  1. tune.track_tone (ton kluczowany), retune na 750 Hz
+  1. tune.track_tone (ton kluczowany); odtrzaskiwanie (dsp/trzaski, 22.12);
+     retune na 750 Hz
   2. sieć zboczy (runs/zbocza_5, 21.10: mel + obraz drobny wokół 750 Hz):
      P(klucz wciśnięty) co 5 ms
   3. jednostka: cepstrum przebiegu (u + 3u + 7u) i grzebień (mediana okien)
@@ -28,17 +29,22 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from dsp import config as C, frontend, grzebien, tune, viterbi as V, zbocza as Z
+from dsp import config as C, frontend, grzebien, trzaski as TR, tune, viterbi as V, zbocza as Z
 
 # zboczy_5 od 21.10 (zboczy_3: 1409/1570 słów, tłok 40 m 86 błędów / 105 znaków;
 # zboczy_5: 1491/1628, tłok 20 — HISTORIA)
 MODEL_ZBOCZY = Path("runs/zbocza_5/best.keras")
 
 
-def przygotuj(a: np.ndarray, ton_cw: float | None = None) -> tuple[np.ndarray, float]:
+def przygotuj(a: np.ndarray, ton_cw: float | None = None, trzaski: bool = True) -> tuple[np.ndarray, float]:
     from tools import wav2net
     t, f = tune.track_tone(a, ton_cw=ton_cw)
     ton = float(np.nanmedian(f)) if np.isfinite(f).any() else float("nan")
+    if trzaski:
+        # Tor tonu zostaje z dźwięku surowego, jak na żywo. Szukany drugi raz po
+        # odtrzaskaniu 5 s z 900 zmieniał się w tłoku przez 23 % czasu całego
+        # pliku: zgłoszenie SQ2MMX 01.12 131 -> 119 słów (22.12).
+        a, _ = TR.odtrzaskaj(a, ton)
     a = tune.retune(a, t, f)
     g = wav2net.auto_gain_db(a)
     return np.clip(a * 10 ** (g / 20), -1, 1).astype(np.float32), ton

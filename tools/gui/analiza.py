@@ -223,7 +223,7 @@ def znaki_z_odcinkow(odc) -> list[tuple[str, float, float]]:
     return zn
 
 
-def analizuj(sciezka: Path, siec=None, ton_cw: float | None = None, takt: bool = True) -> dict:
+def analizuj(sciezka: Path, siec=None, ton_cw: float | None = None, takt: bool = True, trzaski: bool = True) -> dict:
     """siec — gotowa sieć numpy; takt — bramka taktu przed Viterbim.
     'p' w wyniku to surowe P sieci (pas P(klucz)); grzebień, regenerat
     i tekst — z P po bramce."""
@@ -235,7 +235,7 @@ def analizuj(sciezka: Path, siec=None, ton_cw: float | None = None, takt: bool =
         from tools.radio import civ
         ton_cw = civ.ton_z_opisu(Path(sciezka).with_suffix(".txt"))
     surowe = frontend.load_audio(sciezka)
-    a, ton = odczyt.przygotuj(surowe, ton_cw=ton_cw)
+    a, ton = odczyt.przygotuj(surowe, ton_cw=ton_cw, trzaski=trzaski)
     p_siec = Z.przebieg_sieci(a, siec)
     pz = bramka_taktu(p_siec) if takt else p_siec
     u_c, _ = V.jednostka_cepstrum(pz)

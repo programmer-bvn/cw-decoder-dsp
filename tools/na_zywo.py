@@ -84,11 +84,12 @@ def znaki_z_odcinkow(odc: list, t0: float) -> list[tuple[str, float, float]]:
     return out
 
 
-def _przygotuj(x: np.ndarray, n0: int, f_n: float, wzm_db: float, sr: int) -> np.ndarray:
-    """Jak tools.odczyt.przygotuj, ale z decyzjami z analizy: przestrojenie
-    naszej na TONE_CENTER (faza od próbki n0 — kawałki się sklejają), wzmocnienie."""
-    from dsp import tune
-    y = np.asarray(x, np.float64)
+def _przygotuj(x: np.ndarray, n0: int, f_n: float, wzm_db: float, sr: int,
+               trzaski: bool = True) -> np.ndarray:
+    """Jak tools.odczyt.przygotuj, ale z decyzjami z analizy: odtrzaskiwanie
+    (dsp/trzaski), przestrojenie naszej na TONE_CENTER (faza od próbki n0 — kawałki się sklejają), wzmocnienie."""
+    from dsp import trzaski as TR, tune
+    y = np.asarray(TR.odtrzaskaj(x, f_n, sr)[0] if trzaski else x, np.float64)
     przes = C.TONE_CENTER - f_n if np.isfinite(f_n) else 0.0
     an = tune.analityczny(y, sr, -przes)
     y = np.real(an * np.exp(2j * np.pi * przes * (n0 + np.arange(y.size)) / sr))
@@ -96,7 +97,7 @@ def _przygotuj(x: np.ndarray, n0: int, f_n: float, wzm_db: float, sr: int) -> np
 
 
 def _analiza(x: np.ndarray, n0: int, ton_cw: float | None, hist: np.ndarray,
-             sr: int, szukaj: bool = True) -> tuple[float, tuple, list, bool]:
+             sr: int, szukaj: bool = True, trzaski: bool = True) -> tuple[float, tuple, list, bool]:
     """-> (ton naszej, (wzmocnienie dB, szczyt dB), kandydatki jednostki [(u, ciężkie)], stacja w FMIN..FMAX).
     ciężkie: kandydatka z jednostka_okresu, czytana z V.ODCINKI_CIEZKIE (27.11).
     Jednostka przy każdej analizie: grzebień od 28.10 liczy 0,04 s zamiast
@@ -113,7 +114,7 @@ def _analiza(x: np.ndarray, n0: int, ton_cw: float | None, hist: np.ndarray,
     ok = np.isfinite(f)
     ost = ok & (t >= (x.size / sr - TON_S))
     f_n = float(np.median(f[ost])) if ost.any() else (float(np.median(f[ok])) if ok.any() else float("nan"))
-    szczyt = wav2net.measure_peak_db(_przygotuj(x, n0, f_n, 0.0, sr))
+    szczyt = wav2net.measure_peak_db(_przygotuj(x, n0, f_n, 0.0, sr, trzaski))
     w_pasmie = szukaj and tune.stacja_w_pasmie(x, sr)
     return f_n, (wav2net.TARGET_PEAK_DB - szczyt if ok.any() else None, szczyt), kand, w_pasmie
 
@@ -131,7 +132,8 @@ TAKT_CO_S = 2.0             # okno taktu (8 s) co tyle dźwięku; znaki zatwierd
 class OdczytNaZywo:
     def __init__(self, model, ton_cw: float | None = None, krok_s: float = KROK_S,
                  opoznienie_s: float = OPOZNIENIE_S, sr: int = C.SR, watek: bool = True,
-                 takt: bool = False, weryfikator: bool = False):
+                 takt: bool = False, weryfikator: bool = False, trzaski: bool = True):
+        self.trzaski = trzaski                 # odtrzaskiwanie (dsp/trzaski, 22.12)
         self.model, self.ton_cw, self.sr = model, ton_cw, sr
         # Weryfikator fazowy (dsp/weryfikator, 06.12): słabe elementy po Viterbim
         # sprawdzane fazą i siłą stacji; potrzebuje pasma podstawowego dźwięku
@@ -284,7 +286,7 @@ class OdczytNaZywo:
         x = self.raw[-int(ANALIZA_S * self.sr):].copy()
         n0 = self.raw0 + self.raw.size - x.size
         self.ost_analiza = self.n
-        arg = (x, n0, self.ton_cw, self.hist.copy(), self.sr, not self.w_pasmie)
+        arg = (x, n0, self.ton_cw, self.hist.copy(), self.sr, not self.w_pasmie, self.trzaski)
         if self._watek is None or self.analiza is None:      # pierwsza: od razu
             self._odbierz(_analiza(*arg))
         else:
@@ -403,14 +405,14 @@ class OdczytNaZywo:
                 self._przelicz = False
                 s0 = max(self.raw0, self.n - int(PRZELICZ_S * self.sr))
                 s0 = -(-s0 // hop) * hop
-                y = _przygotuj(self.raw[s0 - self.raw0:], s0, f_n, wzm, self.sr)
+                y = _przygotuj(self.raw[s0 - self.raw0:], s0, f_n, wzm, self.sr, self.trzaski)
                 p = Z.przebieg_sieci(y, self.model)
                 od = s0 // hop + (Z.RAMKI_ZBOCZA // 2 if s0 > self.raw0 else 0)
                 # poziom bez wzmocnienia: wzmocnienie zmienia się co analiza, podłoga nie może skakać
                 self._wpisz(p, s0 // hop, od, B.poziom_tonu(y)[:p.size] - wzm,
                             self._pasmo(y, s0, s0 // hop, p.size, wzm))
             else:
-                y = _przygotuj(self.raw[s0 - self.raw0:], s0, f_n, wzm, self.sr)
+                y = _przygotuj(self.raw[s0 - self.raw0:], s0, f_n, wzm, self.sr, self.trzaski)
                 p = self._siec(y)
                 n_ramek = (self.n - s0) // hop + 1
                 a0 = s0 // hop + n_ramek - p.size
@@ -895,7 +897,8 @@ def _praca_okna(q, stop, prog, cfg: dict) -> None:
         czas("sieć wczytana")
         rozgrzej(model)
         czas("rozgrzewka")
-        d = OdczytNaZywo(model, ton_cw=ton, takt=bool(cfg.get("takt")))
+        d = OdczytNaZywo(model, ton_cw=ton, takt=bool(cfg.get("takt")),
+                         trzaski=bool(cfg.get("trzaski", True)))
         s = Sesja(C.SR, ton, st.get("pasmo"), cfg.get("zrodlo", f"karta {cfg['device']} (Windows, okno)"),
                   st.get("skad_ton", "CI-V 0x14 0x09")) if cfg["zapis"] else None
         gen = (_strumien_wav(Path(cfg["wav"]), cfg.get("tempo", 1.0), bool(cfg.get("petla"))) if cfg.get("wav")

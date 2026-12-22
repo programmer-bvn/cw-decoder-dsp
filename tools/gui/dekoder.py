@@ -223,7 +223,7 @@ class Dekoder:
         zap = lambda klucz: (lambda v: u.setValue(f"aplikacja/{klucz}", v))   # noqa: E731
         for nazwa, klucz, dom in (("chkCiv", "civ", False), ("chkZapis", "zapis", True),
                                   ("chkAktualizacje", "aktualizacje", True),
-                                  ("chkTakt", "takt", True)):
+                                  ("chkTakt", "takt", True), ("chkTrzaski", "trzaski", True)):
             c = o.findChild(QAbstractButton, nazwa)
             c.setChecked(u.value(f"aplikacja/{klucz}", dom, type=bool))
             c.toggled.connect(zap(klucz))
@@ -578,7 +578,8 @@ class Dekoder:
                 if self.siec is None:
                     self.siec = SiecNumpy(analiza.SIEC)
                 r = analiza.analizuj(sciezka, self.siec,
-                                     takt=ustawienia().value("aplikacja/takt", True, type=bool))
+                                     takt=ustawienia().value("aplikacja/takt", True, type=bool),
+                                     trzaski=ustawienia().value("aplikacja/trzaski", True, type=bool))
             except Exception as e:                      # awaria ma sama mówić, co się stało
                 r = e
             self.most.gotowe.emit(sciezka, r, time.perf_counter() - t)

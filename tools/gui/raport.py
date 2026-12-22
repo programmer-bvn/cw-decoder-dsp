@@ -106,6 +106,7 @@ class OknoRaportu:
                "civ": u.value("aplikacja/civ", False, type=bool), "port": u.value("aplikacja/port", ""),
                "baud": int(u.value("aplikacja/baud", 115200) or 115200), "ton": u.value("aplikacja/ton", ""),
                "zapis": u.value("aplikacja/zapis", True, type=bool), "takt": u.value("aplikacja/takt", True, type=bool),
+               "trzaski": u.value("aplikacja/trzaski", True, type=bool),
                "imie": u.value("aplikacja/imie", "")}
         stan = {**self.dek.odbior.stan_okna, "prog_blokady_db": float(self.dek.odbior.prog.value)}
         jez = u.value("aplikacja/jezyk", "") or jezyk.systemowy()

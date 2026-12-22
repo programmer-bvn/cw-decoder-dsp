@@ -6572,3 +6572,47 @@ nie mogą zgłosić problemu tą drogą. Pomogło: odwołanie w `dek.okno_raport
 (tools/gui/raport.py). Test kliknięciem (QTest, przycisk naprawdę wciśnięty):
 przed — nic, po — ZIP z raport.json, nagranie.flac, sesją i logiem, także przy
 drugim raporcie. Wniosek: testować kliknięciem w oknie, nie wywołaniem metody.
+
+
+## 22.12.2026 — Odtrzaskiwanie odporne na zbocza klucza (0.10.3)
+
+Pomysł operatora: trzask usuwać tak, żeby nie brać za niego zboczy kropek
+i kresek. `dsp/trzaski.py`, przełącznik „Tłumienie trzasków” w Ustawieniach.
+
+**Kiedy trzaski szkodzą** (sprostowanie do pkt 9 „nie szkodzą”: tam były bez
+filtra radia i słabsze). Nagrania kluczownika + szum z banku S/N 10 dB, trzaski
+przez filtr radia, poziom względem klucza, 6 nagrań, 56 słów bez trzasków:
+3/s +30 dB 27; 15/s +20 dB 26; serie jak wyładowania +30 dB 34; co 10 ms jak
+z linii +10 / +30 dB 32 / 3.
+
+**Droga.** Wykrycie i zszycie dziury (jak przy winylach): 99 % trzasków
+wykrytych, ale odczyt gorszy niż ze zwykłym ogranicznikiem (15/s +20 dB, 39
+słów bez trzasków: 28 wobec 35). Najlepsze połączenie: ogranicznik, którego
+sufit wyznacza głośniejsza ze stron (przed / po) — po zboczu klucza jedna
+strona zostaje, trzask wystaje ponad obie — i faza stacji na kresce: 38 z 39.
+
+**Łańcuch programu, 8 nagrań, 76 słów bez trzasków, bez / z odtrzaskiwaniem:**
+
+```
+             +10 dB     +20 dB     +30 dB
+3/s          76 / 76    66 / 76    28 / 76
+15/s         69 / 76    27 / 75    26 / 57
+serie        74 / 76    62 / 73    42 / 69
+co 10 ms     36 / 66    25 / 31     3 / 27
+```
+
+Z ARW: 15/s +20 dB 31 / 71, serie +30 dB 46 / 57, co 10 ms +20 dB 22 / 28.
+(tabela z torem tonu szukanym drugi raz — niżej). Na żywo (symulacja): 3/s
++30 dB 0 -> 10 z 27 słów, 15/s +20 dB 0 -> 10 z 17.
+
+**Pułapki.** (1) Próg włączania 1,5 brał szczyty szumu przy słabej stacji za
+trzaski (99 % czasu bez trzasków); 3,0 — 0 %. (2) Okna 12 ms ścinają kropki od
+70 WPM (do 60 WPM bez zmian) — stąd działanie tylko koło trzasków. (3) Tor tonu
+szukany drugi raz po odtrzaskaniu 5 s z 900 zmienił się w tłoku przez 23 %
+czasu pliku: zgłoszenie SQ2MMX 01.12 131 -> 119 słów. Tor zostaje z dźwięku
+surowego, jak na żywo.
+
+**Nagrania prawdziwe** (pomiar standardowy, jeszcze z torem szukanym drugi raz):
+test 1389/1296 -> 1389/1296, SQ2MMX 4658 (1444) -> 4649 (1443), negatywy
+1,11/4,19/1,90/1,35 -> 1,11/4,21/1,90/1,35. Prawdziwych burz i linii 110 kV
+w nagraniach nie mamy — skuteczność znana tylko ze sztucznych trzasków.
