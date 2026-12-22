@@ -6596,13 +6596,13 @@ strona zostaje, trzask wystaje ponad obie — i faza stacji na kresce: 38 z 39.
 ```
              +10 dB     +20 dB     +30 dB
 3/s          76 / 76    66 / 76    28 / 76
-15/s         69 / 76    27 / 75    26 / 57
-serie        74 / 76    62 / 73    42 / 69
-co 10 ms     36 / 66    25 / 31     3 / 27
+15/s         69 / 76    27 / 75    26 / 60
+serie        74 / 76    62 / 73    42 / 65
+co 10 ms     36 / 66    25 / 28     3 / 25
 ```
 
-Z ARW: 15/s +20 dB 31 / 71, serie +30 dB 46 / 57, co 10 ms +20 dB 22 / 28.
-(tabela z torem tonu szukanym drugi raz — niżej). Na żywo (symulacja): 3/s
+Z ARW: 15/s +20 dB 31 / 71, serie +30 dB 46 / 55, co 10 ms +20 dB 22 / 28.
+(tabela z kodu 0.10.3, tor tonu z dźwięku surowego). Na żywo (symulacja): 3/s
 +30 dB 0 -> 10 z 27 słów, 15/s +20 dB 0 -> 10 z 17.
 
 **Pułapki.** (1) Próg włączania 1,5 brał szczyty szumu przy słabej stacji za
