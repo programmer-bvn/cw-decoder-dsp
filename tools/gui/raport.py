@@ -46,7 +46,12 @@ def zglos(dek) -> None:
                  tr("Zapis sesji jest wyłączony — włącz go w Ustawieniach i nagraj problem jeszcze raz."))
         QMessageBox.information(dek.okno, tr("Zgłoś problem z dekodowaniem"), tekst)
         return
-    OknoRaportu(dek, Path(sesja)).okno.show()
+    # Odwołanie musi zostać (22.12, 0.10.2: „Utwórz raport” nie działał): sygnały Qt
+    # trzymają metody obiektu słabo, więc bez niego Python kasował OknoRaportu zaraz
+    # po show() — samo okno żyło dalej, „Anuluj” działał, a „Utwórz raport” nic.
+    dek.okno_raportu = OknoRaportu(dek, Path(sesja))
+    dek.okno_raportu.okno.finished.connect(lambda _=0: setattr(dek, "okno_raportu", None))
+    dek.okno_raportu.okno.show()
 
 
 class OknoRaportu:
