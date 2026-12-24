@@ -33,6 +33,9 @@ TRZASK = 3.0              # razy strony i razy poziom klucza: od tylu szczyt wł
                           # włączone przez 99 % czasu przy 1,5 (szczyty szumu, S/N 10 dB), 25 / 22 / 0 % przy 2 / 2,5 / 3;
                           # z trzaskami +10 dB nad kluczem przy 3: 90-100 %
 WOKOL_S = 2.0
+PAMIEC_S = 30             # najgłośniejszy klucz z tylu ostatnich sekund. Sam poziom z ±2 s w przerwie był
+                          # poziomem SZUMU i skoki szumu szły za trzaski: 24.12 (14 MHz, 25 min) tłumienie
+                          # działało 19-39 % czasu, luźnych liter 31 -> 75. Z pamięcią 1-7 %, 31; 60 s tak samo
 OBIEGI = 2                # drugi obieg: strony liczone już bez pierwszych trzasków (gęste serie)
 
 
@@ -45,16 +48,29 @@ def _strony(e: np.ndarray) -> np.ndarray:
 
 
 def _poziom_klucza(e: np.ndarray, sr: int) -> np.ndarray:
-    """P90 z ±2 s obwiedni po medianie 15 ms — trzask jest krótszy, więc nie wchodzi."""
+    """P90 z ±2 s obwiedni po medianie 15 ms (trzask jest krótszy, więc nie wchodzi),
+    największy z ostatnich PAMIEC_S."""
     from scipy.ndimage import percentile_filter
     med = percentile_filter(e, 50, size=31)
     k = sr // SIATKA
     c = np.arange(0, e.size, k)
-    return np.interp(np.arange(e.size), c, [np.percentile(med[max(0, i - 2 * k):i + 2 * k], 90) for i in c])
+    p = np.array([np.percentile(med[max(0, i - 2 * k):i + 2 * k], 90) for i in c])
+    p = np.array([p[max(0, i - PAMIEC_S):i + 1].max() for i in range(p.size)])
+    return np.interp(np.arange(e.size), c, p)
 
 
-def odtrzaskaj(x: np.ndarray, f_nasza: float, sr: int = C.SR) -> tuple[np.ndarray, float]:
-    """-> (dźwięk, udział czasu z odtrzaskiwaniem). f_nasza: ton naszej stacji [Hz]."""
+def poziom_klucza(x: np.ndarray, sr: int = C.SR) -> float:
+    """Największy poziom klucza w oknie — na żywo zapamiętywany z kolejnych analiz (klucz_min)."""
+    from scipy.signal import hilbert
+    n = len(x) // SIATKA * SIATKA
+    if n < sr // 2:
+        return 0.0
+    return float(_poziom_klucza(np.abs(hilbert(np.asarray(x[:n], np.float64))).reshape(-1, SIATKA).max(1), sr).max())
+
+
+def odtrzaskaj(x: np.ndarray, f_nasza: float, sr: int = C.SR, klucz_min: float = 0.0) -> tuple[np.ndarray, float]:
+    """-> (dźwięk, udział czasu z odtrzaskiwaniem). f_nasza: ton naszej stacji [Hz];
+    klucz_min: poziom klucza sprzed tego kawałka (na żywo x to tylko kilka sekund)."""
     from scipy.ndimage import maximum_filter1d
     from scipy.signal import hilbert
     n = len(x) // SIATKA * SIATKA
@@ -65,7 +81,7 @@ def odtrzaskaj(x: np.ndarray, f_nasza: float, sr: int = C.SR) -> tuple[np.ndarra
     m = None
     for _ in range(OBIEGI):
         e = np.abs(z[:n]).reshape(-1, SIATKA).max(1)
-        klucz, bok = _poziom_klucza(e, sr), _strony(e)
+        klucz, bok = np.maximum(_poziom_klucza(e, sr), klucz_min), _strony(e)
         if m is None:
             szczyt = (e > TRZASK * bok) & (e > TRZASK * klucz)
             m = maximum_filter1d(szczyt.astype(np.uint8), int(2 * WOKOL_S * sr / SIATKA) + 1) > 0

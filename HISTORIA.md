@@ -6664,3 +6664,37 @@ były uznawane za znaki: `slownik.ZNAK` przyjmował najwyżej dwie. Teraz trzy, 
 599 (UR599TU to sklejony raport). Pomiar standardowy: test 1389/1295 i negatywy bez
 zmian, te same zgłoszenia SQ2MMX 4660 -> 4662; „DE S X200HS” -> „DE SX200HS”.
 Z ośmioma zgłoszeniami z 22.12 podstawa to teraz 5040 (ocena 1580).
+
+
+## 24.12.2026 — Tłumienie trzasków: pamięć poziomu stacji
+
+Objaw: na trzech sesjach operatora z 14 MHz (24.12, 25 min) tłumienie z 0.10.3
+dokładało śmieci w przerwach — luźnych E/T/I/A/N 31 -> 75, liter i cyfr 1027 ->
+1188, znanych znaków stacji 86 -> 85. Włączone było 19-39 % czasu. Przyczyna:
+poziom klucza brany z ±2 s; gdy stacja milknie, jest to poziom szumu i zwykły skok
+szumu przechodzi próg TRZASK.
+
+**Nie pomogło:** wzmocnienie liczone z dźwięku surowego — na jednym fragmencie
+śmieci 69 -> 37, na całości luźnych 75 -> 76. Nie weszło.
+
+**Pomogło:** porównywać z najgłośniejszym kluczem z ostatnich 30 s
+(dsp/trzaski.PAMIEC_S; na żywo pamięć z kolejnych analiz, `OdczytNaZywo.klucze`).
+Włączone 1-7 % czasu, a na 14 MHz:
+
+```
+                         0.10.2   bez tłumienia   0.10.3   pamięć 30 s
+luźne E/T/I/A/N              58              31       75            31
+znane znaki stacji           84              86       85            86
+liter i cyfr               1064            1027     1188          1028
+```
+
+60 s daje to samo. Sztuczne trzaski na żywo (4 nagrania, 87 słów w treści),
+bez tłumienia / 0.10.3 / z pamięcią: 3/s +30 dB 15 / 39 / 39, 15/s +20 dB
+15 / 38 / 38, serie +30 dB 20 / 33 / 32. Sesja z 10,109 MHz bez poprawy (kawałek
+5 min: 16 liter bez tłumienia, 30 z pamięcią i bez niej), ale tam żadna wersja nie
+odczytała nic sensownego.
+
+Pomiar standardowy (z5_trz4 -> z5_trz5): test 1389/1295 -> 1389/1296, negatywy
+1,11/4,12/1,90/1,35 -> 1,11/4,19/1,90/1,35, SQ2MMX 5040 (1580) -> 5038 (1580).
+Wniosek: detektor sprawdzać też na przerwach w prawdziwym paśmie — sztuczne
+trzaski były na nagraniach, w których stacja nadaje prawie bez przerwy.

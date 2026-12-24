@@ -85,11 +85,11 @@ def znaki_z_odcinkow(odc: list, t0: float) -> list[tuple[str, float, float]]:
 
 
 def _przygotuj(x: np.ndarray, n0: int, f_n: float, wzm_db: float, sr: int,
-               trzaski: bool = True) -> np.ndarray:
+               trzaski: bool = True, klucz_min: float = 0.0) -> np.ndarray:
     """Jak tools.odczyt.przygotuj, ale z decyzjami z analizy: odtrzaskiwanie
     (dsp/trzaski), przestrojenie naszej na TONE_CENTER (faza od próbki n0 — kawałki się sklejają), wzmocnienie."""
     from dsp import trzaski as TR, tune
-    y = np.asarray(TR.odtrzaskaj(x, f_n, sr)[0] if trzaski else x, np.float64)
+    y = np.asarray(TR.odtrzaskaj(x, f_n, sr, klucz_min)[0] if trzaski else x, np.float64)
     przes = C.TONE_CENTER - f_n if np.isfinite(f_n) else 0.0
     an = tune.analityczny(y, sr, -przes)
     y = np.real(an * np.exp(2j * np.pi * przes * (n0 + np.arange(y.size)) / sr))
@@ -97,13 +97,15 @@ def _przygotuj(x: np.ndarray, n0: int, f_n: float, wzm_db: float, sr: int,
 
 
 def _analiza(x: np.ndarray, n0: int, ton_cw: float | None, hist: np.ndarray,
-             sr: int, szukaj: bool = True, trzaski: bool = True) -> tuple[float, tuple, list, bool]:
-    """-> (ton naszej, (wzmocnienie dB, szczyt dB), kandydatki jednostki [(u, ciężkie)], stacja w FMIN..FMAX).
+             sr: int, szukaj: bool = True, trzaski: bool = True,
+             klucz_min: float = 0.0) -> tuple[float, tuple, list, bool, float]:
+    """-> (ton naszej, (wzmocnienie dB, szczyt dB), kandydatki jednostki [(u, ciężkie)], stacja w FMIN..FMAX,
+    poziom klucza w tym oknie — do pamięci odtrzaskiwania, dsp/trzaski.PAMIEC_S).
     ciężkie: kandydatka z jednostka_okresu, czytana z V.ODCINKI_CIEZKIE (27.11).
     Jednostka przy każdej analizie: grzebień od 28.10 liczy 0,04 s zamiast
     1,5 s (wcześniej co 37,5 s dźwięku, a między liczeniami trzymała się
     zła jednostka — F5LOL u SQ2MMX, wolny krok)."""
-    from dsp import tune
+    from dsp import trzaski as TR, tune
     from tools import wav2net
     from tools.odczyt import jednostka_grzebienia, jednostka_okresu
     kand = []
@@ -114,9 +116,10 @@ def _analiza(x: np.ndarray, n0: int, ton_cw: float | None, hist: np.ndarray,
     ok = np.isfinite(f)
     ost = ok & (t >= (x.size / sr - TON_S))
     f_n = float(np.median(f[ost])) if ost.any() else (float(np.median(f[ok])) if ok.any() else float("nan"))
-    szczyt = wav2net.measure_peak_db(_przygotuj(x, n0, f_n, 0.0, sr, trzaski))
+    klucz = TR.poziom_klucza(x, sr) if trzaski else 0.0
+    szczyt = wav2net.measure_peak_db(_przygotuj(x, n0, f_n, 0.0, sr, trzaski, max(klucz_min, klucz)))
     w_pasmie = szukaj and tune.stacja_w_pasmie(x, sr)
-    return f_n, (wav2net.TARGET_PEAK_DB - szczyt if ok.any() else None, szczyt), kand, w_pasmie
+    return f_n, (wav2net.TARGET_PEAK_DB - szczyt if ok.any() else None, szczyt), kand, w_pasmie, klucz
 
 
 TAKT_PROG_Z = 4.0           # dsp/takt: z >= 4 — zbocza_5: −36 słów z 1675, halucynacje 10–20x mniej (08.11)
@@ -134,6 +137,7 @@ class OdczytNaZywo:
                  opoznienie_s: float = OPOZNIENIE_S, sr: int = C.SR, watek: bool = True,
                  takt: bool = False, weryfikator: bool = False, trzaski: bool = True):
         self.trzaski = trzaski                 # odtrzaskiwanie (dsp/trzaski, 22.12)
+        self.klucze: list[tuple[int, float]] = []   # (próbka, poziom klucza) z analiz, ostatnie TR.PAMIEC_S
         self.model, self.ton_cw, self.sr = model, ton_cw, sr
         # Weryfikator fazowy (dsp/weryfikator, 06.12): słabe elementy po Viterbim
         # sprawdzane fazą i siłą stacji; potrzebuje pasma podstawowego dźwięku
@@ -259,7 +263,8 @@ class OdczytNaZywo:
 
     # ---------------------------------------------------------------- analiza
     def _odbierz(self, wynik: tuple) -> None:
-        f_n, (wzm, szczyt), kand, w_pasmie = wynik
+        f_n, (wzm, szczyt), kand, w_pasmie, klucz = wynik
+        self.klucze.append((self.ost_analiza, klucz))
         # Cisza: wzmocnienie zostaje z ostatniej analizy ze stacją (jak ARW
         # w radiu). Sesja 214326 (23.10): w 10 s ciszy wzmocnienie z samego
         # szumu podnosiło szum do poziomu elementów — na żywo 621 znaków („E EI
@@ -277,6 +282,12 @@ class OdczytNaZywo:
         self.kand += kand
         self._przelicz = True
 
+    def _klucz_min(self) -> float:
+        """Poziom stacji z ostatnich PAMIEC_S: w przerwie szum nie udaje trzasków (24.12)."""
+        from dsp import trzaski as TR
+        self.klucze = [k for k in self.klucze if self.n - k[0] <= TR.PAMIEC_S * self.sr]
+        return max((k[1] for k in self.klucze), default=0.0)
+
     def _analizuj(self) -> None:
         if self._przyszla is not None and self._przyszla.done():
             self._wynik_analizy()
@@ -286,7 +297,8 @@ class OdczytNaZywo:
         x = self.raw[-int(ANALIZA_S * self.sr):].copy()
         n0 = self.raw0 + self.raw.size - x.size
         self.ost_analiza = self.n
-        arg = (x, n0, self.ton_cw, self.hist.copy(), self.sr, not self.w_pasmie, self.trzaski)
+        arg = (x, n0, self.ton_cw, self.hist.copy(), self.sr, not self.w_pasmie, self.trzaski,
+               self._klucz_min())
         if self._watek is None or self.analiza is None:      # pierwsza: od razu
             self._odbierz(_analiza(*arg))
         else:
@@ -405,14 +417,16 @@ class OdczytNaZywo:
                 self._przelicz = False
                 s0 = max(self.raw0, self.n - int(PRZELICZ_S * self.sr))
                 s0 = -(-s0 // hop) * hop
-                y = _przygotuj(self.raw[s0 - self.raw0:], s0, f_n, wzm, self.sr, self.trzaski)
+                y = _przygotuj(self.raw[s0 - self.raw0:], s0, f_n, wzm, self.sr, self.trzaski,
+                               self._klucz_min())
                 p = Z.przebieg_sieci(y, self.model)
                 od = s0 // hop + (Z.RAMKI_ZBOCZA // 2 if s0 > self.raw0 else 0)
                 # poziom bez wzmocnienia: wzmocnienie zmienia się co analiza, podłoga nie może skakać
                 self._wpisz(p, s0 // hop, od, B.poziom_tonu(y)[:p.size] - wzm,
                             self._pasmo(y, s0, s0 // hop, p.size, wzm))
             else:
-                y = _przygotuj(self.raw[s0 - self.raw0:], s0, f_n, wzm, self.sr, self.trzaski)
+                y = _przygotuj(self.raw[s0 - self.raw0:], s0, f_n, wzm, self.sr, self.trzaski,
+                               self._klucz_min())
                 p = self._siec(y)
                 n_ramek = (self.n - s0) // hop + 1
                 a0 = s0 // hop + n_ramek - p.size
