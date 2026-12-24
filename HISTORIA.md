@@ -6736,3 +6736,33 @@ Przy okazji: nazwa „Mikrofon (4 — USB Audio Device) — Windows WASAPI” by
 na PIERWSZYM myślniku do „Mikrofon (4”; teraz na ostatnim (`rsplit`). Opis
 regeneratu i słowo „krok” przychodziły z procesu dekodera po polsku także do
 angielskiego okna; opis idzie teraz jako pola, zdanie składa okno (jezyk.py).
+
+
+## 24.12.2026 — Odejmowanie szumu i filtry radarowe przed siecią: ODRZUCONE
+
+Pomysły operatora: odjąć średnie widmo szumu; wygładzić wodospad filtrami plamkowania
+z radaru (Lee, Kuan, Gamma-MAP, Frost, także z podziałem na lewo/prawo od zbocza).
+Sieć zboczy_5 bez zmian i bez ponownego uczenia, próby poza programem.
+
+**Odejmowanie szumu.** Na sztucznym kluczowaniu z prawdziwym szumem zysk (0 dB: 3 -> 34
+z 233 słów), na prawdziwych stacjach strata. Dziś / odjęta połowa / odjęta całość:
+zbiór testowy 1296 / 1287 / 1264 słów, 78 zgłoszeń SQ2MMX (11,4 h) 5038 / 5025 / 4959,
+z tego trudniejsza jedna trzecia 628 / 597 / 562. Fałszywe znaki/min: AM 4,2 / 7,0 / 6,6,
+SSB 1,9 / 4,4 / 5,0, mikrofon w pokoju 1,4 / 3,1 / 6,4.
+
+**Filtry radarowe** (moc widma 32 ms, przed mel i dB; 32 pliki zaszumione_real, słowa):
+
+| | dziś | Lee | Kuan | Gamma-MAP | Lee l/p | Kuan l/p | Frost l/p |
+|---|---|---|---|---|---|---|---|
+| z bramką taktu | 374 | 311 | 261 | 331 | 321 | 332 | 339 |
+| bez bramki | 375 | 351 | 352 | 355 | 351 | 354 | 358 |
+| mikrofon w pokoju, zn/min z bramką | 1,35 | 0,62 | 0,00 | 0,68 | 0,00 | 0,29 | 1,97 |
+| mikrofon w pokoju, zn/min bez bramki | 27,6 | 17,8 | 15,7 | 21,8 | 19,0 | 17,6 | 42,8 |
+| AM, zn/min bez bramki | 35,3 | 48,8 | 53,7 | 43,4 | 41,7 | 41,4 | 51,4 |
+
+Żaden filtr nie poprawił ani jednego pliku. Śmieć z samego szumu maleje, z mowy
+i muzyki rośnie; bramki nie da się przez to otworzyć. Hipoteza (nie sprawdzona): sieć
+uczona na obrazie z ziarnem nie zna wygładzonego.
+
+**Wniosek na przyszłość:** zysk na syntetyku nie wystarcza, próba na prawdziwych
+stacjach i na nagraniach bez telegrafii jest obowiązkowa.
