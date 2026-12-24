@@ -6834,3 +6834,28 @@ z 1353 (14 lepiej, 7 gorzej), śmieci mniej w każdym rodzaju. Bramka na żywo p
 Zastrzeżenia: wagi filtra dopasowane na zbiorze testowym (zgłoszeń nie widziały, śmieć liczony
 bez sprawdzanego rodzaju); próg 2 % był jednym z trzech wybranych przed próbą. W programie
 jeszcze go nie ma. Skrypty i wagi lokalnie: out/czworo (zywo.py, zywo_wynik.py, puste.pkl).
+
+
+## 25.12.2026 — Test z podpowiedziami: gdzie giną słowa
+
+35 zgłoszeń po 30 s + prawdziwy szum, bez bramki taktu. Podajemy algorytmowi prawdę z nagrania
+przed dodaniem szumu i liczymy słowa (z 375 na każdy poziom S/N w 500 Hz).
+
+| | +3 dB | 0 dB | -3 dB | razem |
+|---|---|---|---|---|
+| dziś | 194 | 100 | 16 | 310 |
+| kontrola: ta sama sieć, wyjście wygładzone | 213 | 109 | 18 | 340 |
+| Kalman (bez podpowiedzi) | 219 | 124 | 21 | 364 |
+| prawdziwy ton | 204 | 121 | 20 | 345 |
+| prawdziwy ton + Kalman | 233 | 154 | 24 | 411 |
+| prawdziwe tempo | 206 | 119 | 29 | 354 |
+| prawdziwy ton + faza | 246 | 172 | 32 | 450 |
+| ton + faza + tempo | 256 | 192 | 82 | 530 |
+| granice elementów | 265 | 190 | 80 | 535 |
+| ton + faza + granice | 291 | 253 | 162 | 706 |
+
+Wniosek: pojedyncza podpowiedź tonu albo tempa daje mało, razem z fazą dużo (przy -3 dB 16 -> 82).
+Informacja w sygnale jest, traci ją algorytm. Granice to podpowiedź na wyrost: same długości
+odcinków prawie zdradzają literę, więc 706 jest sufitem nie do osiągnięcia; uczciwszy cel to
+ton + faza + tempo, 530. Dalej: Kalman tunelu w ramach grzebienia (NOTATKI 26). Skrypt lokalnie:
+out/czworo/podp.py.
