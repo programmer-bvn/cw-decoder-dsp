@@ -6766,3 +6766,28 @@ uczona na obrazie z ziarnem nie zna wygładzonego.
 
 **Wniosek na przyszłość:** zysk na syntetyku nie wystarcza, próba na prawdziwych
 stacjach i na nagraniach bez telegrafii jest obowiązkowa.
+
+
+## 24.12.2026 — Walec I/Q obok sieci: elementy tak, słowa na razie nie
+
+Pomysł operatora: sygnał w przestrzeni czas-częstotliwość-I-Q; stacja to tunel, klucz go
+otwiera. Walec: suma I/Q wzdłuż tonu, faza i ton z sąsiednich elementów (±0,5 s). Próby
+poza programem, sieć zboczy_5 bez zmian.
+
+**Faza na paśmie** trzyma się około sekundy (35 zgłoszeń, mediana spójności 0,94 na 1 s,
+0,87 na 2 s, 0,70 na 4 s; z fazą wylosowaną 0,57 / 0,41 / 0,27).
+
+**Elementy** (7498 wycinków, prawdziwy szum dodany do zgłoszeń, 5 % fałszywych): sieć 85 / 69 %
+przy 0 / -3 dB, sieć z walcem 87 / 76 %; zwykła moc zamiast walca 85 / 70 %.
+**Słowa** (375, z bramką, +3 / 0 / -3 dB): dziś 104 / 44 / 3, ta sama sieć z wygładzonym
+wyjściem 151 / 73 / 16, z mocą 158 / 68 / 5, z walcem 133 / 85 / 17. Pewnego zysku walca nie ma.
+
+**Pułapka 1:** zgłoszenia nie mają zapisanego tonu; szum dodany na 750 Hz mijał stacje
+(ok. 700 Hz) i dwie rundy wyszły za dobre (sieć 90 % przy „-9 dB"). Skrypt musi mierzyć S/N
+dodanego szumu na tonie stacji.
+**Pułapka 2:** wygładzone wyjście sieci, tak dobre na tych 35 zgłoszeniach, na zbiorze testowym
+przegrywa z bramką 1265 do 1296 słów (zaszumione 372 do 400; 1 plik lepszy pośród kluczownika
+i 1 pośród zaszumione_real, 17 gorszych). Bez bramki 1299 do 1302 i mniej śmieci (mikrofon
+27,6 -> 13,6 zn/min, SSB 28,5 -> 17,5, AM 35,3 -> 27,3), za mało, żeby bramkę zdjąć. ODRZUCONE.
+
+Otwarte: walec jako sprawdzian po odczycie (elementy pełne, przerwy puste), NOTATKI 23.
