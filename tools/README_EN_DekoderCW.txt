@@ -35,6 +35,8 @@ RECEIVE TAB
   Green: a word from the ham radio dictionary, a callsign or an RST report —
   spaces around them are corrected. Letters are NEVER corrected: what you
   see is what the decoder decoded.
+- Hover over a callsign: a tooltip shows the country (from the prefix, works
+  offline). Ctrl + click opens the station's qrz.com page in your browser.
 - A+/A− text size, "Clear" clears the screen only (the session recording
   and report stay complete), "Copy" to the clipboard, "Save…" to an HTML
   or text file.
@@ -75,4 +77,5 @@ FILES (Documents\DekoderCW)
 - dziennik.txt — program log (useful when something goes wrong).
 
 The program only RECEIVES. Closing the window ends and saves the session.
+Prefix list: Jim Reisert AD1C, www.country-files.com
 Source code (GPL-3.0): https://github.com/programmer-bvn/cw-decoder-dsp

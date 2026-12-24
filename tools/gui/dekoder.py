@@ -701,6 +701,8 @@ def main() -> None:
 
         def koniec():
             print(f"proba: stan „{d.stan.text()}”; tekst: {d.tekst.toPlainText()!r}", flush=True)
+            from dsp import kraje                 # lista prefiksów jest w exe? (dymek bez niej milczy)
+            print(f"proba-kraj: {kraje.kraj('LA3WAA', 'en')}", flush=True)
             d.okno.close()
         QTimer.singleShot(int(sek * 1000), koniec)
     if "--zrzut" in arg:

@@ -37,6 +37,7 @@ set DEKODER_KATALOG=%~dp0dist\proba
 start /wait "" dist\DekoderCW\DekoderCW.exe --proba "%~dp0probki\ic7300_usb_LA3WAA_7007kHz_FIL2_20261009_2146.wav" 40
 set DEKODER_KATALOG=
 findstr /c:"LA3WAA" dist\proba\dziennik.txt | findstr /c:"proba:" || goto blad_proby
+findstr /c:"proba-kraj: Norway" dist\proba\dziennik.txt || goto blad_proby
 copy /y tools\CZYTAJ_DekoderCW.txt dist\DekoderCW\CZYTAJ.txt >nul || goto blad
 rem instrukcja z obrazkami (docs\instrukcja): HTML -> PDF przez Edge;
 rem tabela sprawdzonych radiow (rozdzial 7) z tools\radia.py - jedno zrodlo listy

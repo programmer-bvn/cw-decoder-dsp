@@ -34,6 +34,8 @@ ZAKŁADKA ODBIÓR
   zmienić). Zielony: słowo ze słownika krótkofalarskiego, znak wywoławczy albo
   raport RST — wokół nich poprawiane są spacje. Liter program NIGDY nie
   poprawia: co widzisz, to zdekodował dekoder.
+- Najedź myszą na znak wywoławczy: dymek pokaże kraj (z prefiksu, bez
+  internetu). Ctrl + klik otwiera stronę stacji na qrz.com w przeglądarce.
 - A+/A− wielkość liter, „Wyczyść” czyści tylko ekran (zapis sesji i raport
   zostają pełne), „Kopiuj” do schowka, „Zapisz…” do pliku HTML albo tekstu.
 - Pasy z sygnałem, najnowsze z prawej: wejście (dźwięk z radia), po obróbce
@@ -72,4 +74,5 @@ PLIKI (Dokumenty\DekoderCW)
 - dziennik.txt — przebieg pracy programu (przydaje się przy błędach).
 
 Program tylko ODBIERA. Zamknięcie okna kończy i zapisuje sesję.
+Lista prefiksów: Jim Reisert AD1C, www.country-files.com
 Kod źródłowy (GPL-3.0): https://github.com/programmer-bvn/cw-decoder-dsp
