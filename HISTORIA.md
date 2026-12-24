@@ -6647,3 +6647,20 @@ proces zabity po 12 s nagrywania — plik otwiera się z 10 s (najwyżej ostatni
 Nie wiadomo jeszcze, dlaczego dekoder nie doszedł do zamknij(): `koniec()` trwa
 0,3-1,4 s, okno czeka 8 s i dopiero wtedy zabija proces.
 Stare pliki da się uratować: wpisać długości w bajty 4-7 i 40-43 nagłówka.
+
+
+## 24.12.2026 — Dymek nad znakiem: kraj i qrz.com
+
+Pomysł operatora. Najechanie na znak w odczycie pokazuje kraj, Ctrl + klik
+otwiera stronę stacji na qrz.com (tools/gui/dymek.py). Kraj z `cty.dat` (AD1C,
+country-files.com, warunki jak MIT) — dsp/kraje.py, dane w dsp/prefiksy, polskie
+nazwy w `polskie.txt` (346, zatwierdzone przez operatora). Bez stref: operator
+chce tego, co z prefiksu pewne. Filtr zdarzeń, nie odnośniki w tekście, bo odczyt
+przerysowuje się co krok. Program sam nic do qrz.com nie wysyła.
+Test w prawdziwym oknie symulowaną myszą: znaki, puste miejsce, klik bez Ctrl.
+
+**Znaki okolicznościowe** z trzema cyframi (LZ911TD z 14 MHz 24.12, HF100PZK) nie
+były uznawane za znaki: `slownik.ZNAK` przyjmował najwyżej dwie. Teraz trzy, bez
+599 (UR599TU to sklejony raport). Pomiar standardowy: test 1389/1295 i negatywy bez
+zmian, te same zgłoszenia SQ2MMX 4660 -> 4662; „DE S X200HS” -> „DE SX200HS”.
+Z ośmioma zgłoszeniami z 22.12 podstawa to teraz 5040 (ocena 1580).

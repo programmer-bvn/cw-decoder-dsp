@@ -135,7 +135,9 @@ TONIGHT MORNING EVENING NIGHT
 """
 OSOBISTY = Path(__file__).with_name("slownik_osobisty.txt")
 
-ZNAK = re.compile(r"^(?:[A-Z]{1,2}|[0-9][A-Z]|[A-Z][0-9])[0-9]{1,2}[A-Z]{1,4}"
+# Trzy cyfry: stacje okolicznościowe (LZ911TD czytany czysto 24.12, a nie uznany za
+# znak; HF100PZK). Bez 599 — „UR599TU” to sklejony raport, nie stacja.
+ZNAK = re.compile(r"^(?:(?:[A-Z]{1,2}|[0-9][A-Z]|[A-Z][0-9])[0-9]{1,2}|[A-Z]{1,2}(?!599)[1-9][0-9]{2})[A-Z]{1,4}"
                   r"(?:/(?:P|M|MM|AM|QRP|[0-9]))?$")
 RST = re.compile(r"^(?:[1-5][1-9][1-9N]|5NN)$")
 LITERA = re.compile(r"[A-Z0-9/]")

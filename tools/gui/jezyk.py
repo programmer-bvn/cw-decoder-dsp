@@ -75,12 +75,22 @@ def dostepne() -> list[str]:
     return ["pl"] + sorted(p.stem.split("_", 1)[1] for p in KATALOG.glob("dekoder_*.qm"))
 
 
+_KOD = "pl"                              # język wczytany do okna
+
+
+def jezyk_okna() -> str:
+    """Do napisów spoza .ts (nazwy krajów, dsp/kraje)."""
+    return _KOD
+
+
 _TLUMACZE: list[QTranslator] = []        # Python musi je trzymać — inaczej GC i napisy wracają
 
 
 def zaladuj(app, kod: str) -> bool:
     """Tłumaczenie okna + standardowych okien Qt (przyciski w oknie plików itp.)
     w języku `kod`. Przed wczytaniem okno.ui — QUiLoader tłumaczy przy ładowaniu."""
+    global _KOD
+    _KOD = kod
     for t in _TLUMACZE:
         app.removeTranslator(t)
     _TLUMACZE.clear()

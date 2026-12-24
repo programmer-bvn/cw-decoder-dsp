@@ -20,6 +20,7 @@ echo Wersja %WERSJA% (%GIT%)
 python -m PyInstaller --noconfirm --clean --name DekoderCW --windowed --onedir --paths . ^
   --icon tools\instalator\dekoder_cw.ico ^
   --add-data "runs\zbocza_5\siec.npz;." --add-data "tools\radio\civ_odczyt.ps1;tools\radio" ^
+  --add-data "dsp\prefiksy;dsp\prefiksy" ^
   --add-data "wersja.txt;." --add-data "tools\instalator\dekoder_cw.ico;." ^
   --add-data "tools\gui\okno.ui;tools\gui" --add-data "tools\gui\raport.ui;tools\gui" ^
   --add-data "tools\gui\jezyki\*.qm;tools\gui\jezyki" ^

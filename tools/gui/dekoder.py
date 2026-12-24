@@ -30,6 +30,7 @@ from dsp import config as C
 from tools.gui.analiza import WEJ_ZAKRES_DB, _prazki, hz_mel
 from tools.gui import jezyk
 from tools.gui.jezyk import tr
+from tools.gui.dymek import DymekZnaku
 from tools.gui.odbior import Odbior, cfg_karty
 from tools.gui.pas import Pas
 from tools.gui.podglad import UI, polacz_lupe, wstaw
@@ -81,6 +82,7 @@ class Dekoder:
         self.smetr = self.pas.smetr
         self.odbior = Odbior(self)
         self._pasek_tekstu()
+        self.dymek = DymekZnaku(self.tekst)
         self._zakladka_ustawien()
         self._zakladka_zrodla()
         self._prog_blokady()
