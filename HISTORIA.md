@@ -6704,7 +6704,7 @@ trzaski były na nagraniach, w których stacja nadaje prawie bez przerwy.
 
 Objaw: trzy sesje operatora bez „# odczyt” (por. „Sesje z pustym nagłówkiem WAV”).
 Przyczyna odtworzona w teście: `_strumien_karty` czekał na próbki bez limitu
-(`q.get()`). Gdy karta przestaje je przysyłać (radio wyłączone, kabel USB),
+(`q.get()`). Gdy karta przestaje je przysyłać (kabel USB, zanik USB),
 dekoder nie widzi polecenia końca, okno zabija go po 8 s i sesja się nie domyka.
 Czy tak było u operatora, nie wiadomo na pewno (dziennik milczał, patrz niżej),
 ale objawy te same: dźwięk i log urwane w tej samej chwili, bez awarii w Windows.
@@ -6712,6 +6712,10 @@ Pomogło: limit 0,5 s i pusty kawałek (tools/na_zywo.py), po 3 s napis w oknie
 „brak dźwięku z wejścia…”, a sesja domykana PRZED zamknięciem karty (ono też może
 się zawiesić). Test z kartą milknącą po 5 s: przed — zabity po 8 s, sesja
 niedomknięta; po — sam po 0,5 s, domknięta; przy zawieszonej karcie też domknięta.
+Samo wyłączenie radia tego nie robi: wyłączony IC-7300 przysyła przez USB dalej
+próbki, samą ciszę (-96 dB; szum z włączonego -8 do -30 dB; sesja 19:47). Napis
+pojawia się więc także przy ciszy poniżej -80 dB przez 3 s (CISZA_RMS) i znika,
+gdy dźwięk wróci. Pilnowana tylko karta, nie nagrania i demo.
 
 **Dziennik w exe** od 0.10 miał sam wiersz startu: okno Qt nie przekazywało
 dekoderowi ścieżki (`cfg["dziennik"]`), więc karta, sesje i błędy szły w próżnię,

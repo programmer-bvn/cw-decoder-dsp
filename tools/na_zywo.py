@@ -881,7 +881,10 @@ class _ObrazWodospadu:
         self.cv.itemconfig(self.id, image=self.img)
 
 
-BRAK_DZWIEKU_S = 3.0        # tyle ciszy z karty (brak próbek, nie cichy dźwięk) i okno o tym mówi
+BRAK_DZWIEKU_S = 3.0        # tyle ciszy z karty i okno o tym mówi
+# Wyłączony IC-7300 przysyła przez USB dalej próbki, samą ciszę: -96 dB, szum
+# z włączonego -8 do -30 dB (24.12, sesja 19:47). Brak próbek to tylko wyjęty kabel.
+CISZA_RMS = 1e-4            # -80 dB pełnej skali
 
 
 def _praca_okna(q, stop, prog, cfg: dict) -> None:
@@ -950,17 +953,20 @@ def _praca_okna(q, stop, prog, cfg: dict) -> None:
             if stop.is_set():
                 print(f"{time.strftime('%H:%M:%S')} polecenie końca", flush=True)
                 break
-            if not len(x):                        # karta milczy
-                if not cisza and time.monotonic() - t_dzw > BRAK_DZWIEKU_S:
-                    cisza = True
-                    print(f"{time.strftime('%H:%M:%S')} karta nie przysyła dźwięku "
-                          f"(radio wyłączone? kabel?)", flush=True)
-                    q.put(("info", "brak_dzwieku", {}))
+            # nagranie i demo mogą mieć przerwy z samych zer — pilnowana tylko karta
+            if cfg.get("wav") or (len(x) and float(np.std(x)) > CISZA_RMS):
+                t_dzw = time.monotonic()
+                if cisza:
+                    cisza = False
+                    print(f"{time.strftime('%H:%M:%S')} dźwięk z karty wrócił", flush=True)
+                    q.put(("cisza", False))
+            elif not cisza and time.monotonic() - t_dzw > BRAK_DZWIEKU_S:
+                cisza = True
+                print(f"{time.strftime('%H:%M:%S')} brak dźwięku z karty: "
+                      f"{'sama cisza (radio wyłączone?)' if len(x) else 'brak próbek (kabel?)'}", flush=True)
+                q.put(("cisza", True))
+            if not len(x):
                 continue
-            t_dzw = time.monotonic()
-            if cisza:
-                cisza = False
-                print(f"{time.strftime('%H:%M:%S')} dźwięk z karty wrócił", flush=True)
             if s:
                 s.dzwiek(x)
                 if not sesja_wyslana and s.wav is not None:   # okno: ścieżka do raportu

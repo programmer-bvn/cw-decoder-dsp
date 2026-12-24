@@ -50,6 +50,7 @@ class Odbior(QObject):
         self.sesja = None
         self.stan_okna: dict = {}             # do raportu „Zgłoś problem” (jak stan_okna w 0.9.x)
         self.blad = False
+        self.cisza = False
         self.cel = None                       # widok, do którego idzie obraz (None: okno)
         self._ost = None                      # ostatni stan kroku — do przerysowania tekstu
         self._hz = A._prazki()[2]                # Hz prążków pasa „wejście” (mini-widmo)
@@ -67,6 +68,7 @@ class Odbior(QObject):
         self.stop()
         self.wyczysc_tekst()
         self.blad = False
+        self.cisza = False
         self.stop_ev = self.ctx.Event()
         # nie daemon: dekoder sam ma proces analizy (ProcessPoolExecutor)
         self.proc = self.ctx.Process(target=_praca_okna, args=(self.q, self.stop_ev, self.prog,
@@ -123,6 +125,8 @@ class Odbior(QObject):
                     # (albo błędzie) ustawiany PO nim, inaczej znikał pod stanem kroku
                     koniec = self.dek.stan.text() if self.blad else T("koniec_pracy")
                     self.dek.koniec_odbioru()
+                elif m[0] == "cisza":
+                    self.cisza = m[1]
                 elif m[0] == "sesja":
                     self.sesja = m[1]
                 elif m[0] == "info":
@@ -145,6 +149,8 @@ class Odbior(QObject):
             self._ost = ost
             if self.cel is None:                 # plik na ekranie: tekst zbiera się w zn
                 self._pokaz(*ost)
+        if self.cisza and self.cel is None:       # po kroku: stan dekodera by go nadpisał
+            self.dek.stan.setText(T("brak_dzwieku"))
         if koniec is not None:
             self.dek.stan.setText(koniec)
         if self.smetr is not None:
