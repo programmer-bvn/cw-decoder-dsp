@@ -6812,3 +6812,25 @@ Próg = ile znaków stacji wolno stracić.
 na minutę, czyli najwyżej ok. 80 na 11,4 h; zysk 473 jest w większości prawdziwy.
 Nośną gaszą puste przerwy (bez bramki 34 -> 0 zn/min), resztę głównie pewność sieci; sama
 faza prawie nic. Otwarte: próba w odbiorze na żywo, skrypty tylko lokalnie (out/czworo).
+
+
+## 25.12.2026 — Filtr „puste przerwy" zamiast bramki taktu W ODBIORZE NA ŻYWO: lepszy
+
+Ten sam tor co w programie (OdczytNaZywo, krok 0,25 s, weryfikator), na kopii. Dwa dekodery na
+tym samym dźwięku: z bramką i bez niej; cechy znaku liczone w chwili zatwierdzenia. 226 nagrań:
+78 zgłoszeń po 90 s ze środka, zbiór testowy 169 min, 46 min bez telegrafii.
+
+| | słowa, zbiór testowy | znane słowa / znaki, zgłoszenia | nośna | AM | SSB | mikrofon |
+|---|---|---|---|---|---|---|
+| dziś (bramka) | 1353 | 860 / 6085 | 2,06 | 13,58 | 12,10 | 5,58 |
+| filtr 1 % zamiast bramki | 1367 | 967 / 5850 | 3,43 | 15,75 | 8,90 | 11,75 |
+| **filtr 2 % zamiast bramki** | 1350 | 951 / 5530 | 0,94 | 9,25 | 1,60 | 2,17 |
+| filtr 3 % zamiast bramki | 1337 | 931 / 5415 | 0,26 | 6,00 | 0,50 | 0,50 |
+| bramka + filtr 1 % | 1351 | 845 / 4980 | 0,00 | 4,17 | 1,30 | 0,42 |
+
+Filtr 2 %: znanych słów w zgłoszeniach +11 % (41 nagrań lepiej, 14 gorzej), zbiór testowy -3 słowa
+z 1353 (14 lepiej, 7 gorzej), śmieci mniej w każdym rodzaju. Bramka na żywo przepuszcza więcej
+śmiecia niż w pomiarze całych nagrań (AM 13,6 wobec 3,9 zn/min) i zjada początki.
+Zastrzeżenia: wagi filtra dopasowane na zbiorze testowym (zgłoszeń nie widziały, śmieć liczony
+bez sprawdzanego rodzaju); próg 2 % był jednym z trzech wybranych przed próbą. W programie
+jeszcze go nie ma. Skrypty i wagi lokalnie: out/czworo (zywo.py, zywo_wynik.py, puste.pkl).
