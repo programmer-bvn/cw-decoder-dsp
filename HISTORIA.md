@@ -6791,3 +6791,24 @@ i 1 pośród zaszumione_real, 17 gorszych). Bez bramki 1299 do 1302 i mniej śmi
 27,6 -> 13,6 zn/min, SSB 28,5 -> 17,5, AM 35,3 -> 27,3), za mało, żeby bramkę zdjąć. ODRZUCONE.
 
 Otwarte: walec jako sprawdzian po odczycie (elementy pełne, przerwy puste), NOTATKI 23.
+
+
+## 24.12.2026 — Filtr „puste przerwy" po odczycie: kandydat do programu
+
+Pomysł operatora: halucynacje i bramkę usunąć modelem tunelu. Dla każdego odczytanego znaku,
+z otoczenia ±1,5 s: czy przerwy są puste, faza zgodna, elementy równo pełne, plus pewność
+sieci i liczba elementów (regresja logistyczna, 5 liczb). Uczenie bez sprawdzanych plików
+i bez sprawdzanego rodzaju śmiecia. Próba poza programem, okna 20 s, bez weryfikatora.
+Próg = ile znaków stacji wolno stracić.
+
+| | słowa, zbiór testowy | znane słowa / znaki, 78 zgłoszeń | nośna | AM | SSB | mikrofon |
+|---|---|---|---|---|---|---|
+| dziś (bramka taktu) | 1296 | 5038 / 33636 | 1,11 | 3,93 | 1,90 | 1,35 |
+| bramka + filtr 1 % | 1293 | 4918 / 28915 | 0,00 | 1,58 | 0,10 | 0,03 |
+| filtr 1 % ZAMIAST bramki | 1299 | 5511 / 33354 | 0,16 | 9,24 | 4,50 | 2,68 |
+| filtr 3 % ZAMIAST bramki | 1261 | 5331 / 30866 | 0,00 | 3,09 | 0,30 | 0,47 |
+
+(fałszywe znaki na minutę). Znane słowa trafiają się w śmieciu przypadkiem 0,02-0,12 razy
+na minutę, czyli najwyżej ok. 80 na 11,4 h; zysk 473 jest w większości prawdziwy.
+Nośną gaszą puste przerwy (bez bramki 34 -> 0 zn/min), resztę głównie pewność sieci; sama
+faza prawie nic. Otwarte: próba w odbiorze na żywo, skrypty tylko lokalnie (out/czworo).
