@@ -6631,3 +6631,19 @@ z ułamkiem, a okna Qt do 0.10.1 czytają go przez `int()`. Pomogło: zapis
 w całych dB (tools/gui/dekoder.py); pierwszy start poprawionej wersji naprawia też
 plik z ułamkiem. Wydana 0.10.2 i zbudowana 0.10.3 jeszcze zapisują ułamek.
 Wniosek: zmiana typu pola w ustawieniach psuje starsze wersje obok.
+
+
+## 24.12.2026 — Sesje z pustym nagłówkiem WAV
+
+Objaw: z sesji operatora na 0.10.3 (24.12) trzy z czterech dłuższych (11:15, 13:07,
+13:13) nie otwierają się: nagłówek WAV mówi 0 próbek, dźwięk w pliku jest cały
+(30,4 MB = 1900,8 s). W logach brak „# odczyt”, czyli dekoder skończył bez
+`Sesja.zamknij()`. Przyczyna pustego nagłówka: `SoundFile.flush()` wypycha dane,
+ale długości w nagłówku nie poprawia — komentarz przy ZRZUT_S obiecywał to od
+23.10, a nikt nie sprawdził na przerwanym procesie. Pomogło:
+SFC_UPDATE_HEADER_NOW przed flush (tools/na_zywo.py, `Sesja._zrzut`). Test:
+proces zabity po 12 s nagrywania — plik otwiera się z 10 s (najwyżej ostatnie
+5 s poza nagłówkiem), zamknięty normalnie ma komplet.
+Nie wiadomo jeszcze, dlaczego dekoder nie doszedł do zamknij(): `koniec()` trwa
+0,3-1,4 s, okno czeka 8 s i dopiero wtedy zabija proces.
+Stare pliki da się uratować: wpisać długości w bajty 4-7 i 40-43 nagłówka.

@@ -690,8 +690,21 @@ class Sesja:
         self.wav.write(np.clip(np.asarray(x, np.float32), -1, 1))
         self.od_zrzutu += len(x)
         if self.od_zrzutu >= self.ZRZUT_S * self.sr:
-            self.wav.flush()
+            self._zrzut()
             self.od_zrzutu = 0
+
+    def _zrzut(self) -> None:
+        """Długość do nagłówka, potem na dysk. Sam flush() nagłówka nie rusza:
+        24.12 trzy z czterech sesji operatora (dekoder nie doszedł do zamknij())
+        miały dźwięk cały, a w nagłówku 0 próbek — nie dały się otworzyć.
+        soundfile nie wystawia SFC_UPDATE_HEADER_NOW, stąd _snd; gdyby kiedyś
+        zniknęło, nagrywanie idzie dalej jak dotąd."""
+        import soundfile as sf
+        try:
+            sf._snd.sf_command(self.wav._file, 0x1060, sf._ffi.NULL, 0)
+        except AttributeError as e:
+            print(f"sesja: nagłówek WAV bez dopisywania ({e!r})", flush=True)
+        self.wav.flush()
 
     def krok(self, d: "OdczytNaZywo", nowe: str) -> None:
         u = f"{d.u * 1000:.1f}" if np.isfinite(d.u) else ""
