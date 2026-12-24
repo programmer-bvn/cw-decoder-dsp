@@ -177,7 +177,7 @@ class Odbior(QObject):
             od = max(h, int(round(n["t_od"] / (Z.HOP_ZBOCZA / C.SR))))
             w.ustaw("regenerat", od, r[od - h:])
             if "opis" in n:
-                w._po_nazwie["regenerat"].opis = n["opis"]
+                w._po_nazwie["regenerat"].opis = komunikat("opis_regeneratu", **n["opis"])
         if np.isfinite(self.u):
             w.opis = f"u {self.u * 1000:.0f} ms · {1.2 / self.u:.0f} WPM"
         if self.cel is None and w.na_zywo and not w.plynnie:   # płynnie: odświeża zegar widoku
@@ -231,7 +231,8 @@ class Odbior(QObject):
         c.insertText(wst, szary)
         if na_dole:
             sb.setValue(sb.maximum())
-        self.dek.stan.setText(st.replace("(brak taktu)", T("brak_taktu")))   # stan z procesu dekodera po polsku
+        # stan przychodzi z procesu dekodera po polsku
+        self.dek.stan.setText(st.replace("(brak taktu)", T("brak_taktu")).replace("| krok ", f"| {T('krok')} "))
         self.stan_okna = {"stan_dekodera": st, "ton_nad_szumem_db": round(float(nad), 1)}
         m = self.dek.pas.prog
         m.nad_db = float(nad)
@@ -312,7 +313,7 @@ def cfg_karty(nazwa: str, u) -> dict:
     # i odbiór stał. Numer z bieżącej listy (jak 0.9.x przy starcie); gdy
     # karty nie ma, sama nazwa — dekoder powie, czego brakuje.
     numer = next((i for i, n in karty() if n == nazwa), None)
-    return dict(device=numer if numer is not None else nazwa.split(" — ")[0], z_civ=u.value("aplikacja/civ", False, type=bool),
+    return dict(device=numer if numer is not None else nazwa.rsplit(" — ", 1)[0], z_civ=u.value("aplikacja/civ", False, type=bool),
                 zapis=u.value("aplikacja/zapis", True, type=bool),
                 model_npz=str(Path(A.SIEC).resolve()), takt=u.value("aplikacja/takt", True, type=bool),
                 trzaski=u.value("aplikacja/trzaski", True, type=bool),

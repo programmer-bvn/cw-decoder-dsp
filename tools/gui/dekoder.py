@@ -75,6 +75,11 @@ class Dekoder:
         self.tekst = self.okno.findChild(QTextEdit, "txtOdczyt")
         self.stan = self.okno.findChild(QLabel, "lblStan")
         self.pasek = self.okno.findChild(QStatusBar, "pasekStanu")
+        # czego dekoder słucha, stale na pasku stanu (operator 24.12: S-metr szedł
+        # z radia przez CI-V, a dźwięk z mikrofonu komputera i nic tego nie mówiło).
+        # Stały widżet: opis pliku (showMessage) go nie zasłania.
+        self.lbl_wejscie = QLabel()
+        self.pasek.addPermanentWidget(self.lbl_wejscie)
         self.btn = self.okno.findChild(QAbstractButton, "btnOtworz")
         self.btn.clicked.connect(self.wybierz)
         # pas pod oknem (0.10.2, wizja operatora 20.12): próg na widmie, S-metr zegar, RST
@@ -96,6 +101,7 @@ class Dekoder:
         self.siec = None
         self.zrodlo = None                       # ostatni plik: podpowiedź nazwy przy zapisie
         self.stan.setText("")
+        self._pokaz_wejscie()
         self.gotowy = True
         if auto:
             self._wypelnij()                     # zaznacza źródło z ini i od razu je słucha
@@ -307,15 +313,15 @@ class Dekoder:
             self._znane = nazwy
             if nowe or znikly:                   # użytkownik ma zobaczyć, że program zauważył
                 self.pasek.showMessage("   ".join(
-                    [tr("Nowe wejście dźwięku: {n}").format(n=n.split(" — ")[0]) for n in nowe] +
-                    [tr("Odłączone wejście dźwięku: {n}").format(n=n.split(" — ")[0]) for n in znikly]), 15000)
+                    [tr("Nowe wejście dźwięku: {n}").format(n=n.rsplit(" — ", 1)[0]) for n in nowe] +
+                    [tr("Odłączone wejście dźwięku: {n}").format(n=n.rsplit(" — ", 1)[0]) for n in znikly]), 15000)
             it = QListWidgetItem("🎛  " + tr("Demo — syntetyczne CW w kółko, bez radia"))
             it.setData(Qt.UserRole, self.DEMO)
             self.lista.addItem(it)
             for n in nazwy:
                 # na liście sama nazwa jak w Windows (operator 17.12: użytkownik
                 # nie zna podsystemów dźwięku); pełna „nazwa — API” w ustawieniach
-                it = QListWidgetItem(("📻  " if "USB Audio" in n else "🎤  ") + n.split(" — ")[0])
+                it = QListWidgetItem(("📻  " if "USB Audio" in n else "🎤  ") + n.rsplit(" — ", 1)[0])
                 it.setData(Qt.UserRole, n)
                 self.lista.addItem(it)
             it = QListWidgetItem("📼  " + tr("Nagranie odtwarzane jak z radia (tempo na zakładce Odbiór)…"))
@@ -324,8 +330,8 @@ class Dekoder:
             pam = u.value("aplikacja/karta", "") or self.DEMO
             # wybór z 0.9.x / 0.10.0 przez MME itp. -> to samo wejście przez WASAPI;
             # MME obcina nazwy do 31 znaków, stąd porównanie początku
-            rdzen = pam.split(" — ")[0]
-            pam = next((n for n in nazwy if rdzen and n.split(" — ")[0].startswith(rdzen)), pam)
+            rdzen = pam.rsplit(" — ", 1)[0]
+            pam = next((n for n in nazwy if rdzen and n.rsplit(" — ", 1)[0].startswith(rdzen)), pam)
             # zapamiętanego wejścia nie ma (radio wyłączone): radio USB, jeśli jest,
             # inaczej demo — nie mikrofon komputera (18.12: operator „odbierał”
             # mikrofonem Realtek, myśląc, że to radio). ini się nie zmienia —
@@ -352,7 +358,7 @@ class Dekoder:
                                 "leci w kółko — tak wygląda odbiór, zanim podłączysz radio."))
             else:
                 opis.setText(tr("Wejście: {n}. Radio przez USB to zwykle „USB Audio …”. "
-                                "Program tylko słucha — nic do radia nie wysyła.").format(n=n.split(" — ")[0]))
+                                "Program tylko słucha — nic do radia nie wysyła.").format(n=n.rsplit(" — ", 1)[0]))
             if n != self.PLIK_JAK_RADIO and self.lista.hasFocus():
                 u.setValue("aplikacja/karta", n)        # tylko wybór użytkownika, nie zastępstwo
             if samo:
@@ -463,7 +469,11 @@ class Dekoder:
         w.ustaw_odchylki(np.zeros((0, 2)))
         w.ustaw_na_zywo(True)
         self.odbior.start(cfg)
+        self._pokaz_wejscie(tr("demo") if n == self.DEMO else self.zrodlo.name if self.zrodlo else n.rsplit(" — ", 1)[0])
         self.okno.findChild(QTabWidget, "zakladki").setCurrentIndex(0)
+
+    def _pokaz_wejscie(self, nazwa: str = "—") -> None:
+        self.lbl_wejscie.setText(tr("Wejście dźwięku: {n}").format(n=nazwa))
 
     def sluchaj(self, plik: str | None = None):
         """Zgodność: --proba i testy (nagranie jak z radia bez pytania)."""
@@ -483,6 +493,7 @@ class Dekoder:
             from PySide6.QtCore import QTimer
             QTimer.singleShot(1500, lambda: self._zaznacz(self.poprzednie or self.DEMO))
         self.karta_odbioru = None
+        self._pokaz_wejscie()                    # nikt nie słucha: kreska, nie stara nazwa
 
     def _bez_pliku(self) -> None:
         """Plik schodzi z ekranu bez oddawania obrazu (nowy odbiór i tak od zera)."""

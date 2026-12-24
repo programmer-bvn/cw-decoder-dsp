@@ -98,6 +98,8 @@ class NadawcaWidoku:
         wynik = {"t_od": od, "zeby": nk["zeby"] + t0, "zbocza": nk["zbocza"] + t0,
                  "regen": (h, regen), "pary": o["pary"] + t0}
         if "rozrzut_ms" in o:
-            wynik["opis"] = (f"— zbocza P od regeneratu (ostatnie {k * dt:.0f} s): rozrzut "
-                             f"{o['rozrzut_ms']:.1f} ms = {o['rozrzut_u']:.2f} u, waga {o['waga_ms']:+.0f} ms")
+            # pola, nie zdanie: ten proces nie zna języka okna (24.12: polski
+            # opis na angielskim ekranie); składa je okno, jezyk.komunikat
+            wynik["opis"] = {"t": f"{k * dt:.0f}", "r": f"{o['rozrzut_ms']:.1f}",
+                             "ru": f"{o['rozrzut_u']:.2f}", "w": f"{o['waga_ms']:+.0f}"}
         return wynik

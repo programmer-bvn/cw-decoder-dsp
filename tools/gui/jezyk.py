@@ -39,6 +39,9 @@ KOMUNIKATY = {
                                                     "potem wybierz wejście jeszcze raz"),
     "koniec_pracy": QT_TRANSLATE_NOOP("Komunikaty", "dekoder zakończył pracę"),
     "brak_taktu": QT_TRANSLATE_NOOP("Komunikaty", "(brak taktu)"),
+    "krok": QT_TRANSLATE_NOOP("Komunikaty", "krok"),
+    "opis_regeneratu": QT_TRANSLATE_NOOP("Komunikaty", "— zbocza P od regeneratu (ostatnie {t} s): "
+                                                       "rozrzut {r} ms = {ru} u, waga {w} ms"),
     "odtwarzam": QT_TRANSLATE_NOOP("Komunikaty", "odtwarzam nagranie: {p}"),
     "smetr_czeka": QT_TRANSLATE_NOOP("Komunikaty", "łączę z radiem (CI-V)…"),
     "smetr_cisza": QT_TRANSLATE_NOOP("Komunikaty", "radio nie odpowiada (CI-V)"),

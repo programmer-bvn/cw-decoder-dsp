@@ -6717,3 +6717,18 @@ niedomknięta; po — sam po 0,5 s, domknięta; przy zawieszonej karcie też dom
 dekoderowi ścieżki (`cfg["dziennik"]`), więc karta, sesje i błędy szły w próżnię,
 także w raportach użytkowników. Teraz przekazuje (tools/gui/odbior._wersja_exe),
 a okno dopisuje, gdy musiało dekoder zabić. Budowa sprawdza to w próbie exe.
+
+
+## 24.12.2026 — Wejście dźwięku na pasku stanu
+
+Objaw: operator nagrał 5 minut szumu „z radia”, a w opisie sesji (19:10) stał
+mikrofon komputera (Realtek). S-metr i pasmo szły z radia przez CI-V, dźwięk
+z innego wejścia, i okno nigdzie tego nie mówiło. Propozycję ostrzeżenia
+z przyciskiem operator odrzucił: ma być profesjonalnie, na pasku stanu.
+Pomogło: stały napis „Wejście dźwięku: …” po prawej na pasku (dekoder.lbl_wejscie),
+komunikaty paska go nie zasłaniają; po końcu odbioru kreska.
+
+Przy okazji: nazwa „Mikrofon (4 — USB Audio Device) — Windows WASAPI” była cięta
+na PIERWSZYM myślniku do „Mikrofon (4”; teraz na ostatnim (`rsplit`). Opis
+regeneratu i słowo „krok” przychodziły z procesu dekodera po polsku także do
+angielskiego okna; opis idzie teraz jako pola, zdanie składa okno (jezyk.py).
