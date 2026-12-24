@@ -881,6 +881,9 @@ class _ObrazWodospadu:
         self.cv.itemconfig(self.id, image=self.img)
 
 
+BRAK_DZWIEKU_S = 3.0        # tyle ciszy z karty (brak próbek, nie cichy dźwięk) i okno o tym mówi
+
+
 def _praca_okna(q, stop, prog, cfg: dict) -> None:
     """Dekoder okienka w OSOBNYM PROCESIE (24.10): w wątku dzielił z oknem
     jeden interpreter — przeliczenie po analizie (co 2 s, ~0,35 s numpy)
@@ -901,7 +904,7 @@ def _praca_okna(q, stop, prog, cfg: dict) -> None:
     if cfg.get("sesje"):
         SESJE = Path(cfg["sesje"])
     WERSJA = cfg.get("wersja") or WERSJA
-    s = d = None
+    s = d = gen = None
     try:
         st: dict = {}
         if cfg["z_civ"]:
@@ -942,9 +945,22 @@ def _praca_okna(q, stop, prog, cfg: dict) -> None:
         p_ost = None
         sesja_wyslana = False
         braki = 0                                 # kroki z rzędu bez pamięci
+        t_dzw, cisza = time.monotonic(), False
         for x in gen:
             if stop.is_set():
+                print(f"{time.strftime('%H:%M:%S')} polecenie końca", flush=True)
                 break
+            if not len(x):                        # karta milczy
+                if not cisza and time.monotonic() - t_dzw > BRAK_DZWIEKU_S:
+                    cisza = True
+                    print(f"{time.strftime('%H:%M:%S')} karta nie przysyła dźwięku "
+                          f"(radio wyłączone? kabel?)", flush=True)
+                    q.put(("info", "brak_dzwieku", {}))
+                continue
+            t_dzw = time.monotonic()
+            if cisza:
+                cisza = False
+                print(f"{time.strftime('%H:%M:%S')} dźwięk z karty wrócił", flush=True)
             if s:
                 s.dzwiek(x)
                 if not sesja_wyslana and s.wav is not None:   # okno: ścieżka do raportu
@@ -979,7 +995,6 @@ def _praca_okna(q, stop, prog, cfg: dict) -> None:
                 print(f"{time.strftime('%H:%M:%S')} krok pominięty ({braki} z rzędu): {e!r}", flush=True)
                 if braki >= BRAKI_PAMIECI:
                     raise
-        gen.close()
     except (Exception, SystemExit):
         # SystemExit też: „Nie ma karty…" (znajdz_karte) kończyło proces bez
         # słowa w oknie — 08.11, pierwsza próba okna Qt z IC-7300
@@ -1003,6 +1018,10 @@ def _praca_okna(q, stop, prog, cfg: dict) -> None:
             q.put(("krok", [z[:3] for z in d.zatwierdzone[len(d.zatwierdzone) - len(nowe):]] if nowe else [],
                    "", d.stan, 0.0, d.u, None, None, d.raport.wynik()))
         q.put(("koniec",))
+        # karta na końcu: zamykanie strumienia bez radia może się zawiesić,
+        # a sesja jest już domknięta
+        if gen is not None:
+            gen.close()
 
 
 def civ_stan(port: str | None, baud: int | None) -> dict:
@@ -1513,7 +1532,10 @@ def znajdz_karte(spec: str | int) -> int:
 
 
 def _strumien_karty(device: int | str):
-    """Kawałki po ~0,1 s w C.SR z karty dźwiękowej (tylko odbiór)."""
+    """Kawałki po ~0,1 s w C.SR z karty dźwiękowej (tylko odbiór). Gdy karta milczy
+    (radio wyłączone, wyjęty kabel), co 0,5 s pusty kawałek: q.get() bez limitu
+    czekał bez końca, dekoder nie widział polecenia końca i okno go zabijało
+    z niedomkniętą sesją (24.12, trzy sesje operatora)."""
     import queue
     import sounddevice as sd
     # PortAudio od nowa W TYM wątku: uruchomione w innym (aplikacja: lista kart
@@ -1533,7 +1555,12 @@ def _strumien_karty(device: int | str):
     with sd.InputStream(device=device, channels=1, samplerate=sr_dev, blocksize=sr_dev // 10,
                         callback=lambda x, *_: q.put(x[:, 0].astype(np.float64)), latency="high"):
         while True:
-            yield dec(q.get())
+            try:
+                x = q.get(timeout=0.5)
+            except queue.Empty:
+                yield np.zeros(0, np.float32)
+                continue
+            yield dec(x)
 
 
 # --------------------------------------------------------------------------

@@ -287,51 +287,56 @@
     </message>
     <message>
         <location filename="../jezyk.py" line="38"/>
+        <source>brak dźwięku z wejścia — sprawdź radio i kabel, potem wybierz wejście jeszcze raz</source>
+        <translation>no audio from the input — check the radio and cable, then select the input again</translation>
+    </message>
+    <message>
+        <location filename="../jezyk.py" line="40"/>
         <source>dekoder zakończył pracę</source>
         <translation>decoder stopped</translation>
     </message>
     <message>
-        <location filename="../jezyk.py" line="39"/>
+        <location filename="../jezyk.py" line="41"/>
         <source>(brak taktu)</source>
         <translation>(no keying rhythm)</translation>
     </message>
     <message>
-        <location filename="../jezyk.py" line="40"/>
+        <location filename="../jezyk.py" line="42"/>
         <source>odtwarzam nagranie: {p}</source>
         <translation>playing recording: {p}</translation>
     </message>
     <message>
-        <location filename="../jezyk.py" line="41"/>
+        <location filename="../jezyk.py" line="43"/>
         <source>łączę z radiem (CI-V)…</source>
         <translation>connecting to the radio (CI-V)…</translation>
     </message>
     <message>
-        <location filename="../jezyk.py" line="42"/>
+        <location filename="../jezyk.py" line="44"/>
         <source>radio nie odpowiada (CI-V)</source>
         <translation>radio not responding (CI-V)</translation>
     </message>
     <message>
-        <location filename="../jezyk.py" line="43"/>
+        <location filename="../jezyk.py" line="45"/>
         <source>bez CI-V — włącz w Ustawieniach</source>
         <translation>no CI-V — turn on in Settings</translation>
     </message>
     <message>
-        <location filename="../jezyk.py" line="44"/>
+        <location filename="../jezyk.py" line="46"/>
         <source>CI-V: w czasie odbioru</source>
         <translation>CI-V: during reception</translation>
     </message>
     <message>
-        <location filename="../jezyk.py" line="45"/>
+        <location filename="../jezyk.py" line="47"/>
         <source>sugerowany — liczę po ~10 s odbioru</source>
         <translation>suggested — calculated after ~10 s of reception</translation>
     </message>
     <message>
-        <location filename="../jezyk.py" line="46"/>
+        <location filename="../jezyk.py" line="48"/>
         <source>pewność {p} %</source>
         <translation>certainty {p} %</translation>
     </message>
     <message>
-        <location filename="../jezyk.py" line="47"/>
+        <location filename="../jezyk.py" line="49"/>
         <source>tętnienie {t} % (tło {s} %)</source>
         <translation>ripple {t} % (background {s} %)</translation>
     </message>

@@ -96,7 +96,10 @@ class Odbior(QObject):
             self._oproznij()
             p.join(timeout=0.1)
         if p.is_alive():
+            print(f"{time.strftime('%H:%M:%S')} dekoder nie skończył w 8 s — zabity", flush=True)
             p.terminate()
+        elif p.exitcode:
+            print(f"{time.strftime('%H:%M:%S')} dekoder skończył z kodem {p.exitcode}", flush=True)
         self._oproznij()                         # „koniec" też przepada — zegar widoku stop tutaj
         self.proc = None
         self.dek.widok.ustaw_plynny(False)
@@ -290,7 +293,10 @@ def _wersja_exe() -> dict:
     if not getattr(sys, "frozen", False):
         return {}
     from tools.aplikacja import _wersja_pelna
-    return {"wersja": _wersja_pelna()}
+    from tools.gui.ustawienia import katalog
+    # dziennik też: od 0.10 do 24.12 dekoder w exe pisał w próżnię — w dzienniku
+    # i w raportach użytkowników był sam wiersz startu, bez karty, sesji i błędów
+    return {"wersja": _wersja_pelna(), "dziennik": str(katalog() / "dziennik.txt")}
 
 
 def cfg_karty(nazwa: str, u) -> dict:

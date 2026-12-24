@@ -35,6 +35,8 @@ KOMUNIKATY = {
     "laduje": QT_TRANSLATE_NOOP("Komunikaty", "ton CW: {ton} Hz; ładuję... (pierwsze uruchomienie po "
                                               "włączeniu komputera: do kilkunastu s)"),
     "nasluch": QT_TRANSLATE_NOOP("Komunikaty", "ton CW: {ton} Hz; nasłuch"),
+    "brak_dzwieku": QT_TRANSLATE_NOOP("Komunikaty", "brak dźwięku z wejścia — sprawdź radio i kabel, "
+                                                    "potem wybierz wejście jeszcze raz"),
     "koniec_pracy": QT_TRANSLATE_NOOP("Komunikaty", "dekoder zakończył pracę"),
     "brak_taktu": QT_TRANSLATE_NOOP("Komunikaty", "(brak taktu)"),
     "odtwarzam": QT_TRANSLATE_NOOP("Komunikaty", "odtwarzam nagranie: {p}"),

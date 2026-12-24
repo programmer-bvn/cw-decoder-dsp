@@ -38,6 +38,8 @@ start /wait "" dist\DekoderCW\DekoderCW.exe --proba "%~dp0probki\ic7300_usb_LA3W
 set DEKODER_KATALOG=
 findstr /c:"LA3WAA" dist\proba\dziennik.txt | findstr /c:"proba:" || goto blad_proby
 findstr /c:"proba-kraj: Norway" dist\proba\dziennik.txt || goto blad_proby
+rem proces dekodera pisze do dziennika (24.12: od 0.10 nie pisal)
+findstr /c:"proces dekodera" dist\proba\dziennik.txt || goto blad_proby
 copy /y tools\CZYTAJ_DekoderCW.txt dist\DekoderCW\CZYTAJ.txt >nul || goto blad
 rem instrukcja z obrazkami (docs\instrukcja): HTML -> PDF przez Edge;
 rem tabela sprawdzonych radiow (rozdzial 7) z tools\radia.py - jedno zrodlo listy

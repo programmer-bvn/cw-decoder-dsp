@@ -6698,3 +6698,22 @@ Pomiar standardowy (z5_trz4 -> z5_trz5): test 1389/1295 -> 1389/1296, negatywy
 1,11/4,12/1,90/1,35 -> 1,11/4,19/1,90/1,35, SQ2MMX 5040 (1580) -> 5038 (1580).
 Wniosek: detektor sprawdzać też na przerwach w prawdziwym paśmie — sztuczne
 trzaski były na nagraniach, w których stacja nadaje prawie bez przerwy.
+
+
+## 24.12.2026 — Niedomknięte sesje: karta milknie, dekoder czeka bez końca
+
+Objaw: trzy sesje operatora bez „# odczyt” (por. „Sesje z pustym nagłówkiem WAV”).
+Przyczyna odtworzona w teście: `_strumien_karty` czekał na próbki bez limitu
+(`q.get()`). Gdy karta przestaje je przysyłać (radio wyłączone, kabel USB),
+dekoder nie widzi polecenia końca, okno zabija go po 8 s i sesja się nie domyka.
+Czy tak było u operatora, nie wiadomo na pewno (dziennik milczał, patrz niżej),
+ale objawy te same: dźwięk i log urwane w tej samej chwili, bez awarii w Windows.
+Pomogło: limit 0,5 s i pusty kawałek (tools/na_zywo.py), po 3 s napis w oknie
+„brak dźwięku z wejścia…”, a sesja domykana PRZED zamknięciem karty (ono też może
+się zawiesić). Test z kartą milknącą po 5 s: przed — zabity po 8 s, sesja
+niedomknięta; po — sam po 0,5 s, domknięta; przy zawieszonej karcie też domknięta.
+
+**Dziennik w exe** od 0.10 miał sam wiersz startu: okno Qt nie przekazywało
+dekoderowi ścieżki (`cfg["dziennik"]`), więc karta, sesje i błędy szły w próżnię,
+także w raportach użytkowników. Teraz przekazuje (tools/gui/odbior._wersja_exe),
+a okno dopisuje, gdy musiało dekoder zabić. Budowa sprawdza to w próbie exe.
