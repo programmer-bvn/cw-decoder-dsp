@@ -7064,3 +7064,27 @@ próg nie wystarczy. HIPOTEZA: gdy tor już jest zły, reszta po odejmowaniu uda
 Poprzednia próba (0,4 s) i ta pytały o zmianę dopiero w mieszance.
 Następne: rozpoznawać operatorów tam, gdzie słychać jedną stację (przed zderzeniem), i w zderzeniu
 wybierać tylko spośród znanych. Lokalnie: out/dwie_stacje (dalej.py, dalej_k.py).
+
+
+## 25.12.2026 — Wybór tylko spośród znanych operatorów: zysk przy 3 Hz, ale tylko z właściwą książką
+
+Każda stacja ma najwyżej dwóch operatorów: tego z początku wycinka i jednego znanego z góry (ton, siła,
+tempo). Po przerwie wybór tylko między nimi, z 2 s w przód. Książka „wycinek” = drugi operator zmierzony
+na tym samym 30 s (UŁATWIENIE, 9 z 34 stacji go ma). Książka „przed” = ostatni inny ton słyszany przed
+wycinkiem, jak na żywo (27 stacji). Te same 17 par, 32 ścieżki, ZAP 30. Mediana błędu klucza
+(stacje <= 5 %), zmiana średniej z przedziałem 95 %:
+
+| | 3 Hz | 10 Hz |
+|---|---|---|
+| kontrola | 16,1 % (9/34) | 11,1 % (12/34) |
+| książka „wycinek” | 13,5 % (10/34), -3,2 [-6,4; -0,8] pkt | 9,4 % (11/34), -1,1 [-3,6; 0,8] pkt |
+| książka „przed” | 16,0 % (9/34), -2,6 [-6,7; 0,8] pkt | 12,5 % (12/34), -0,3 [-1,9; 1,2] pkt |
+
+ZAP 10 daje to samo. Pewny jest tylko zysk z ułatwieniem przy 3 Hz (9 stacji lepiej, 1 gorzej).
+Książka „przed” zgadza się z operatorem z wycinka tylko u 2 stacji: nagranie sprzed zderzenia ma wielu
+rozmówców (zgłoszenia SQ2MMX), „ostatni” to zwykle nie ten. Zmian słusznych nadal mało: 5 z 24
+(„wycinek”, 3 Hz), 0 z 26 („przed”, 3 Hz). HIPOTEZA: część zysku to nie rozpoznanie, tylko ponowne
+złapanie zgubionego toru, bo „przed” bez jednej słusznej zmiany też poprawia niektóre pary (6 i 10).
+DO PROGRAMU NIE WCHODZI; zmiana operatora w zderzeniu odłożona. Warto wrócić przy łączności dwóch
+stałych rozmówców. Następne: start z mieszanki i ponowne łapanie toru tej samej stacji.
+Lokalnie: out/dwie_stacje/znani.py.
