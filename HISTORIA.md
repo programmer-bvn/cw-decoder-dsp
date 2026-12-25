@@ -7218,3 +7218,27 @@ Powtórzył się podział: stacje trzymające fazę 307 -> 367, pozostałe 62 ->
 NIE ZMIERZONE: fałszywe znaki na samym szumie, prawdziwe słabe stacje (tu szum dodany), odbiór na żywo.
 Kalman liczy tam i z powrotem, więc na żywo potrzebuje opóźnienia. Do programu jeszcze nie wchodzi.
 Lokalnie: out/dwie_stacje/slaba3.py.
+
+
+## 25.12.2026 — Kalman według nadajnika na całych nagraniach: nie szkodzi, ale i nie pomaga
+
+Ten sam układ co wyżej (wagi z połowy zgłoszeń, próg 0,65), okna 30 s, BEZ dodanego szumu. Dekoder z bramką
+taktu (jak pliki) i z filtrem pustych przerw (jak na żywo). „Nowy” = sieć przeliczona, Kalman według nadajnika.
+
+| | bramka: dziś | nowy | filtr: dziś | nowy |
+|---|---|---|---|---|
+| nośna IC-7300, zn/min | 1,11 | 2,62 | 0,00 | 0,16 |
+| AM z KiwiSDR | 4,19 | 3,56 | 2,26 | 3,11 |
+| SSB z KiwiSDR | 1,90 | 1,60 | 1,00 | 0,80 |
+| pokój, mikrofon | 1,35 | 0,00 | 0,35 | 0,41 |
+| znana treść, 106 nagrań, słów z 1675 | 1296 | 1297 | 1291 | 1295 |
+| zgłoszenia (43 nieużywane, pierwsze 5 min), znane słowa | 1352 | 1363 | 1444 | 1434 |
+
+Różnice słów nieistotne: znana treść +1 [-13; 14] i +4 [0; 9], zgłoszenia +11 [-38; 64] i -10 [-39; 18]
+(14 nagrań lepiej, 17-18 gorzej). Fałszywe znaki raz mniej, raz więcej; z filtrem na AM o 0,85/min
+więcej. Kalman na nagraniach bez telegrafii prawie się nie włącza (0-4 % okien), więc te zmiany robi
+samo przeliczenie sieci.
+DO PROGRAMU NIE WCHODZI. Zysk +101 słów z wpisu wyżej dotyczył stacji zagłuszonych DODANYM szumem.
+HIPOTEZA: w prawdziwych zgłoszeniach słowa giną głównie z innych powodów niż szum (zakłócenia, zaniki,
+ręka), a stacje na granicy szumu rzadko tam są, bo operator zgłasza to, co słyszy. Do rozstrzygnięcia
+potrzebne prawdziwe słabe stacje ze znaną treścią. Lokalnie: out/dwie_stacje/cale.py.
