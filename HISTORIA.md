@@ -6895,3 +6895,16 @@ Odtworzenie nie jest identyczne z odczytem na żywo (zgodność 0,91 z filtrem, 
 
 Podłączenie USB radia do komputera podnosi szum na wodospadzie (operator). Do sprawdzenia:
 ferryty, inny kabel, potem izolator USB.
+
+
+## 25.12.2026 — Prążki co 1 kHz na wodospadzie radia, gdy program odbiera przez USB
+
+Objaw (operator, IC-7300, 14,026 MHz): po starcie programu na wodospadzie radia pojawia się
+siateczka i jaśniejsze tło; po zatrzymaniu programu znika. Samo podłączenie kabla nic nie robi.
+Pomiar z czterech zrzutów radia (out/szum_usb, lokalnie): prążki co 9,51 punktu, skala
+9,525 punktu na kHz, czyli odstęp 1,00 kHz w całym oknie 50 kHz. Na jednym zrzucie widać
+granicę: starsza połowa z prążkami, nowsza czysta. Bez programu prążków nie ma.
+Wniosek: 1 kHz to rytm ramek USB full speed (1 ms), więc sieje ruch na USB, najpewniej strumień
+dźwięku; CI-V pyta tylko 2 razy na sekundę. Niezmierzone: którą drogą wchodzi (antena, masa,
+wnętrze radia) i ile dB zabiera. Osobna sprawa: dwa szerokie garby, ok. 14,013 i 14,037 MHz,
+są także bez programu. Plan: tor audio przez transformator separujący, USB odłączone.
