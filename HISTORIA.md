@@ -6976,3 +6976,24 @@ o 10 % 24/24; S/N 3 dB 4/24 i 24/24; S/N 0 dB 0/24 i 18/24; faza startu nieznana
 umiarkowanie 0/24 i 8/24 (mediana 8,5 / 5,6 %). Grzebień ratuje słaby sygnał, najsłabszy jest start
 bez wiedzy sprzed zderzenia. To MODEL: szum biały, bez trzasków i trzeciej stacji, słów nie
 liczono. Następne: prawdziwe nagrania zmieszane, start z sygnału. Lokalnie: out/dwie_stacje.
+
+
+## 25.12.2026 — Dwie PRAWDZIWE stacje naraz: odjęcie drugiej daje 2-2,5 raza więcej słów
+
+34 stacje ze zgłoszeń SQ2MMX, po 30 s, w 17 parach, wyrównane siłą i zmieszane; szum, zaniki
+i ręce prawdziwe. Prawda = odczyt każdego nagrania osobno (370 słów). Kalman z grzebieniem
+(wpis wyżej) prowadzi obie stacje; „odjęta druga” = druga stacja odjęta od dźwięku, resztę
+czyta sieć zboczy jak dziś. Słowa z 370, w nawiasie mediana błędów klucza i stacje <= 5 %:
+
+| odstęp tonów | dziś | sam Kalman | odjęta druga + sieć |
+|---|---|---|---|
+| 3 Hz | 40 (26,3 %, 0/34) | 84 (15,9 %, 9/34) | 100 (14,2 %, 9/34) |
+| 10 Hz | 55 (21,5 %, 2/34) | 114 (11,1 %, 12/34) | 118 (7,9 %, 12/34) |
+| 30 Hz | 258 (1,9 %, 24/34) | 167 (4,7 %, 18/34) | 258 (1,2 %, 26/34) |
+
+Zysk słów, przedział 95 % po parach: 3 Hz +60 [16; 111], 10 Hz +63 [14; 116], 30 Hz 0 [-16; 17].
+Rozrzut duży: ćwierć stacji ma <= 5 % błędów, ćwierć ponad 20 % (Kalman gubi tor). Od modelu
+(100 % udanych) daleko. UŁATWIENIE: ton, siła, faza startu i tempo z nagrań osobnych, czyli
+wiedza sprzed zderzenia; z samej mieszanki jeszcze nie próbowane. Koszt: ok. 3 s na 30 s dźwięku.
+Następne: gdzie i dlaczego gubi tor (zaniki, trzaski, skok tonu), ponowne łapanie, start
+z mieszanki. Lokalnie: out/dwie_stacje/mix.py.
