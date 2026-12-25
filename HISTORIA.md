@@ -6878,3 +6878,20 @@ przed próbą (więcej znanych słów, najwyżej kilka mniej na zbiorze testowym
 spełnione. Uwaga: wagi w programie dopasowane także na tych nagraniach bez telegrafii, więc
 śmieć jest tu zaniżony; uczciwsze liczby są we wpisie wyżej (AM 9,25, SSB 1,60, mikrofon 2,17).
 Zgłoszeń wagi nie widziały. Pliki z dysku nadal z bramką. Do zrobienia: próba przy radiu.
+
+
+## 25.12.2026 — Pierwsza próba filtra pustych przerw przy radiu
+
+IC-7300, 14,0266 MHz, 13:33-13:39, stacja 4Z8T (Izrael, ok. 29 WPM, S0-S2), sesja_20261225_133329.
+Operator: dekoder radia nie wypisał nic (obserwacja, bez zrzutu), nasz składał znaki.
+Cała sesja z filtrem: przełącznik odznaczony w trakcie, a działa dopiero po ponownym
+uruchomieniu; dziennik sesji nie zapisuje, co było włączone. Do poprawy jedno i drugie.
+
+To samo nagranie odtworzone (krok 0,3 s, blokada 14 dB): bramka 206 znaków, 4Z8T 10 razy;
+filtr 183 i 8; bez niczego 220 i 9. Filtr usunął pojedyncze E/T i zostawił TM 4ZZT (pewnie
+TU 4Z8T), które bramka zjadła, ale zgubił dwa razy brzeg 4Z8T. Na tej jednej sesji filtr nie
+jest więc wyraźnie lepszy: odczyt słabej stacji to zasługa sieci i Viterbiego, nie filtra.
+Odtworzenie nie jest identyczne z odczytem na żywo (zgodność 0,91 z filtrem, 0,85 z bramką).
+
+Podłączenie USB radia do komputera podnosi szum na wodospadzie (operator). Do sprawdzenia:
+ferryty, inny kabel, potem izolator USB.
