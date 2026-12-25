@@ -7242,3 +7242,24 @@ DO PROGRAMU NIE WCHODZI. Zysk +101 słów z wpisu wyżej dotyczył stacji zagłu
 HIPOTEZA: w prawdziwych zgłoszeniach słowa giną głównie z innych powodów niż szum (zakłócenia, zaniki,
 ręka), a stacje na granicy szumu rzadko tam są, bo operator zgłasza to, co słyszy. Do rozstrzygnięcia
 potrzebne prawdziwe słabe stacje ze znaną treścią. Lokalnie: out/dwie_stacje/cale.py.
+
+
+## 25.12.2026 — Kalman na beaconach NCDXF (prawdziwe słabe stacje): bez zysku, temat zamknięty
+
+Znak znany z rozkładu, okienko 10 s, znak nadany raz (~22 WPM). Wagi i próg zamrożone z połowy zgłoszeń.
+Październik: 14 nagrań, 8 z rozpoznanym układem okienek (338 okienek). Dziś 18:52-19:04 UTC: 10 nowych
+nagrań z KiwiSDR (14/18/21 MHz), 8 z układem (473 okienka). „Nowy” = Kalman według nadajnika.
+
+| | całe znaki: dziś | nowy | dobre litery: nowy minus dziś |
+|---|---|---|---|
+| październik | 29 | 25 | -18 [-28; -9] |
+| 25.12 | 13 | 13 | +3 [-17; 23] |
+
+Żaden sposób nie odczytał ANI JEDNEGO całego znaku przy sygnale między -3 a 9 dB (719 okienek; sygnał w paśmie
+50 Hz względem końca okienka). Całe znaki są prawie tylko powyżej 9 dB, a tam Kalman w październiku
+popsuł 4, naprawił 0. Sama sieć przeliczona, bez Kalmana, gorsza w obu: -14 [-24; -5] i -21 [-38; -6] liter.
+ZAMKNIĘTE: na prawdziwym paśmie Kalman nie dał zysku ani w zgłoszeniach, ani na beaconach; +101 słów było tylko
+przy szumie dodanym do nagrań. Wniosek na przyszłość: próba z dodanym szumem nie wystarcza do decyzji.
+OGRANICZENIA: znak trwa ~4 s, więc Kalman ma mało czasu (w długim nadawaniu może być inaczej); układ okienek
+w kilku nagraniach słaby (10-16 punktów), więc część „dobrych liter” to przypadek, u obu tak samo.
+Lokalnie: out/dwie_stacje/beacony_*; nagrania w W:/nagrania_cw/beacony_ncdxf_kiwisdr/dzien/20261225_18UTC.
