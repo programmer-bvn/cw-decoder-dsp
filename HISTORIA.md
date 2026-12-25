@@ -6861,3 +6861,20 @@ Informacja w sygnale jest, traci ją algorytm. Granice to podpowiedź na wyrost:
 odcinków prawie zdradzają literę, więc 706 jest sufitem nie do osiągnięcia; uczciwszy cel to
 ton + faza + tempo, 530. Dalej: Kalman tunelu w ramach grzebienia (NOTATKI 26). Skrypt lokalnie:
 out/czworo/podp.py.
+
+
+## 25.12.2026 — Filtr pustych przerw wbudowany: powtórka na żywo potwierdza
+
+Gałąź `puste-przerwy`, `dsp/puste_przerwy.py`, przełącznik `chkFiltr` w Ustawieniach (włączony;
+wyłączony = bramka taktu jak dotąd). Kod z programu, bez weryfikatora, te same 226 nagrań:
+
+| | słowa, zbiór testowy | znane słowa / znaki, zgłoszenia | nośna | AM | SSB | mikrofon |
+|---|---|---|---|---|---|---|
+| bramka taktu | 1354 | 861 / 6099 | 2,06 | 13,58 | 12,10 | 5,67 |
+| filtr 2 % | 1351 | 943 / 5521 | 0,94 | 5,25 | 1,80 | 0,58 |
+
+Zgłoszenia: 39 nagrań lepiej, 17 gorzej; zbiór testowy 14 lepiej, 7 gorzej. Warunki ustalone
+przed próbą (więcej znanych słów, najwyżej kilka mniej na zbiorze testowym, nie więcej śmiecia)
+spełnione. Uwaga: wagi w programie dopasowane także na tych nagraniach bez telegrafii, więc
+śmieć jest tu zaniżony; uczciwsze liczby są we wpisie wyżej (AM 9,25, SSB 1,60, mikrofon 2,17).
+Zgłoszeń wagi nie widziały. Pliki z dysku nadal z bramką. Do zrobienia: próba przy radiu.
