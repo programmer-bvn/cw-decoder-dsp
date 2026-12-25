@@ -7195,3 +7195,26 @@ pomaga stacjom trzymającym fazę (26 nagrań: 237 -> 281), a szkodzi tym o zgod
 (9 nagrań: 103 -> 83). Pięć nagrań z pewnie przypadkową fazą: 82 -> 64. Nowa faza tylko łagodzi szkodę.
 Następne: Kalman z nocy włączany według nadajnika, zgodność faz mierzona w szumie; sprawdzać na
 nieużywanej połowie zgłoszeń. Lokalnie: out/dwie_stacje (slaba1.py, slaba2.py, grupy.py).
+
+
+## 25.12.2026 — Kalman według nadajnika na nieużywanej połowie: 441 słów wobec 340 dziś
+
+Kalman z nocy (bank tonów, bez grzebienia) włączany tylko, gdy nadajnik trzyma fazę; zgodność faz mierzona
+W SZUMIE, z odczytu sieci. Wagi cech i próg (0,65; płasko między 0,50 a 0,80) z pierwszych 35 zgłoszeń, ocena
+na 40 pominiętych: 408 słów x 3 poziomy szumu (+3/0/-3 dB). Bez podpowiedzi.
+
+| | słów razem | +3 | 0 | -3 dB |
+|---|---|---|---|---|
+| dziś | 340 | 216 | 98 | 26 |
+| sieć przeliczona | 380 | 227 | 118 | 35 |
+| Kalman zawsze | 433 | 247 | 152 | 34 |
+| Kalman według nadajnika | 441 | 254 | 156 | 31 |
+
+Warunek ustalony przed biegiem miał dwie części: lepiej niż sieć przeliczona +61 [33; 91] SPEŁNIONE
+(nagrania 23 lepiej, 5 gorzej); lepiej niż Kalman zawsze +8 [-1; 19] NIESPEŁNIONE (6 lepiej, 3 gorzej).
+Wobec dziś +101 [54; 148], 27 lepiej, 10 gorzej. Sam „Kalman zawsze” wobec sieci przeliczonej: +53 [22; 86].
+Rozpoznanie w szumie: przy zgodności >= 0,8 na czystym włączony w 77 z 87, przy < 0,8 w 4 z 27.
+Powtórzył się podział: stacje trzymające fazę 307 -> 367, pozostałe 62 -> 52.
+NIE ZMIERZONE: fałszywe znaki na samym szumie, prawdziwe słabe stacje (tu szum dodany), odbiór na żywo.
+Kalman liczy tam i z powrotem, więc na żywo potrzebuje opóźnienia. Do programu jeszcze nie wchodzi.
+Lokalnie: out/dwie_stacje/slaba3.py.
