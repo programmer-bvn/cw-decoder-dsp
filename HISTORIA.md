@@ -6955,3 +6955,24 @@ prawie te same: ogranicza prowadzenie fazy, nie szum. Prosty algorytm udaje się
 albo gubi się całkiem (tory zamieniają się stacjami). Prowadzenie blokami 0,25 s od znanego
 początku wyszło GORZEJ (1 Hz: 20 %, 26,0): nie poprawia częstotliwości, więc faza ucieka.
 Następne: Kalman z fazą i częstotliwością dla każdej stacji (NOTATKI 26, 27).
+
+
+## 25.12.2026 — Dwie stacje naraz: Kalman z fazą, tonem i siłą dla każdej (MODEL)
+
+Każda stacja ma własny stan (faza, częstotliwość, siła), a stan idzie z każdą z 32 najlepszych
+ścieżek klucza. Wersja z grzebieniem dodatkowo zna tempo z błędem 3 % i woli długości 1u i 3u.
+Start: faza z błędem 0,15 rad, ton 0,3 Hz, siła 10 %, czyli wiedza sprzed zderzenia. Po 20 prób
+po 15 s, udana = gorsza stacja <= 5 % błędów klucza (w nawiasie mediana), S/N 15 dB:
+
+| odstęp tonów | 0 Hz | 1 Hz | 3 Hz | 5-12 Hz |
+|---|---|---|---|---|
+| prosty algorytm (wpis wyżej, 30 s) | 0 % (31,7) | 40 % (8,3) | 45 % (5,8) | 45-60 % |
+| Kalman | 50 % (5,3) | 100 % (1,2) | 100 % (0,7) | 100 % (0,6-0,7) |
+| Kalman + grzebień | 100 % (0,5) | 100 % (0,6) | 100 % (0,6) | 100 % (0,5-0,6) |
+
+Próba zepsucia, odstęp 3 Hz, po 24 próby, Kalman / z grzebieniem: krzywa ręka 20 % 24/24;
+faza 3 razy szybsza 24/24; zaniki 10 dB 24/24; druga stacja 10 dB słabsza 23/24; tempo złe
+o 10 % 24/24; S/N 3 dB 4/24 i 24/24; S/N 0 dB 0/24 i 18/24; faza startu nieznana 19/24 i 18/24; wszystko naraz
+umiarkowanie 0/24 i 8/24 (mediana 8,5 / 5,6 %). Grzebień ratuje słaby sygnał, najsłabszy jest start
+bez wiedzy sprzed zderzenia. To MODEL: szum biały, bez trzasków i trzeciej stacji, słów nie
+liczono. Następne: prawdziwe nagrania zmieszane, start z sygnału. Lokalnie: out/dwie_stacje.
