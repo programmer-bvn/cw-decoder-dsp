@@ -135,7 +135,8 @@ TAKT_CO_S = 2.0             # okno taktu (8 s) co tyle dźwięku; znaki zatwierd
 class OdczytNaZywo:
     def __init__(self, model, ton_cw: float | None = None, krok_s: float = KROK_S,
                  opoznienie_s: float = OPOZNIENIE_S, sr: int = C.SR, watek: bool = True,
-                 takt: bool = False, weryfikator: bool = False, trzaski: bool = True):
+                 takt: bool = False, weryfikator: bool = False, trzaski: bool = True,
+                 filtr: bool = False):
         self.trzaski = trzaski                 # odtrzaskiwanie (dsp/trzaski, 22.12)
         self.klucze: list[tuple[int, float]] = []   # (próbka, poziom klucza) z analiz, ostatnie TR.PAMIEC_S
         self.model, self.ton_cw, self.sr = model, ton_cw, sr
@@ -150,6 +151,11 @@ class OdczytNaZywo:
         # taktem (dołki przy u i 3u, z >= TAKT_PROG_Z, albo — ręka, 09.11 —
         # dwie grupy długości, dsp/takt.dwie_grupy); reszta jak cisza.
         self.takt = takt
+        # Filtr pustych przerw (dsp/puste_przerwy, 25.12) ZAMIAST bramki: Viterbi widzi
+        # wszystko, a zmyślone znaki odpadają po odczycie. Takt liczony dalej,
+        # ale tylko do napisu WPM / „brak taktu".
+        self.filtr = filtr
+        self.odrzucone = 0                     # znaków odrzuconych przez filtr
         self.okna_taktu: list[tuple[int, int, float, float, bool]] = []   # (ramka od, do, z, u, otwarte)
         self._takt_ost = None                  # ramka startu ostatniego okna z z >= próg
         self._takt_n = 0                       # próbka, przy której liczono ostatnie okno
@@ -344,7 +350,7 @@ class OdczytNaZywo:
         for a, b, _, _, otw in self.okna_taktu:
             if otw:
                 m[max(0, a - self.h0):max(0, b - self.h0)] = True
-        self.hist_k = np.where(m, self.hist, 0.0).astype(np.float32)
+        self.hist_k = self.hist if self.filtr else np.where(m, self.hist, 0.0).astype(np.float32)
 
     @property
     def jest_takt(self) -> bool:
@@ -386,7 +392,7 @@ class OdczytNaZywo:
     def _pasmo(self, y: np.ndarray, s0: int, a0: int, n: int, wzm: float) -> np.ndarray | None:
         """Pasmo podstawowe y (od próbki s0) na ramki a0..a0+n, bez wzmocnienia
         (zmienia się co analiza — skok amplitudy udawałby słaby element)."""
-        if not self.weryfikator:
+        if not (self.weryfikator or self.filtr):
             return None
         from dsp import weryfikator as WE
         r = WE.ramki(WE.zmieszaj(y, s0)) / 10 ** (wzm / 20)
@@ -477,10 +483,21 @@ class OdczytNaZywo:
                 nad_pod = self.hist_poz[-n_v:] - pod[-n_v:]
                 granica = koniec_buf if koniec else koniec_buf - self.opozn
                 self.wstepne = []
-                for z, a0, b0 in znaki_z_odcinkow(odc, v0 * V.DT):
+                znaki = [x for x in znaki_z_odcinkow(odc, v0 * V.DT) if x[1] > self.ost + 0.5 * u]
+                if self.filtr:
+                    from dsp import puste_przerwy as PP
+                    oceny = [PP.zostaje(c) for c in PP.cechy(znaki, odc, ps, self.hist_ub[-n_v:], u, v0)]
+                else:
+                    oceny = [True] * len(znaki)
+                for (z, a0, b0), dobry in zip(znaki, oceny):
                     # nowy znak: zaczyna się po ostatnim zatwierdzonym (z zapasem
                     # pół jednostki na drgania położenia między krokami)
                     if a0 <= self.ost + 0.5 * u:
+                        continue
+                    if not dobry:              # wstępnych też nie pokazujemy: migałyby na szumie
+                        if b0 <= granica and not self.wstepne:
+                            self.ost = a0      # wyrok ostateczny, jak przy zatwierdzeniu
+                            self.odrzucone += 1
                         continue
                     if z == " " and (not (self.zatwierdzone or self.wstepne)
                                      or (self.wstepne or self.zatwierdzone)[-1][0] == " "):
@@ -931,7 +948,7 @@ def _praca_okna(q, stop, prog, cfg: dict) -> None:
         rozgrzej(model)
         czas("rozgrzewka")
         d = OdczytNaZywo(model, ton_cw=ton, takt=bool(cfg.get("takt")),
-                         trzaski=bool(cfg.get("trzaski", True)))
+                         trzaski=bool(cfg.get("trzaski", True)), filtr=bool(cfg.get("filtr")))
         s = Sesja(C.SR, ton, st.get("pasmo"), cfg.get("zrodlo", f"karta {cfg['device']} (Windows, okno)"),
                   st.get("skad_ton", "CI-V 0x14 0x09")) if cfg["zapis"] else None
         gen = (_strumien_wav(Path(cfg["wav"]), cfg.get("tempo", 1.0), bool(cfg.get("petla"))) if cfg.get("wav")

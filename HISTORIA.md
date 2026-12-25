@@ -6816,7 +6816,9 @@ faza prawie nic. Otwarte: próba w odbiorze na żywo, skrypty tylko lokalnie (ou
 
 ## 25.12.2026 — Filtr „puste przerwy" zamiast bramki taktu W ODBIORZE NA ŻYWO: lepszy
 
-Ten sam tor co w programie (OdczytNaZywo, krok 0,25 s, weryfikator), na kopii. Dwa dekodery na
+SPROSTOWANIE: obie wersje miały włączony weryfikator, a program go nie włącza; próba
+powtarzana na wbudowanym kodzie bez niego (wpis niżej).
+Tor OdczytNaZywo, krok 0,25 s, na kopii. Dwa dekodery na
 tym samym dźwięku: z bramką i bez niej; cechy znaku liczone w chwili zatwierdzenia. 226 nagrań:
 78 zgłoszeń po 90 s ze środka, zbiór testowy 169 min, 46 min bez telegrafii.
 

@@ -231,7 +231,8 @@ class Dekoder:
         zap = lambda klucz: (lambda v: u.setValue(f"aplikacja/{klucz}", v))   # noqa: E731
         for nazwa, klucz, dom in (("chkCiv", "civ", False), ("chkZapis", "zapis", True),
                                   ("chkAktualizacje", "aktualizacje", True),
-                                  ("chkTakt", "takt", True), ("chkTrzaski", "trzaski", True)):
+                                  ("chkTakt", "takt", True), ("chkFiltr", "filtr", True),
+                                  ("chkTrzaski", "trzaski", True)):
             c = o.findChild(QAbstractButton, nazwa)
             c.setChecked(u.value(f"aplikacja/{klucz}", dom, type=bool))
             c.toggled.connect(zap(klucz))

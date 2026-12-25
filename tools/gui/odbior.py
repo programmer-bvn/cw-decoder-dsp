@@ -323,6 +323,7 @@ def cfg_karty(nazwa: str, u) -> dict:
                 zapis=u.value("aplikacja/zapis", True, type=bool),
                 model_npz=str(Path(A.SIEC).resolve()), takt=u.value("aplikacja/takt", True, type=bool),
                 trzaski=u.value("aplikacja/trzaski", True, type=bool),
+                filtr=u.value("aplikacja/filtr", True, type=bool),      # zamiast bramki taktu (25.12)
                 civ_port=u.value("aplikacja/port", "") or None,
                 civ_baud=int(u.value("aplikacja/baud", 115200)), ton_reczny=ton,
                 sesje=str(katalog() / "sesje"), zrodlo=f"karta {nazwa} (okno Qt)")
