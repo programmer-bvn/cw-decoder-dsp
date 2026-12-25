@@ -7169,3 +7169,29 @@ z przypadkową fazą istnieją: 6 z 38 ma zgodność <= 0,45 (przypadek: 0,43); 
 Zysk słów siedzi tylko w 7 z 19 par ze stacją o niskiej zgodności (10 Hz: 25 -> 34), reszta z definicji
 bez zmian (135). Te same UŁATWIENIA co wyżej (ton, siła, tempo, zgodność z nagrań osobnych),
 ten sam odbiornik SQ2MMX. Lokalnie: out/dwie_stacje/potw.py.
+
+
+## 25.12.2026 — Jedna słaba stacja, Kalman z grzebieniem i nową fazą: bez zysku; zysk zależy od nadajnika
+
+Próba jak z podpowiedziami: 35 zgłoszeń po 30 s z dodanym prawdziwym szumem, +3/0/-3 dB, razem 1125 słów
+do odczytania, waga cech uczona na innych nagraniach. Kalman BEZ podpowiedzi (ton z trackera, siła i tempo
+z zaszumionego dźwięku), wynik = szansa klucza z 48 ścieżek z opóźnieniem 1 s, dodana do cech sieci.
+
+| wariant | słów razem | +3 | 0 | -3 dB |
+|---|---|---|---|---|
+| dziś | 310 | 194 | 100 | 16 |
+| kontrola (sieć przeliczona) | 340 | 213 | 109 | 18 |
+| Kalman z nocy (bank tonów, bez grzebienia) | 364 | 219 | 124 | 21 |
+| + grzebień, faza ciągła | 343 | 202 | 114 | 27 |
+| + grzebień, nowa faza | 342 | 209 | 108 | 25 |
+| + nowa faza, sieć w środku Kalmana | 372 | 217 | 122 | 33 |
+| + nowa faza, prawdziwe tempo | 328 | 202 | 97 | 29 |
+
+ODRZUCONE jako ulepszenie: nowa faza wobec Kalmana z nocy -22 [-49; 7], z siecią w środku +8 [-18; 35]
+słów (12 nagrań lepiej, 14 gorzej). Prawdziwe tempo nie pomaga, więc to nie wina tempa (w szumie trafione
+do 10 % w 51 z 105). Sam Kalman bez sieci: 186.
+Po fakcie, z rozbicia (HIPOTEZA, zgodność faz mierzona na czystym dźwięku): Kalman z nocy
+pomaga stacjom trzymającym fazę (26 nagrań: 237 -> 281), a szkodzi tym o zgodności < 0,8
+(9 nagrań: 103 -> 83). Pięć nagrań z pewnie przypadkową fazą: 82 -> 64. Nowa faza tylko łagodzi szkodę.
+Następne: Kalman z nocy włączany według nadajnika, zgodność faz mierzona w szumie; sprawdzać na
+nieużywanej połowie zgłoszeń. Lokalnie: out/dwie_stacje (slaba1.py, slaba2.py, grupy.py).
