@@ -236,6 +236,8 @@ class Dekoder:
             c = o.findChild(QAbstractButton, nazwa)
             c.setChecked(u.value(f"aplikacja/{klucz}", dom, type=bool))
             c.toggled.connect(zap(klucz))
+        o.findChild(QAbstractButton, "chkFiltr").toggled.connect(
+            lambda v: setattr(self.odbior.filtr, "value", int(v)))
         from tools.gui.odbior import opis_smetra
         o.findChild(QAbstractButton, "chkCiv").toggled.connect(
             lambda _v: None if self.odbior.smetr is not None else opis_smetra(self.smetr))

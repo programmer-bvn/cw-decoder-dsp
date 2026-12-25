@@ -156,6 +156,7 @@ class OdczytNaZywo:
         # ale tylko do napisu WPM / „brak taktu".
         self.filtr = filtr
         self.odrzucone = 0                     # znaków odrzuconych przez filtr
+        self.filtr_przelaczalny = False        # okno może włączyć filtr w trakcie: pasmo podstawowe liczone zawsze
         self.okna_taktu: list[tuple[int, int, float, float, bool]] = []   # (ramka od, do, z, u, otwarte)
         self._takt_ost = None                  # ramka startu ostatniego okna z z >= próg
         self._takt_n = 0                       # próbka, przy której liczono ostatnie okno
@@ -392,7 +393,7 @@ class OdczytNaZywo:
     def _pasmo(self, y: np.ndarray, s0: int, a0: int, n: int, wzm: float) -> np.ndarray | None:
         """Pasmo podstawowe y (od próbki s0) na ramki a0..a0+n, bez wzmocnienia
         (zmienia się co analiza — skok amplitudy udawałby słaby element)."""
-        if not (self.weryfikator or self.filtr):
+        if not (self.weryfikator or self.filtr or self.filtr_przelaczalny):
             return None
         from dsp import weryfikator as WE
         r = WE.ramki(WE.zmieszaj(y, s0)) / 10 ** (wzm / 20)
@@ -963,6 +964,10 @@ def _praca_okna(q, stop, prog, cfg: dict) -> None:
         q.put(("info", "nasluch", {"ton": ton}))
         czas("karta otwarta, nasłuch")
         p_ost = None
+        # Przełącznik filtra działa od razu (25.12): pierwsza próba przy radiu poszła
+        # cała z filtrem, choć operator go w trakcie odznaczył, a dziennik milczał.
+        f_zywo, f_ost = cfg.get("filtr_zywo"), None
+        d.filtr_przelaczalny = f_zywo is not None
         sesja_wyslana = False
         braki = 0                                 # kroki z rzędu bez pamięci
         t_dzw, cisza = time.monotonic(), False
@@ -993,6 +998,12 @@ def _praca_okna(q, stop, prog, cfg: dict) -> None:
                 p_ost = d.prog_db = prog.value
                 if s:
                     s.uwaga(d, f"blokada szumów {p_ost:.0f} dB")
+            f = bool(f_zywo.value) if f_zywo is not None else d.filtr
+            if f != f_ost:
+                f_ost = d.filtr = f
+                if s:
+                    s.uwaga(d, f"filtr pustych przerw {'włączony' if f else 'wyłączony'}, "
+                               f"bramka taktu {'włączona' if d.takt and not f else 'nie działa'}")
             n = len(d.czasy)
             try:
                 nowe = d.dodaj(x)

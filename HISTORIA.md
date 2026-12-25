@@ -6908,3 +6908,13 @@ Wniosek: 1 kHz to rytm ramek USB full speed (1 ms), więc sieje ruch na USB, naj
 dźwięku; CI-V pyta tylko 2 razy na sekundę. Niezmierzone: którą drogą wchodzi (antena, masa,
 wnętrze radia) i ile dB zabiera. Osobna sprawa: dwa szerokie garby, ok. 14,013 i 14,037 MHz,
 są także bez programu. Plan: tor audio przez transformator separujący, USB odłączone.
+
+
+## 25.12.2026 — Wersja 0.10.4: przełącznik filtra działa od razu, sesja go zapisuje
+
+Objaw: operator odznaczył filtr w trakcie odbioru, a dekoder pracował dalej z filtrem;
+z dziennika nie dało się tego poznać. Teraz okno i proces dekodera mają wspólną wartość
+(tools/gui/odbior.py, filtr), dekoder czyta ją co kawałek dźwięku, a dziennik sesji dostaje
+wiersz „filtr pustych przerw włączony/wyłączony, bramka taktu …” z chwilą zmiany.
+Sprawdzone na dzisiejszym nagraniu (dwie zmiany w trakcie) i kliknięciem w oknie.
+Numer 0.10.4 na gałęzi puste-przerwy; instalatora jeszcze nie ma. 0.11 zostaje na Kalmana i fazę.

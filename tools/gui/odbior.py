@@ -40,6 +40,7 @@ class Odbior(QObject):
         self.ctx = mp.get_context("spawn")
         self.q = self.ctx.Queue()
         self.prog = self.ctx.Value("d", 0.0)
+        self.filtr = self.ctx.Value("b", 1)   # filtr pustych przerw: działa od razu, bez ponownego startu (25.12)
         self.proc = self.stop_ev = None
         self.smetr = None
         self.zn: list = []                    # zatwierdzone znaki (z, od, do)
@@ -71,8 +72,9 @@ class Odbior(QObject):
         self.cisza = False
         self.stop_ev = self.ctx.Event()
         # nie daemon: dekoder sam ma proces analizy (ProcessPoolExecutor)
+        self.filtr.value = int(bool(cfg.get("filtr")))
         self.proc = self.ctx.Process(target=_praca_okna, args=(self.q, self.stop_ev, self.prog,
-                                                               {**cfg, "widok": True, "t0": time.time(),
+                                                               {**cfg, "widok": True, "t0": time.time(), "filtr_zywo": self.filtr,
                                                                 **_wersja_exe()}))
         self.proc.start()
         self.dek.widok.ustaw_plynny(True)

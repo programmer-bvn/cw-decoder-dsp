@@ -693,7 +693,7 @@
            <item>
             <widget class="QCheckBox" name="chkFiltr">
              <property name="toolTip">
-              <string>Włączone: program czyta wszystko, a potem usuwa znaki, które nie wyglądają na telegrafię (w przerwach między kropkami i kreskami nadal coś gra). Zastępuje bramkę taktu w odbiorze na żywo i lepiej czyta słabe stacje. Wyłączone: działa bramka taktu, jak dotąd. Pliki z nagraniami zawsze czytane są z bramką. Zmiana działa po ponownym uruchomieniu programu albo zmianie źródła.</string>
+              <string>Włączone: program czyta wszystko, a potem usuwa znaki, które nie wyglądają na telegrafię (w przerwach między kropkami i kreskami nadal coś gra). Zastępuje bramkę taktu w odbiorze na żywo i lepiej czyta słabe stacje. Wyłączone: działa bramka taktu, jak dotąd. Pliki z nagraniami zawsze czytane są z bramką. Zmiana działa od razu.</string>
              </property>
              <property name="text">
               <string>Filtr pustych przerw zamiast bramki taktu (odbiór na żywo, próba)</string>
