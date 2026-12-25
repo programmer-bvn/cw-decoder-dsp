@@ -6918,3 +6918,24 @@ z dziennika nie dało się tego poznać. Teraz okno i proces dekodera mają wsp�
 wiersz „filtr pustych przerw włączony/wyłączony, bramka taktu …” z chwilą zmiany.
 Sprawdzone na dzisiejszym nagraniu (dwie zmiany w trakcie) i kliknięciem w oknie.
 Numer 0.10.4 na gałęzi puste-przerwy; instalatora jeszcze nie ma. 0.11 zostaje na Kalmana i fazę.
+
+
+## 25.12.2026 — Rozdzielanie dwóch stacji nadających naraz: na modelu działa
+
+Pomysł operatora: suma dwóch stacji to na I/Q cztery punkty 0, A1, A2, A1+A2, więc znając
+tory i fazy da się je rozdzielić. Model: dwie równie silne stacje (25 i 29 WPM), tony znane
+z błędem 0,3 Hz, faza pełznie jak na paśmie (0,94 spójności na 1 s), S/N w 500 Hz dla każdej.
+Błędy klucza w % (mediana z 12 prób), każda osobno wąskim filtrem -> obie razem, cztery punkty:
+
+| odstęp tonów | 15 dB | 9 dB | 3 dB |
+|---|---|---|---|
+| 2 Hz | 30,3 -> 4,7 | 30,6 -> 5,7 | 31,3 -> 14,9 |
+| 5 Hz | 30,0 -> 2,4 | 30,3 -> 2,8 | 30,9 -> 11,9 |
+| 10 Hz | 28,5 -> 1,6 | 28,7 -> 1,9 | 29,0 -> 10,1 |
+| 20 Hz | 6,1 -> 1,3 | 6,7 -> 1,7 | 9,2 -> 5,0 |
+| 50 Hz | 1,3 -> 1,1 | 2,0 -> 1,5 | 3,5 -> 4,3 |
+
+Zysk jest poniżej ok. 20 Hz, gdzie filtr nie ma już jak rozdzielić; przy 50 Hz wystarcza filtr.
+To MODEL: bez zaników, tony podane z góry, siły równe, słów nie liczono. Następny krok:
+prawdziwe nagrania dwóch stacji zmieszane z przesunięciem tonu, tony szukane z sygnału.
+Lokalnie: out/dwie_stacje (dwie.py i próbka dźwięku: razem, stacja_1, stacja_2; 20 Hz, 15 dB).
