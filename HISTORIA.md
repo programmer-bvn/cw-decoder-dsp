@@ -6939,3 +6939,19 @@ Zysk jest poniżej ok. 20 Hz, gdzie filtr nie ma już jak rozdzielić; przy 50 H
 To MODEL: bez zaników, tony podane z góry, siły równe, słów nie liczono. Następny krok:
 prawdziwe nagrania dwóch stacji zmieszane z przesunięciem tonu, tony szukane z sygnału.
 Lokalnie: out/dwie_stacje (dwie.py i próbka dźwięku: razem, stacja_1, stacja_2; 20 Hz, 15 dB).
+
+Najmniejszy odstęp (pytanie operatora). Miara ostrzejsza: udana próba = GORSZA z dwóch stacji
+ma najwyżej 5 % błędów klucza. Siły równe, S/N 15 dB, w nawiasie mediana błędu w %:
+
+| odstęp tonów | 0 Hz | 1 Hz | 3 Hz | 5 Hz | 8 Hz | 12 Hz |
+|---|---|---|---|---|---|---|
+| faza znana dokładnie | 100 % (1,2) | 100 % (0,9) | 100 % (0,6) | 100 % (0,6) | 100 % (0,5) | 100 % (0,6) |
+| faza z błędem 0,25 rad | 20 % (7,3) | 3 % (6,7) | 17 % (5,7) | 60 % (4,8) | 93 % (4,2) | 100 % (3,6) |
+| dzisiejszy prosty algorytm | 0 % (31,7) | 40 % (8,3) | 45 % (5,8) | 45 % (5,4) | 60 % (3,0) | 60 % (2,8) |
+
+W samym sygnale nie ma więc najmniejszego odstępu (na modelu), o wszystkim decyduje błąd fazy.
+Przy realnym błędzie ok. 0,25 rad (14 stopni) granica wypada przy 5-8 Hz. Przy S/N 9 dB wyniki
+prawie te same: ogranicza prowadzenie fazy, nie szum. Prosty algorytm udaje się w 40-60 % prób
+albo gubi się całkiem (tory zamieniają się stacjami). Prowadzenie blokami 0,25 s od znanego
+początku wyszło GORZEJ (1 Hz: 20 %, 26,0): nie poprawia częstotliwości, więc faza ucieka.
+Następne: Kalman z fazą i częstotliwością dla każdej stacji (NOTATKI 26, 27).
