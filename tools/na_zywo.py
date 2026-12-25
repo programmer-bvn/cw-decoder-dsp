@@ -31,6 +31,7 @@ import argparse
 import re
 import sys
 import time
+from collections import deque
 from pathlib import Path
 
 import numpy as np
@@ -156,6 +157,7 @@ class OdczytNaZywo:
         # ale tylko do napisu WPM / „brak taktu".
         self.filtr = filtr
         self.odrzucone = 0                     # znaków odrzuconych przez filtr
+        self.oceny_ost = deque(maxlen=12)      # oceny ostatnich znaków: pewny ręczy za słabszych w słowie
         self.filtr_przelaczalny = False        # okno może włączyć filtr w trakcie: pasmo podstawowe liczone zawsze
         self.okna_taktu: list[tuple[int, int, float, float, bool]] = []   # (ramka od, do, z, u, otwarte)
         self._takt_ost = None                  # ramka startu ostatniego okna z z >= próg
@@ -487,10 +489,11 @@ class OdczytNaZywo:
                 znaki = [x for x in znaki_z_odcinkow(odc, v0 * V.DT) if x[1] > self.ost + 0.5 * u]
                 if self.filtr:
                     from dsp import puste_przerwy as PP
-                    oceny = [PP.zostaje(c) for c in PP.cechy(znaki, odc, ps, self.hist_ub[-n_v:], u, v0)]
+                    oceny = [PP.ocena(c) for c in PP.cechy(znaki, odc, ps, self.hist_ub[-n_v:], u, v0)]
+                    dobre = PP.zostaja(oceny, self.oceny_ost)
                 else:
-                    oceny = [True] * len(znaki)
-                for (z, a0, b0), dobry in zip(znaki, oceny):
+                    oceny, dobre = [None] * len(znaki), [True] * len(znaki)
+                for (z, a0, b0), dobry, oc in zip(znaki, dobre, oceny):
                     # nowy znak: zaczyna się po ostatnim zatwierdzonym (z zapasem
                     # pół jednostki na drgania położenia między krokami)
                     if a0 <= self.ost + 0.5 * u:
@@ -499,12 +502,14 @@ class OdczytNaZywo:
                         if b0 <= granica and not self.wstepne:
                             self.ost = a0      # wyrok ostateczny, jak przy zatwierdzeniu
                             self.odrzucone += 1
+                            self.oceny_ost.append(oc)
                         continue
                     if z == " " and (not (self.zatwierdzone or self.wstepne)
                                      or (self.wstepne or self.zatwierdzone)[-1][0] == " "):
                         continue
                     if b0 <= granica and not self.wstepne:
                         self.zatwierdzone.append((z, a0, b0, 0.0))
+                        self.oceny_ost.append(oc)
                         self.ost = a0
                         nowe += z
                         if z != " ":

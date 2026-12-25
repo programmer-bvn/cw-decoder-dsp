@@ -7263,3 +7263,27 @@ przy szumie dodanym do nagrań. Wniosek na przyszłość: próba z dodanym szume
 OGRANICZENIA: znak trwa ~4 s, więc Kalman ma mało czasu (w długim nadawaniu może być inaczej); układ okienek
 w kilku nagraniach słaby (10-16 punktów), więc część „dobrych liter” to przypadek, u obu tak samo.
 Lokalnie: out/dwie_stacje/beacony_*; nagrania w W:/nagrania_cw/beacony_ncdxf_kiwisdr/dzien/20261225_18UTC.
+
+
+## 25.12.2026 — Filtr pustych przerw nie obcina już końców znaków wywoławczych (4Z8 -> 4Z8T)
+
+Objaw: próba przy radiu 25.12, filtr dwa razy zostawił CQ 4Z8 zamiast CQ 4Z8T (T z oceną -3,5 i -3,4,
+próg -2,6). Przyczyna: znak na końcu nadania ma sąsiadów z jednej strony, a filtr oceniał każdy
+znak osobno. Co pomogło: słabszy znak (ocena >= -6) zostaje, gdy w tym samym słowie jest znak pewny
+(>= 0), a wszystkie między nimi same przeszły próg. Mieszka w dsp/puste_przerwy.py (zostaja) i
+tools/na_zywo.py (oceny_ost). Samotny śmieć nie ma za kim stanąć.
+
+Tor na żywo, stały krok 0,25 s, stara i nowa zasada w tym samym przebiegu, 226 nagrań:
+
+| | stara | nowa |
+|---|---|---|
+| test, słowa | 1351 | 1359 (+8 [2; 15], 6 lepiej, 0 gorzej) |
+| zgłoszenia, znane słowa | 943 | 950 (+7 [-1; 14], 10 lepiej, 2 gorzej) |
+| zmyślone znaki: nośna, AM, SSB, pokój (46 min) | 99 | 104 |
+
+Połowa nagrań, na której progów nie dobierano: test 672 -> 679, zgłoszenia 461 -> 467, zmyślone 60 -> 65.
+Uwaga: „znaki dalej w słowie” dodano PO obejrzeniu tej sesji (sam sąsiad obok nie ratował T przy 8
+z oceną -1,1), a druga połowa była wtedy już raz oglądana. Powrót 4Z8T to dowód, że usterka znikła, nie niezależna próba.
+Pułapka pomiaru: OdczytNaZywo.dodaj pomija kroki, gdy poprzedni trwał za długo, więc przy 7-11 biegach
+naraz tekst zależy od obciążenia (5 z 20 nagrań powtórzyło się co do znaku). Do pomiarów wymuszać
+stały krok (out/czworo/sprawdz2.py); wtedy program zgadza się z symulacją 227/227.
