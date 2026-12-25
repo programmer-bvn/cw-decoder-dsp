@@ -7111,3 +7111,35 @@ Pierwszy bieg podpowiedzi był błędny: ton z 0,1 s, a przy 5 Hz to pół obrot
 ważny jest odnowa_sufit.txt, wiersze „podpowiedz” w odnowa.txt pominąć.
 Następne: obejrzeć pary bez zmiany operatora z błędem > 5 % (prawda z sieci, przyjęty szum, tempo,
 siła). Lokalnie: out/dwie_stacje (odnowa.py).
+
+
+## 25.12.2026 — Część nadajników zaczyna każdy znak od przypadkowej fazy; po poprawce 181 słów zamiast 118
+
+Objaw: w parach BEZ zmiany operatora połowa stacji miała > 5 % błędów, a Kalman mylił się (do 20 %)
+nawet na stacji nadającej SAMEJ, silnej i czystej, gdzie próg na obwiedni zgadza się z wzorcem w > 97 %.
+Przyczyna: Kalman zakładał, że nośna biegnie dalej przy zwolnionym kluczu. Zgodność przeskoku fazy
+między sąsiednimi znakami z jednym tonem (okna po 15 przejść; czysty przypadek 0,43 [0,29; 0,59]):
+większość z 34 stacji 0,85-1,00, dziewięć <= 0,65. Z tych dziewięciu pięć ma w znakach równy ton
+(rozrzut <= 2 Hz) i zgodność 0,36-0,43, czyli faza przypadkowa; u pozostałych czterech miesza się
+zmiana operatora albo za mało przejść. Dlaczego nadajnik tak robi, nie wiemy (HIPOTEZA: synteza
+startuje od nowa przy każdym naciśnięciu).
+Poprawka: przy początku znaku sześć faz co 60 stopni zamiast ciągłej.
+
+Stacja sama, 34 stacje: błąd klucza, mediana 2,5 -> 0,5 %, stacji <= 5 % 21 -> 27.
+Dwie stacje, 17 par, 64 ścieżki, mediana (stacje <= 5 %), zmiana średniej z przedziałem 95 %:
+
+| | 3 Hz | 10 Hz |
+|---|---|---|
+| faza ciągła | 14,9 % (9/34) | 9,9 % (13/34) |
+| nowa faza u obu | 9,7 % (10/34), +0,4 [-6,4; 6,5] pkt | 3,7 % (18/34), -2,7 [-4,7; -0,8] pkt |
+| nowa faza tylko, gdy zgodność < 0,8 | 7,1 % (12/34), -6,3 [-12,8; -0,6] pkt | 4,0 % (22/34), -3,1 [-6,0; -0,8] pkt |
+
+Słowa z 370 (ostatni wariant; druga odjęta, resztę czyta sieć): dziś 40 i 55, poprzedni Kalman
+(32 ścieżki) 100 i 118, teraz 124 (+24 [-7; 66], niepewne) i 181 (+63 [30; 101]).
+UŁATWIENIA: ton, siła, tempo, faza startu i zgodność faz z nagrań osobnych; próg 0,8 dobrany na
+tych samych nagraniach. DO SPRAWDZENIA na innych zgłoszeniach.
+SPROSTOWANIE: wpis „Kalman gubi tor, gdy po przerwie odzywa się INNY operator” przecenia tę przyczynę.
+Większość stacji o niskiej zgodności faz siedzi właśnie w parach „ze skokiem”, a przypadkowa faza
+rozmywa też pomiar tonu. Oba skutki są tam zmieszane. Zdanie „zgubiona faza nie jest główną
+przyczyną” dotyczyło fazy podpowiadanej co 0,5 s; faza wymaga odnowienia przy KAŻDYM znaku.
+Lokalnie: out/dwie_stacje (pacjent, sama, slad, fazy, fazy2, slowa2).
