@@ -7088,3 +7088,26 @@ złapanie zgubionego toru, bo „przed” bez jednej słusznej zmiany też popra
 DO PROGRAMU NIE WCHODZI; zmiana operatora w zderzeniu odłożona. Warto wrócić przy łączności dwóch
 stałych rozmówców. Następne: start z mieszanki i ponowne łapanie toru tej samej stacji.
 Lokalnie: out/dwie_stacje/znani.py.
+
+
+## 25.12.2026 — Ponowne łapanie tej samej stacji: mały zysk przy 10 Hz, żaden przy 3 Hz
+
+Co 0,5 s, gdy reszta po odjęciu obu stacji przekracza 1,5 raza szum, Kalman próbuje wystartować tor 1, 2
+albo oba od nowa: ton i siła ze startu, sześć faz, tempo bez zmian; 2 s w przód, wygrana z zapasem ZAP.
+„Podpowiedź” = co 0,5 s prawdziwa faza, ton i siła z nagrania osobnego. Te same 17 par, 32 ścieżki.
+Mediana błędu klucza (stacje <= 5 %), zmiana średniej z przedziałem 95 %, stacje lepiej/gorzej:
+
+| | 3 Hz | 10 Hz |
+|---|---|---|
+| kontrola | 16,1 % (9/34) | 11,1 % (12/34) |
+| łapanie, ZAP 10 | 17,8 % (9/34), +0,8 [-0,7; 2,5], 5/9 | 9,9 % (13/34), -0,3 [-1,2; 0,8], 9/4 |
+| łapanie, ZAP 30 | 18,1 % (9/34), +0,8 [-0,7; 2,5], 5/9 | 10,1 % (13/34), -1,3 [-2,0; -0,6], 11/0 |
+| podpowiedź | 16,6 % (9/34), -2,5 [-6,2; 1,0], 13/10 | 8,8 % (10/34), 0,0 [-1,6; 1,4], 11/14 |
+
+Zysk przy 10 Hz mały i z najlepszego z czterech porównań; słów nie liczono. Do programu nie wchodzi.
+WAŻNIEJSZE: nawet prawdziwa faza co 0,5 s nie daje pewnego zysku, a w parach bez zmiany operatora
+zmiana wynosi +0,4 (3 Hz) i -1,0 pkt (10 Hz). Zgubiona faza NIE jest więc główną przyczyną błędów.
+Pierwszy bieg podpowiedzi był błędny: ton z 0,1 s, a przy 5 Hz to pół obrotu fazy (znak przypadkowy);
+ważny jest odnowa_sufit.txt, wiersze „podpowiedz” w odnowa.txt pominąć.
+Następne: obejrzeć pary bez zmiany operatora z błędem > 5 % (prawda z sieci, przyjęty szum, tempo,
+siła). Lokalnie: out/dwie_stacje (odnowa.py).
