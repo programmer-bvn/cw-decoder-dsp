@@ -7287,3 +7287,14 @@ z oceną -1,1), a druga połowa była wtedy już raz oglądana. Powrót 4Z8T to 
 Pułapka pomiaru: OdczytNaZywo.dodaj pomija kroki, gdy poprzedni trwał za długo, więc przy 7-11 biegach
 naraz tekst zależy od obciążenia (5 z 20 nagrań powtórzyło się co do znaku). Do pomiarów wymuszać
 stały krok (out/czworo/sprawdz2.py); wtedy program zgadza się z symulacją 227/227.
+
+
+## 25.12.2026 — „DEMO – radio niepodłączone” na pasku stanu
+
+Objaw: operator przez 20 minut oceniał filtr przy radiu, a program grał demo; sesja nie powstała
+(demo celowo nie nagrywa). Przyczyna: radia nie było w Windows (ani karty, ani COM4), więc start
+przeszedł na demo, jak ma być od 18.12 — ale mówiło o tym tylko „Wejście dźwięku: demo” zwykłym drukiem.
+Co pomogło: pogrubiony czerwony napis w tym samym miejscu: „DEMO – radio niepodłączone”, gdy zapamiętanego
+wejścia nie ma, albo „DEMO – sygnał z programu, nie z radia”, gdy demo wybrano lub to pierwszy start.
+Bez okienek i przycisków. Po przejściu na inne źródło wraca zwykła nazwa. Mieszka w
+tools/gui/dekoder.py (_pokaz_wejscie), po angielsku w dekoder_en.ts.

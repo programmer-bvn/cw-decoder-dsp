@@ -472,11 +472,19 @@ class Dekoder:
         w.ustaw_odchylki(np.zeros((0, 2)))
         w.ustaw_na_zywo(True)
         self.odbior.start(cfg)
-        self._pokaz_wejscie(tr("demo") if n == self.DEMO else self.zrodlo.name if self.zrodlo else n.rsplit(" — ", 1)[0])
+        if n == self.DEMO:
+            pam = u.value("aplikacja/karta", "") or self.DEMO    # zapamiętane wejście, którego nie ma = radio wyłączone
+            self._pokaz_wejscie(tr("DEMO – sygnał z programu, nie z radia") if pam == self.DEMO
+                                else tr("DEMO – radio niepodłączone"), demo=True)
+        else:
+            self._pokaz_wejscie(self.zrodlo.name if self.zrodlo else n.rsplit(" — ", 1)[0])
         self.okno.findChild(QTabWidget, "zakladki").setCurrentIndex(0)
 
-    def _pokaz_wejscie(self, nazwa: str = "—") -> None:
-        self.lbl_wejscie.setText(tr("Wejście dźwięku: {n}").format(n=nazwa))
+    def _pokaz_wejscie(self, nazwa: str = "—", demo: bool = False) -> None:
+        """Demo wyróżnione: 25.12 operator przez 20 minut oceniał filtr na demo —
+        radio było odłączone, a „Wejście dźwięku: demo” zwykłym drukiem ginęło."""
+        self.lbl_wejscie.setText(nazwa if demo else tr("Wejście dźwięku: {n}").format(n=nazwa))
+        self.lbl_wejscie.setStyleSheet("font-weight: bold; color: #c62828;" if demo else "")
 
     def sluchaj(self, plik: str | None = None):
         """Zgodność: --proba i testy (nagranie jak z radia bez pytania)."""

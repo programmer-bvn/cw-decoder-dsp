@@ -90,6 +90,16 @@
         <translation>Input: {n}. A radio over USB is usually “USB Audio …”. The program only listens — it sends nothing to the radio.</translation>
     </message>
     <message>
+        <location filename="../dekoder.py" line="477"/>
+        <source>DEMO – sygnał z programu, nie z radia</source>
+        <translation>DEMO – built-in signal, not your radio</translation>
+    </message>
+    <message>
+        <location filename="../dekoder.py" line="478"/>
+        <source>DEMO – radio niepodłączone</source>
+        <translation>DEMO – radio not connected</translation>
+    </message>
+    <message>
         <location filename="../dekoder.py" line="145"/>
         <source>wersja {w}</source>
         <translation>version {w}</translation>
@@ -126,53 +136,48 @@
     </message>
     <message>
         <location filename="../dekoder.py" line="442"/>
-        <location filename="../dekoder.py" line="569"/>
+        <location filename="../dekoder.py" line="577"/>
         <source>Dźwięk</source>
         <translation>Audio</translation>
     </message>
     <message>
         <location filename="../dekoder.py" line="442"/>
-        <location filename="../dekoder.py" line="569"/>
+        <location filename="../dekoder.py" line="577"/>
         <source>Wszystkie</source>
         <translation>All files</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="475"/>
-        <source>demo</source>
-        <translation>demo</translation>
-    </message>
-    <message>
-        <location filename="../dekoder.py" line="479"/>
+        <location filename="../dekoder.py" line="486"/>
         <source>Wejście dźwięku: {n}</source>
         <translation>Audio input: {n}</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="568"/>
+        <location filename="../dekoder.py" line="576"/>
         <source>Plik do odczytu</source>
         <translation>File to decode</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="589"/>
+        <location filename="../dekoder.py" line="597"/>
         <source>Liczę: {p}…</source>
         <translation>Decoding: {p}…</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="625"/>
+        <location filename="../dekoder.py" line="633"/>
         <source>Błąd: {b}</source>
         <translation>Error: {b}</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="638"/>
+        <location filename="../dekoder.py" line="646"/>
         <source>— zbocza P od regeneratu: rozrzut {r} ms = {ru} u, waga {w} ms ({n} zboczy)</source>
         <translation>— edges of P vs regenerated: spread {r} ms = {ru} u, weight {w} ms ({n} edges)</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="649"/>
+        <location filename="../dekoder.py" line="657"/>
         <source>{p} — {d} s nagrania, odczyt {c} s</source>
         <translation>{p} — {d} s of recording, decoded in {c} s</translation>
     </message>
     <message>
-        <location filename="../dekoder.py" line="654"/>
+        <location filename="../dekoder.py" line="662"/>
         <source>grzebień: {n} okien po ~8 s, średnia pewność {p}; lewy: przesuwanie, kółko: lupa, dwuklik: koniec pliku</source>
         <translation>comb: {n} windows of ~8 s, mean confidence {p}; left: pan, wheel: zoom, double-click: end of file</translation>
     </message>
