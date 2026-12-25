@@ -7019,3 +7019,24 @@ zamiast 32, sześć hipotez fazy po ciszy (3 Hz: mediana 14-37 % wobec 15,9; 10 
 wobec 11,1). Nawet faza i siła znane z nagrania osobnego dają tylko 18-19 z 34 stacji <= 5 %.
 Następne: po przerwie szukać toru od nowa na sąsiednich tonach (pasma nad i pod), z nową siłą
 i tempem, i pamiętać obu operatorów. Lokalnie: out/dwie_stacje (gubi.py, lap.py, ktory.py).
+
+
+## 25.12.2026 — Kalman pamiętający obu operatorów: sam gorszy, z podpowiedzią lepszy
+
+Po przerwie >= 0,4 s start elementu może być tym samym operatorem, zapamiętanym drugim (jego ton,
+siła, tempo) albo nowym; kandydaci ze szczytów widma mieszanki z najbliższych 0,4 s. Te same
+17 par. Błąd klucza, mediana (stacje <= 5 %):
+
+| | 3 Hz, wszystkie | 3 Hz, ze skokiem | 10 Hz, wszystkie | 10 Hz, ze skokiem |
+|---|---|---|---|---|
+| jeden operator | 14,9 % (9/34) | 28,5 % (1/18) | 9,9 % (13/34) | 18,7 % (4/18) |
+| pamięta obu, nowy tani (7) | 24,0 % (4/34) | 22,8 % (1/18) | 24,9 % (4/34) | 27,1 % (0/18) |
+| pamięta obu, nowy drogi (25) | 13,4 % (8/34) | 16,8 % (1/18) | 22,2 % (9/34) | 26,3 % (3/18) |
+| PODPOWIEDZIANA chwila, ton i tor | 10,0 % (12/34) | 13,4 % (4/18) | 8,5 % (13/34) | 11,5 % (4/18) |
+
+Samodzielnie ODRZUCONY: przy 10 Hz błąd większy o 5,7 [2,0; 9,8] pkt w najlepszym wariancie, przy
+3 Hz różnica niepewna (-1,9 [-5,1; 0,5]). Widzi nowych operatorów tam, gdzie ich nie ma: szczyty
+w widmie z 0,4 s daje też druga stacja i samo kluczowanie. Z podpowiedzią błąd mniejszy o 6,2 [1,4; 12,4]
+pkt przy 3 Hz i 2,9 [0,4; 6,0] przy 10 Hz, więc przyczyna (wpis wyżej) prawdziwa, zawodzi
+rozpoznanie, kto się odezwał. Następne: rozpoznawać z dłuższego odcinka (1-2 s, z opóźnieniem)
+i w chwilach, gdy nadaje tylko jedna stacja. Lokalnie: out/dwie_stacje (dwoch.py, dwoch2.py).
