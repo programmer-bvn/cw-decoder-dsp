@@ -7143,3 +7143,29 @@ Większość stacji o niskiej zgodności faz siedzi właśnie w parach „ze sko
 rozmywa też pomiar tonu. Oba skutki są tam zmieszane. Zdanie „zgubiona faza nie jest główną
 przyczyną” dotyczyło fazy podpowiadanej co 0,5 s; faza wymaga odnowienia przy KAŻDYM znaku.
 Lokalnie: out/dwie_stacje (pacjent, sama, slad, fazy, fazy2, slowa2).
+
+
+## 25.12.2026 — Potwierdzenie na drugiej połowie zgłoszeń: odejmowanie tak, zysk słów z nowej fazy nie
+
+Pierwsze 34 stacje to co drugie zgłoszenie z listy; tu użyto tych pominiętych: 40, jedno odpadło
+(wzorzec bez znaków), 38 w 19 parach. Wszystko zamrożone przed biegiem: 64 ścieżki, próg 0,8, te same
+odstępy, bez odsiewu jakości. Warunek ustalony z góry: przy 10 Hz więcej słów z nową fazą niż z ciągłą
+i cały przedział 95 % powyżej zera.
+
+| słowa z 397 | 3 Hz | 10 Hz |
+|---|---|---|
+| dziś | 45 | 68 |
+| Kalman, faza ciągła | 109 | 160 |
+| Kalman, nowa faza przy zgodności < 0,8 | 114 | 169 |
+| nowa minus ciągła | +5 [-3; 14] | +9 [-1; 24] |
+| nowa minus dziś | +69 [17; 117] | +101 [44; 157] |
+
+WARUNEK NIESPEŁNIONY: zysk słów z nowej fazy niepotwierdzony. Wcześniejsze +63 porównywało też 32
+z 64 ścieżkami, więc nie było samą zasługą fazy.
+Potwierdzone: (1) odjęcie drugiej stacji daje ponad 2 razy więcej słów niż dziś; (2) nadajniki
+z przypadkową fazą istnieją: 6 z 38 ma zgodność <= 0,45 (przypadek: 0,43); (3) mniej błędów klucza:
+3 Hz 11,6 -> 7,5 % (średnio -3,2 [-6,7; -0,7] pkt), 10 Hz 12,9 -> 3,4 % (-2,7 [-5,3; -0,3]);
+(4) stacja sama: mediana 1,7 -> 0,6 %, stacji <= 5 % 25 -> 33 z 38.
+Zysk słów siedzi tylko w 7 z 19 par ze stacją o niskiej zgodności (10 Hz: 25 -> 34), reszta z definicji
+bez zmian (135). Te same UŁATWIENIA co wyżej (ton, siła, tempo, zgodność z nagrań osobnych),
+ten sam odbiornik SQ2MMX. Lokalnie: out/dwie_stacje/potw.py.
