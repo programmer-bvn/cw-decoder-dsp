@@ -6997,3 +6997,25 @@ Rozrzut duży: ćwierć stacji ma <= 5 % błędów, ćwierć ponad 20 % (Kalman 
 wiedza sprzed zderzenia; z samej mieszanki jeszcze nie próbowane. Koszt: ok. 3 s na 30 s dźwięku.
 Następne: gdzie i dlaczego gubi tor (zaniki, trzaski, skok tonu), ponowne łapanie, start
 z mieszanki. Lokalnie: out/dwie_stacje/mix.py.
+
+
+## 25.12.2026 — Gdzie Kalman gubi tor: gdy po przerwie odzywa się INNY operator
+
+Te same 34 wycinki, 17 par. W 9 wycinkach ton skacze między odcinkami o ponad 3 Hz (do 68 Hz),
+często razem z siłą i tempem: to dwie strony łączności na zmianę, a model zakłada jedną
+stację. Błąd klucza (mediana), stacje <= 5 %:
+
+| pary | 3 Hz | 10 Hz |
+|---|---|---|
+| bez skoku tonu (8 par) | 5,5 %, 8/16 | 4,9 %, 8/16 |
+| ze skokiem w co najmniej jednym wycinku (9 par) | 27,6 %, 1/18 | 21,2 %, 4/18 |
+
+Korelacja błędu pary ze skokiem tonu 0,57 (p 0,016) przy 3 Hz i 0,75 (p 0,001) przy 10 Hz;
+z różnicą siły 0,30 (nieistotna). Zaniki, trzaski i ucieczka tonu nie wyróżniają chwili zgubienia,
+częste są start i długa przerwa. Pary bez skoku też nie są czyste: 8 z 16 powyżej 5 %.
+
+Sprawdzone i bez pewnego zysku: luźniejsza siła, ton, faza, odporność na trzaski, 96 ścieżek
+zamiast 32, sześć hipotez fazy po ciszy (3 Hz: mediana 14-37 % wobec 15,9; 10 Hz: 7,9-28 %
+wobec 11,1). Nawet faza i siła znane z nagrania osobnego dają tylko 18-19 z 34 stacji <= 5 %.
+Następne: po przerwie szukać toru od nowa na sąsiednich tonach (pasma nad i pod), z nową siłą
+i tempem, i pamiętać obu operatorów. Lokalnie: out/dwie_stacje (gubi.py, lap.py, ktory.py).
