@@ -7040,3 +7040,27 @@ w widmie z 0,4 s daje też druga stacja i samo kluczowanie. Z podpowiedzią bł�
 pkt przy 3 Hz i 2,9 [0,4; 6,0] przy 10 Hz, więc przyczyna (wpis wyżej) prawdziwa, zawodzi
 rozpoznanie, kto się odezwał. Następne: rozpoznawać z dłuższego odcinka (1-2 s, z opóźnieniem)
 i w chwilach, gdy nadaje tylko jedna stacja. Lokalnie: out/dwie_stacje (dwoch.py, dwoch2.py).
+
+
+## 25.12.2026 — Rozpoznanie operatora z 2 s w przód: bez zysku, 95 % zmian zmyślonych
+
+Co 0,5 s Kalman liczy 2 s w przód bez zmiany operatora; to, czego nie wytłumaczył (reszta po odjęciu
+obu stacji), daje najwyżej dwa nowe tony, do tego ton zapamiętanego. Każda możliwość liczona od tego
+samego stanu, wygrywa z zapasem ZAP, zatwierdzane jest pierwsze 0,5 s. Te same 17 par.
+Kontrola = to samo 32 ścieżki bez rozpoznawania (poprzednie tabele: 64). Błąd klucza, mediana
+(stacje <= 5 %), zmiana średniej z przedziałem 95 %:
+
+| | 3 Hz | 10 Hz |
+|---|---|---|
+| kontrola | 16,1 % (9/34) | 11,1 % (12/34) |
+| ZAP 20 | 20,5 % (6/34), +1,8 [-2,6; 4,9] pkt | 18,0 % (8/34), +3,0 [-0,8; 6,9] pkt |
+| ZAP 60 | 16,9 % (8/34), -0,4 [-4,4; 2,4] pkt | 12,0 % (10/34), +0,6 [-2,4; 4,1] pkt |
+
+ODRZUCONE. Zgłoszonych zmian słusznych 4 z 73 (3 Hz) i 4 z 80 (10 Hz) przy ZAP 60, prawdziwych
+było 21 i 23. „Słuszna” = ton do 3 Hz i chwila do ok. 0,8 s od skoku w nagraniu osobnym; część
+„zmyślonych” może być powrotem do zgubionego toru, tego nie rozdzielono. Zysk słusznych zwykle
+większy (mediana 310 wobec 128 i 182 wobec 145), ale przy 10 Hz prawie się nie różni, więc sam
+próg nie wystarczy. HIPOTEZA: gdy tor już jest zły, reszta po odejmowaniu udaje nową stację.
+Poprzednia próba (0,4 s) i ta pytały o zmianę dopiero w mieszance.
+Następne: rozpoznawać operatorów tam, gdzie słychać jedną stację (przed zderzeniem), i w zderzeniu
+wybierać tylko spośród znanych. Lokalnie: out/dwie_stacje (dalej.py, dalej_k.py).
